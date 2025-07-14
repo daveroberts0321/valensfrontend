@@ -1,7 +1,7 @@
 <svelte:head>
     <title>TNSAPS - Security Solutions</title>
     <meta charset="utf-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta http-equiv="x-ua-compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -12,8 +12,10 @@
 <script lang="ts">
     import '../app.css';
     import { onMount } from 'svelte';
+    import { goto } from '$app/navigation';
+    import { invalidate } from '$app/navigation';
 
-    // Get the children prop from the layout
+    // LayoutAuth: Simple authentication buttons
     let { children } = $props();
 
     // Video control functionality for homepage hero video
@@ -325,7 +327,12 @@
                     </a>
                 </div>
                 <div class="col-md-9 text-end">
-                    <a href="/contact" class="btn btn-primary">Request a Quote</a>
+                    <a href="/contact" class="btn btn-primary me-2">Request a Quote</a>
+                    
+                    <!-- LayoutAuth: Authentication buttons -->
+                    <a href="/auth/login" class="btn btn-light btn-sm me-2">Login</a>
+                    <a href="/auth/registration" class="btn btn-light btn-sm">Register</a>
+                    
                     <!-- Mobile navigation toggle button -->
                     <button class="btn btn-link d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#primaryNav">
                         <i class="fas fa-bars"></i>
@@ -338,7 +345,8 @@
     <!-- Primary navigation menu -->
     <nav class="header-nav">
         <div class="container">
-            <div class="collapse d-md-block" id="primaryNav">
+            <!-- Desktop navigation - always visible on md and up -->
+            <div class="d-none d-md-block">
                 <ul class="nav">
                     <li class="nav-item">
                         <a class="nav-link active" href="/">Home</a>
@@ -352,6 +360,27 @@
                             <li><a class="dropdown-item" href="/services#k9-services">K9 Services</a></li>
                             <li><a class="dropdown-item" href="/services#event-security">Event Security</a></li>
                         </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/about">About Us</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/security-training">Security Training</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/contact">Contact</a>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Mobile navigation - collapsible on small screens -->
+            <div class="collapse d-md-none" id="primaryNav">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/services">Services</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/about">About Us</a>
