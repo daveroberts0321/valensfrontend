@@ -6,8 +6,7 @@
 **Backend:** Go Fiber + GORM (see backend scope for details)
 
 **Total Estimated Time:** 12–15 working days  
-**Last Updated:** [Insert Date]
-
+**Last Updated:** 250714
 ---
 
 ## Project Overview
@@ -20,8 +19,8 @@ This scope of work and functional requirements for the frontend system of the TN
 **Estimated Time:** 1 day
 
 - [ ] **Login Form Implementation**
-  - [ ] Create responsive login form component
-  - [ ] Implement form validation
+  - [x] Create responsive login form component
+  - [x] Implement form validation
   - [ ] Add error handling and user feedback
 
 - [ ] **Registration Flow**
