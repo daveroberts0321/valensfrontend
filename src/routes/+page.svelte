@@ -1,3 +1,5 @@
+
+
 <svelte:head>
     <title>TNSAPS - Security Solutions</title>
     <meta charset="utf-8" />
@@ -333,7 +335,7 @@
             <div class="row align-items-center">
                 <div class="col-md-3 header-logo">
                     <a href="/">
-                        <img src="https://via.placeholder.com/150x50?text=Logo" alt="TN SAPS" />
+                        <img src="\logo.png" alt="TN SAPS" />
                     </a>
                 </div>
                 <div class="col-md-9 text-end">
@@ -609,7 +611,7 @@
     <div class="container">
         <div class="row mb-5">
             <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
-                <img src="https://via.placeholder.com/150x50?text=Logo" alt="SAPS Logo" class="mb-4" />
+                <img src="/logo.png" alt="SAPS Logo" class="mb-4" />
                 <p>Your trusted partner in comprehensive security solutions and professional security training.</p>
                 <p class="mt-3">
                     <strong>Tennessee Armed Contract Security Company</strong><br />
