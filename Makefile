@@ -58,6 +58,24 @@ clean:
 # Help message
 .PHONY: help
 
+# github commit and push
+.PHONY: commit
+# commit default message will be the current date and time
+commit:
+	git add -A
+	git commit -m "$(powershell -Command \"Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'\")"
+	git push origin staging
+
+# github pull
+.PHONY: pull
+
+pull:
+	git pull
+
+
+
+
+
 help:
 	@echo "Makefile for SvelteKit project:"
 	@echo "  dev      - Run development server"

@@ -12,7 +12,7 @@
 
 ## Project Overview
 
-This document outlines the scope of work and functional requirements for the frontend system of the SAPS (Security and Public Safety) Training Platform. The goal is to provide a seamless, responsive, and mobile-friendly experience that integrates login, classroom functionality, video delivery, chat, tab monitoring, and course certification.
+This scope of work and functional requirements for the frontend system of the TNSAPS Training Platform. We are working toward a seamless, responsive, and mobile-friendly experience that integrates login, classroom functionality, video delivery, chat, tab monitoring, and course certification. We might as well integrate live training classes as well since you are already offering it. 
 
 ---
 
