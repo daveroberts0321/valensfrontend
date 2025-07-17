@@ -6,7 +6,7 @@
 **Backend:** Go Fiber + GORM (see backend scope for details)
 
 **Total Estimated Time:** 12–15 working days  
-**Last Updated:** 250714
+**Last Updated:** 250714 
 ---
 
 ## Project Overview
@@ -24,8 +24,8 @@ This scope of work and functional requirements for the frontend system of the TN
   - [ ] Add error handling and user feedback
 
 - [ ] **Registration Flow**
-  - [ ] Build registration form
-  - [ ] Implement client-side validation
+  - [x] Build registration form
+  - [x] Implement client-side validation
   - [ ] Connect to backend registration endpoint
 
 - [ ] **JWT Token Management**
