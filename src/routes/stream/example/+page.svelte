@@ -18,8 +18,8 @@
   let chatMessage = '';
   let chatMessages = [
     { id: '1', user: 'Instructor', message: 'Welcome to today\'s Security Guard training session!', timestamp: new Date(Date.now() - 300000) },
-    { id: '2', user: 'John_S', message: 'Good morning everyone', timestamp: new Date(Date.now() - 240000) },
-    { id: '3', user: 'Sarah_M', message: 'Ready to learn!', timestamp: new Date(Date.now() - 180000) },
+    { id: '2', user: 'J.Example', message: 'Good morning everyone', timestamp: new Date(Date.now() - 240000) },
+    { id: '3', user: 'S.Jones', message: 'Ready to learn!', timestamp: new Date(Date.now() - 180000) },
     { id: '4', user: 'Instructor', message: 'Today we\'ll cover emergency procedures and incident reporting', timestamp: new Date(Date.now() - 120000) }
   ];
   
