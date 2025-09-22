@@ -365,7 +365,7 @@
                         <a class="nav-link" href="/about">About Us</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/security-training">Security Training</a>
+                        <a class="nav-link" href="/courses">Security Training</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/contact">Contact</a>
@@ -386,7 +386,7 @@
                         <a class="nav-link" href="/about">About Us</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/security-training">Security Training</a>
+                        <a class="nav-link" href="/courses">Security Training</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/contact">Contact</a>
@@ -429,7 +429,7 @@
                     <li><a href="/">Home</a></li>
                     <li><a href="/about">About</a></li>
                     <li><a href="/services">Services</a></li>
-                    <li><a href="/security-training">Security Training</a></li>
+                    <li><a href="/courses">Security Training</a></li>
                     <li><a href="/contact">Contact</a></li>
                 </ul>
             </div>

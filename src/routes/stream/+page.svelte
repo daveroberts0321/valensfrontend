@@ -1,530 +1,273 @@
-<!-- Student Classroom Layout - Mobile-First Bootstrap Design -->
+<!-- StreamPage: Main streaming entry point -->
 <script lang="ts">
-  // StudentClassroom: Import Svelte stores and WebRTC utilities
-  import { session, connection, remoteStream } from '$lib/webrtcStore';
-  import { joinSession, connectVideoWS, generateUserId } from '$lib/webrtc';
   import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
+  import { page } from '$app/stores';
 
-  // StudentClassroom: Component state management
+  // StreamPage: Component state management
   let sessionCode = '';
-  let userId = '';
   let error = '';
-  let isConnected = false;
+  let loading = false;
   
-  // StudentClassroom: DOM element references
-  let videoEl: HTMLVideoElement;
-  let chatMessagesEl: HTMLDivElement;
-  
-  // StudentClassroom: Chat functionality state
-  let chatMessage = '';
-  let chatMessages: Array<{id: string, user: string, message: string, timestamp: Date}> = [];
-  let chatSocket: WebSocket | null = null;
-  
-  // StudentClassroom: Slide state management
-  let currentSlide = 0;
-  let totalSlides = 0;
-  let slideSocket: WebSocket | null = null;
-  let slideImageUrl = '';
-  
-  // StudentClassroom: Quiz functionality state
-  let currentQuiz: any = null;
-  let quizAnswers: Record<string, string> = {};
-  let showQuizResults = false;
-
-  // StudentClassroom: Subscribe to error state from store
-  $: error = $session.error;
-  $: isConnected = $session.connected;
-
-  // StudentClassroom: Auto-load session code from URL if available
+  // StreamPage: Check for URL parameters on mount
   onMount(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const sessionParam = urlParams.get('session');
+    const errorParam = urlParams.get('error');
+    
     if (sessionParam) {
       sessionCode = sessionParam;
     }
+    
+    if (errorParam) {
+      switch (errorParam) {
+        case 'invalid_session':
+          error = 'Invalid session ID. Please check your link and try again.';
+          break;
+        case 'session_not_found':
+          error = 'Session not found. The class may have ended or the link may be incorrect.';
+          break;
+        case 'unauthorized':
+          error = 'You are not authorized to access this session.';
+          break;
+        default:
+          error = 'An error occurred. Please try again.';
+      }
+    }
   });
 
-  // StudentClassroom: Join the training session
-  async function handleJoinSession() {
+  // StreamPage: Handle session code submission
+  function handleSubmit() {
     if (!sessionCode.trim()) {
       error = 'Please enter a session code';
       return;
     }
     
-    try {
-      userId = generateUserId();
-      const ok = await joinSession(sessionCode);
-      if (ok) {
-        // StudentClassroom: Connect to video WebSocket
-        connectVideoWS(sessionCode, userId, 'student');
-        
-        // StudentClassroom: Connect to chat WebSocket
-        connectToChat();
-        
-        // StudentClassroom: Connect to slide synchronization WebSocket
-        connectToSlides();
-        
-        error = '';
-      }
-    } catch (err) {
-      error = 'Failed to join session. Please check your session code.';
-      console.error('Join session error:', err);
+    // StreamPage: Validate session code format (basic UUID check)
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(sessionCode.trim())) {
+      error = 'Invalid session code format. Please check your code and try again.';
+      return;
     }
+    
+    loading = true;
+    error = '';
+    
+    // StreamPage: Navigate to login page
+    goto(`/stream/login?sessionId=${sessionCode.trim()}`);
   }
 
-  // StudentClassroom: Connect to chat WebSocket
-  function connectToChat() {
-    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const chatWsUrl = `${wsProtocol}//${window.location.host}/ws/chat/${sessionCode}?user=${userId}`;
-    
-    chatSocket = new WebSocket(chatWsUrl);
-    
-    chatSocket.onopen = () => {
-      console.log('Connected to chat');
-    };
-    
-    chatSocket.onmessage = (event) => {
-      const message = JSON.parse(event.data);
-      if (message.type === 'chat') {
-        addChatMessage(message.user, message.message);
-      }
-    };
-    
-    chatSocket.onclose = () => {
-      console.log('Chat disconnected');
-    };
-  }
-
-  // StudentClassroom: Connect to slide synchronization WebSocket
-  function connectToSlides() {
-    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const slideWsUrl = `${wsProtocol}//${window.location.host}/ws/slides?session=${sessionCode}&user=${userId}&role=student`;
-    
-    slideSocket = new WebSocket(slideWsUrl);
-    
-    slideSocket.onopen = () => {
-      console.log('Connected to slide sync');
-    };
-    
-    slideSocket.onmessage = (event) => {
-      const message = JSON.parse(event.data);
-      
-      if (message.type === 'slideState') {
-        currentSlide = message.slideNumber;
-        totalSlides = message.totalSlides;
-        slideImageUrl = message.slideUrl || '';
-      } else if (message.type === 'quiz') {
-        currentQuiz = message.quiz;
-        showQuizResults = false;
-        quizAnswers = {};
-      }
-    };
-    
-    slideSocket.onclose = () => {
-      console.log('Slide sync disconnected');
-    };
-  }
-
-  // StudentClassroom: Send chat message
-  function sendChatMessage() {
-    if (!chatMessage.trim() || !chatSocket) return;
-    
-    chatSocket.send(JSON.stringify({
-      type: 'chat',
-      user: userId,
-      message: chatMessage.trim(),
-      timestamp: new Date().toISOString()
-    }));
-    
-    chatMessage = '';
-  }
-
-  // StudentClassroom: Add message to chat display
-  function addChatMessage(user: string, message: string) {
-    chatMessages = [...chatMessages, {
-      id: Math.random().toString(36),
-      user,
-      message,
-      timestamp: new Date()
-    }];
-    
-    // StudentClassroom: Auto-scroll chat to bottom
-    setTimeout(() => {
-      if (chatMessagesEl) {
-        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
-      }
-    }, 100);
-  }
-
-  // StudentClassroom: Handle quiz answer submission
-  function submitQuizAnswer(questionId: string, answer: string) {
-    quizAnswers[questionId] = answer;
-  }
-
-  // StudentClassroom: Submit complete quiz
-  function submitQuiz() {
-    if (!slideSocket) return;
-    
-    slideSocket.send(JSON.stringify({
-      type: 'quizSubmission',
-      sessionId: sessionCode,
-      userId: userId,
-      answers: quizAnswers,
-      timestamp: new Date().toISOString()
-    }));
-    
-    showQuizResults = true;
-  }
-
-  // StudentClassroom: Handle video stream updates
-  $: if (videoEl) {
-    remoteStream.subscribe(stream => {
-      if (stream && videoEl.srcObject !== stream) {
-        videoEl.srcObject = stream;
-      }
-    });
-  }
-
-  // StudentClassroom: Handle Enter key in chat input
-  function handleChatKeypress(event: KeyboardEvent) {
+  // StreamPage: Handle Enter key in input
+  function handleKeypress(event: KeyboardEvent) {
     if (event.key === 'Enter') {
-      sendChatMessage();
+      handleSubmit();
     }
+  }
+
+  // StreamPage: Clear error when user starts typing
+  function clearError() {
+    if (error) {
+      error = '';
+    }
+  }
+
+  // StreamPage: Go to development mode
+  function goToDevMode() {
+    if (!sessionCode.trim()) {
+      error = 'Please enter a session code first';
+      return;
+    }
+    
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(sessionCode.trim())) {
+      error = 'Invalid session code format';
+      return;
+    }
+    
+    goto(`/stream/classroom/${sessionCode.trim()}?dev=true`);
   }
 </script>
 
-<style>
-  /* StudentClassroom: Custom CSS for mobile-first design */
-  .classroom-container {
-    padding: 1rem;
-    max-width: 100vw;
-    overflow-x: hidden;
-  }
-  
-  .video-container {
-    background: #000;
-    border-radius: 8px;
-    overflow: hidden;
-    position: relative;
-    aspect-ratio: 16/9;
-  }
-  
-  .video-container video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  
-  .slide-container {
-    background: #f8f9fa;
-    border: 2px solid #dee2e6;
-    border-radius: 8px;
-    min-height: 200px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-  }
-  
-  .slide-container img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-  }
-  
-  .chat-container {
-    border: 1px solid #dee2e6;
-    border-radius: 8px;
-    background: #fff;
-    height: 300px;
-    display: flex;
-    flex-direction: column;
-  }
-  
-  .chat-messages {
-    flex: 1;
-    overflow-y: auto;
-    padding: 0.5rem;
-    background: #f8f9fa;
-  }
-  
-  .chat-message {
-    margin-bottom: 0.5rem;
-    padding: 0.25rem 0.5rem;
-    background: #e9ecef;
-    border-radius: 4px;
-    font-size: 0.875rem;
-  }
-  
-  .chat-message strong {
-    color: #495057;
-  }
-  
-  .chat-input {
-    border-top: 1px solid #dee2e6;
-    padding: 0.5rem;
-  }
-  
-  .quiz-container {
-    border: 1px solid #dee2e6;
-    border-radius: 8px;
-    background: #fff;
-    padding: 1rem;
-    height: 300px;
-    overflow-y: auto;
-  }
-  
-  .connection-status {
-    position: fixed;
-    top: 10px;
-    right: 10px;
-    z-index: 1000;
-    padding: 0.5rem 1rem;
-    border-radius: 20px;
-    font-size: 0.875rem;
-    font-weight: 500;
-  }
-  
-  .status-connected {
-    background: #d4edda;
-    color: #155724;
-    border: 1px solid #c3e6cb;
-  }
-  
-  .status-disconnected {
-    background: #f8d7da;
-    color: #721c24;
-    border: 1px solid #f5c6cb;
-  }
-  
-  .slide-info {
-    position: absolute;
-    bottom: 10px;
-    right: 10px;
-    background: rgba(0,0,0,0.7);
-    color: white;
-    padding: 0.25rem 0.5rem;
-    border-radius: 4px;
-    font-size: 0.75rem;
-  }
-  
-  /* StudentClassroom: Mobile-specific optimizations */
-  @media (max-width: 768px) {
-    .classroom-container {
-      padding: 0.5rem;
-    }
-    
-    .chat-container,
-    .quiz-container {
-      height: 250px;
-    }
-    
-    .video-container {
-      aspect-ratio: 4/3;
-    }
-  }
-</style>
+<svelte:head>
+  <title>Join Class - SAPS Streaming</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+</svelte:head>
 
-<!-- StudentClassroom: Main container with Bootstrap grid -->
-<div class="classroom-container">
-  <!-- StudentClassroom: Connection status indicator -->
-  <div class="connection-status" class:status-connected={isConnected} class:status-disconnected={!isConnected}>
-    {isConnected ? 'Connected' : 'Disconnected'}
-  </div>
+<!-- StreamPage: Main container -->
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <!-- StreamPage: Header -->
+      <div class="text-center mb-5">
+        <h1 class="display-4 mb-3">
+          <i class="bi bi-camera-video text-primary"></i>
+          SAPS Streaming
+        </h1>
+        <p class="lead text-muted">Join your live training session</p>
+      </div>
 
-  <!-- StudentClassroom: Session join form (shown when not connected) -->
-  {#if !isConnected}
-    <div class="row justify-content-center mb-4">
-      <div class="col-12 col-md-6">
-        <div class="card">
-          <div class="card-header">
-            <h5 class="mb-0">Join Training Session</h5>
-          </div>
-          <div class="card-body">
-            <!-- StudentClassroom: Session code input -->
-            <div class="mb-3">
-              <label for="sessionCode" class="form-label">Session Code</label>
+      <!-- StreamPage: Session code entry card -->
+      <div class="card shadow-lg">
+        <div class="card-header bg-primary text-white text-center">
+          <h4 class="mb-0">
+            <i class="bi bi-box-arrow-in-right me-2"></i>
+            Join Class
+          </h4>
+        </div>
+        
+        <div class="card-body p-4">
+          <!-- StreamPage: Error display -->
+          {#if error}
+            <div class="alert alert-danger" role="alert">
+              <i class="bi bi-exclamation-triangle me-2"></i>
+              {error}
+            </div>
+          {/if}
+          
+          <!-- StreamPage: Session code form -->
+          <form on:submit|preventDefault={handleSubmit}>
+            <div class="mb-4">
+              <label for="sessionCode" class="form-label">
+                <i class="bi bi-key me-1"></i>
+                Session Code
+              </label>
               <input 
                 type="text" 
                 id="sessionCode"
-                class="form-control" 
+                class="form-control form-control-lg" 
                 bind:value={sessionCode}
-                placeholder="Enter session code"
-                class:is-invalid={error}
+                on:input={clearError}
+                on:keypress={handleKeypress}
+                placeholder="Enter your session code"
+                required
+                autocomplete="off"
+                disabled={loading}
               />
-              {#if error}
-                <div class="invalid-feedback">{error}</div>
-              {/if}
+              <div class="form-text">
+                <i class="bi bi-info-circle me-1"></i>
+                Enter the session code provided by your instructor
+              </div>
             </div>
             
-            <!-- StudentClassroom: Join button -->
+            <!-- StreamPage: Submit button -->
+            <button 
+              type="submit" 
+              class="btn btn-primary btn-lg w-100 mb-3"
+              disabled={loading || !sessionCode.trim()}
+            >
+              {#if loading}
+                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                Joining...
+              {:else}
+                <i class="bi bi-box-arrow-in-right me-2"></i>
+                Join Class
+              {/if}
+            </button>
+          </form>
+          
+          <!-- StreamPage: Development mode button -->
+          <div class="text-center">
             <button 
               type="button" 
-              class="btn btn-primary w-100"
-              on:click={handleJoinSession}
-              disabled={!sessionCode.trim()}
+              class="btn btn-outline-secondary"
+              on:click={goToDevMode}
+              disabled={loading || !sessionCode.trim()}
             >
-              Join Session
+              <i class="bi bi-tools me-1"></i>
+              Development Mode
             </button>
           </div>
         </div>
-      </div>
-    </div>
-  {/if}
-
-  <!-- StudentClassroom: Main classroom interface (shown when connected) -->
-  {#if isConnected}
-    <!-- StudentClassroom: Top row - Video and Slides -->
-    <div class="row mb-3">
-      <!-- StudentClassroom: Video stream (top left) -->
-      <div class="col-12 col-lg-6 mb-3">
-        <h6 class="mb-2">Instructor Video</h6>
-        <div class="video-container">
-          <video 
-            bind:this={videoEl} 
-            autoplay 
-            playsinline 
-            controls={false}
-            class="w-100 h-100"
-          ></video>
-          {#if !$remoteStream}
-            <div class="position-absolute top-50 start-50 translate-middle text-white">
-              <div class="text-center">
-                <div class="spinner-border mb-2" role="status"></div>
-                <div>Waiting for instructor video...</div>
-              </div>
-            </div>
-          {/if}
+        
+        <!-- StreamPage: Footer with instructions -->
+        <div class="card-footer text-center text-muted">
+          <small>
+            <i class="bi bi-question-circle me-1"></i>
+            Need help? Contact your instructor or check your email for the session code
+          </small>
         </div>
       </div>
       
-      <!-- StudentClassroom: Slides display (top right) -->
-      <div class="col-12 col-lg-6 mb-3">
-        <h6 class="mb-2">Training Slides</h6>
-        <div class="slide-container">
-          {#if slideImageUrl}
-            <img src={slideImageUrl} alt="Training Slide {currentSlide + 1}" />
-            <div class="slide-info">
-              {currentSlide + 1} / {totalSlides}
+      <!-- StreamPage: Features info -->
+      <div class="row mt-5">
+        <div class="col-12 col-md-4 text-center mb-3">
+          <div class="card h-100">
+            <div class="card-body">
+              <i class="bi bi-camera-video text-primary" style="font-size: 2rem;"></i>
+              <h5 class="mt-2">Live Video</h5>
+              <p class="text-muted small">Watch your instructor in real-time</p>
             </div>
-          {:else}
-            <div class="text-muted text-center">
-              <i class="bi bi-file-slides" style="font-size: 2rem;"></i>
-              <div class="mt-2">Waiting for slides...</div>
-            </div>
-          {/if}
-        </div>
-      </div>
-    </div>
-
-    <!-- StudentClassroom: Bottom row - Chat and Quiz -->
-    <div class="row">
-      <!-- StudentClassroom: Chat functionality (bottom left) -->
-      <div class="col-12 col-lg-6 mb-3">
-        <h6 class="mb-2">Class Chat</h6>
-        <div class="chat-container">
-          <!-- StudentClassroom: Chat messages display -->
-          <div class="chat-messages" bind:this={chatMessagesEl}>
-            {#each chatMessages as message (message.id)}
-              <div class="chat-message">
-                <strong>{message.user}:</strong> {message.message}
-                <small class="text-muted d-block">
-                  {message.timestamp.toLocaleTimeString()}
-                </small>
-              </div>
-            {/each}
-            
-            {#if chatMessages.length === 0}
-              <div class="text-muted text-center mt-3">
-                No messages yet. Start the conversation!
-              </div>
-            {/if}
           </div>
-          
-          <!-- StudentClassroom: Chat input area -->
-          <div class="chat-input">
-            <div class="input-group">
-              <input 
-                type="text" 
-                class="form-control" 
-                placeholder="Type a message..."
-                bind:value={chatMessage}
-                on:keypress={handleChatKeypress}
-                maxlength="500"
-              />
-              <button 
-                class="btn btn-outline-primary" 
-                type="button"
-                on:click={sendChatMessage}
-                disabled={!chatMessage.trim()}
-              >
-                Send
-              </button>
+        </div>
+        
+        <div class="col-12 col-md-4 text-center mb-3">
+          <div class="card h-100">
+            <div class="card-body">
+              <i class="bi bi-file-slides text-success" style="font-size: 2rem;"></i>
+              <h5 class="mt-2">Synchronized Slides</h5>
+              <p class="text-muted small">Follow along with presentation slides</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-12 col-md-4 text-center mb-3">
+          <div class="card h-100">
+            <div class="card-body">
+              <i class="bi bi-chat-dots text-info" style="font-size: 2rem;"></i>
+              <h5 class="mt-2">Interactive Chat</h5>
+              <p class="text-muted small">Ask questions and participate</p>
             </div>
           </div>
         </div>
       </div>
-      
-      <!-- StudentClassroom: Quiz section (bottom right) -->
-      <div class="col-12 col-lg-6 mb-3">
-        <h6 class="mb-2">Quiz & Activities</h6>
-        <div class="quiz-container">
-          {#if currentQuiz && !showQuizResults}
-            <!-- StudentClassroom: Active quiz display -->
-            <div class="quiz-active">
-              <h6 class="text-primary mb-3">{currentQuiz.title}</h6>
-              
-              {#each currentQuiz.questions as question, index}
-                <div class="mb-3">
-                  <p class="fw-semibold">{index + 1}. {question.text}</p>
-                  
-                  {#if question.type === 'multiple-choice'}
-                    {#each question.options as option, optIndex}
-                      <div class="form-check">
-                        <input 
-                          class="form-check-input" 
-                          type="radio" 
-                          name="question_{question.id}"
-                          id="option_{question.id}_{optIndex}"
-                          value={option}
-                          on:change={() => submitQuizAnswer(question.id, option)}
-                        />
-                        <label class="form-check-label" for="option_{question.id}_{optIndex}">
-                          {option}
-                        </label>
-                      </div>
-                    {/each}
-                  {/if}
-                </div>
-              {/each}
-              
-              <button 
-                class="btn btn-success w-100 mt-3"
-                on:click={submitQuiz}
-                disabled={Object.keys(quizAnswers).length < currentQuiz.questions.length}
-              >
-                Submit Quiz
-              </button>
-            </div>
-          {:else if showQuizResults}
-            <!-- StudentClassroom: Quiz results display -->
-            <div class="quiz-results text-center">
-              <div class="alert alert-success">
-                <i class="bi bi-check-circle" style="font-size: 2rem;"></i>
-                <h6 class="mt-2">Quiz Submitted!</h6>
-                <p class="mb-0">Your answers have been recorded.</p>
-              </div>
-            </div>
-          {:else}
-            <!-- StudentClassroom: No active quiz -->
-            <div class="text-muted text-center">
-              <i class="bi bi-clipboard-check" style="font-size: 2rem;"></i>
-              <div class="mt-2">No quiz available</div>
-              <small>Quizzes will appear here during the session</small>
-            </div>
-          {/if}
-        </div>
-      </div>
     </div>
-  {/if}
+  </div>
 </div>
+
+<style>
+  /* StreamPage: Custom styles */
+  .card {
+    border: none;
+    border-radius: 12px;
+  }
+  
+  .card-header {
+    border-radius: 12px 12px 0 0 !important;
+    border: none;
+  }
+  
+  .form-control:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+  }
+  
+  .btn-primary {
+    border-radius: 8px;
+    font-weight: 500;
+  }
+  
+  .btn-primary:disabled {
+    opacity: 0.6;
+  }
+  
+  .alert {
+    border-radius: 8px;
+    border: none;
+  }
+  
+  /* StreamPage: Mobile optimizations */
+  @media (max-width: 768px) {
+    .container {
+      padding: 1rem;
+    }
+    
+    .card-body {
+      padding: 1.5rem;
+    }
+    
+    .display-4 {
+      font-size: 2.5rem;
+    }
+  }
+</style>
