@@ -48,9 +48,9 @@
 
     // Handle course card click
     function handleCourseClick(course: Course) {
-        // Navigate to course detail page (you can implement this later)
+        // Navigate to course detail page
         console.log('Course clicked:', course.title);
-        // goto(`/courses/${course.id}`);
+        goto(`/courses/${course.id}`);
     }
 </script>
 
