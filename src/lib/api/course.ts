@@ -1,8 +1,10 @@
 // Course API service - handles all course-related API calls
-import { env } from '$env/dynamic/public';
+import { PUBLIC_BACKEND_API } from '$env/static/public';
+
 
 // Simple API base URL from environment variable
-const API_BASE_URL = env.PUBLIC_BACKEND_API || 'http://localhost:3000';
+const API_BASE_URL = PUBLIC_BACKEND_API || 'http://localhost:3000';
+
 
 // Course data interfaces
 export interface ClassSchedule {
@@ -48,6 +50,8 @@ export interface ApiError {
 export class CourseApiService {
     constructor() {
         console.log('CourseApiService initialized with base URL:', API_BASE_URL);
+        console.log('Environment variable PUBLIC_BACKEND_API:', PUBLIC_BACKEND_API);
+        console.log('Fallback URL being used:', API_BASE_URL);
     }
 
     /**
