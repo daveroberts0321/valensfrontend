@@ -2,8 +2,8 @@
 import { PUBLIC_BACKEND_API } from '$env/static/public';
 
 
-// Simple API base URL from environment variable
-const API_BASE_URL = PUBLIC_BACKEND_API || 'http://localhost:3000';
+// Simple API base URL from environment variable - remove trailing slash to avoid double slashes
+const API_BASE_URL = (PUBLIC_BACKEND_API || 'http://localhost:3000').replace(/\/$/, '');
 
 
 // Course data interfaces
