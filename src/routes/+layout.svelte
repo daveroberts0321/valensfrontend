@@ -20,6 +20,25 @@
 
     // Video control functionality for homepage hero video
     onMount(() => {
+        // Initialize Bootstrap components after DOM is ready
+        const initializeBootstrap = () => {
+            if (typeof window !== 'undefined' && (window as any).bootstrap) {
+                // Initialize all collapse components
+                const collapseElements = document.querySelectorAll('[data-bs-toggle="collapse"]');
+                collapseElements.forEach(element => {
+                    new (window as any).bootstrap.Collapse(element, {
+                        toggle: false
+                    });
+                });
+            } else {
+                // If Bootstrap isn't loaded yet, wait a bit and try again
+                setTimeout(initializeBootstrap, 100);
+            }
+        };
+        
+        // Initialize Bootstrap components
+        initializeBootstrap();
+
         // Get video element and control buttons
         const video = document.getElementById('hero-video') as HTMLVideoElement | null;
         const toggleBtn = document.getElementById('toggle-video');
@@ -298,6 +317,32 @@
         color: var(--primary-color);
     }
 
+    /* Mobile navigation button styling */
+    .btn-link {
+        color: white !important;
+        text-decoration: none;
+        border: none;
+        background: none;
+        padding: 8px 12px;
+    }
+
+    .btn-link:hover {
+        color: rgba(255, 255, 255, 0.8) !important;
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-link i {
+        font-size: 1.2rem;
+        transition: all 0.2s ease;
+    }
+
+    /* Ensure mobile nav button is always visible on mobile */
+    @media (max-width: 767px) {
+        .d-md-none {
+            display: block !important;
+        }
+    }
+
     /* Responsive design adjustments */
     @media (max-width: 992px) {
         .video-hero {
@@ -334,7 +379,7 @@
                     <a href="/auth/registration" class="btn btn-light btn-sm">Register</a>
                     
                     <!-- Mobile navigation toggle button -->
-                    <button class="btn btn-link d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#primaryNav">
+                    <button class="btn btn-link d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#primaryNav" aria-label="Toggle mobile navigation menu">
                         <i class="fas fa-bars"></i>
                     </button>
                 </div>
