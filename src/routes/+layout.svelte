@@ -18,26 +18,21 @@
     // LayoutAuth: Simple authentication buttons
     let { children } = $props();
 
+    // Mobile navigation state
+    let mobileNavOpen = $state(false);
+
+    // Toggle mobile navigation
+    function toggleMobileNav() {
+        mobileNavOpen = !mobileNavOpen;
+    }
+
+    // Close mobile navigation when clicking outside
+    function closeMobileNav() {
+        mobileNavOpen = false;
+    }
+
     // Video control functionality for homepage hero video
     onMount(() => {
-        // Initialize Bootstrap components after DOM is ready
-        const initializeBootstrap = () => {
-            if (typeof window !== 'undefined' && (window as any).bootstrap) {
-                // Initialize all collapse components
-                const collapseElements = document.querySelectorAll('[data-bs-toggle="collapse"]');
-                collapseElements.forEach(element => {
-                    new (window as any).bootstrap.Collapse(element, {
-                        toggle: false
-                    });
-                });
-            } else {
-                // If Bootstrap isn't loaded yet, wait a bit and try again
-                setTimeout(initializeBootstrap, 100);
-            }
-        };
-        
-        // Initialize Bootstrap components
-        initializeBootstrap();
 
         // Get video element and control buttons
         const video = document.getElementById('hero-video') as HTMLVideoElement | null;
@@ -317,23 +312,85 @@
         color: var(--primary-color);
     }
 
-    /* Mobile navigation button styling */
-    .btn-link {
-        color: white !important;
+    /* Simple mobile navigation styling */
+    .mobile-nav-toggle {
+        color: var(--primary-color) !important;
         text-decoration: none;
-        border: none;
-        background: none;
+        border: 1px solid var(--primary-color);
+        background: white;
         padding: 8px 12px;
+        cursor: pointer;
+        border-radius: 4px;
+        transition: all 0.2s ease;
     }
 
-    .btn-link:hover {
-        color: rgba(255, 255, 255, 0.8) !important;
-        background-color: rgba(255, 255, 255, 0.1);
+    .mobile-nav-toggle:hover {
+        color: white !important;
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
     }
 
-    .btn-link i {
+    .mobile-nav-toggle i {
         font-size: 1.2rem;
         transition: all 0.2s ease;
+    }
+
+    /* Mobile navigation overlay */
+    .mobile-nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-end;
+        padding-top: 80px;
+    }
+
+    .mobile-nav-content {
+        background-color: var(--primary-color);
+        width: 250px;
+        max-width: 80vw;
+        margin-right: 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        animation: slideIn 0.3s ease-out;
+    }
+
+    .mobile-nav .nav {
+        padding: 20px 0;
+    }
+
+    .mobile-nav .nav-link {
+        color: white;
+        padding: 12px 20px;
+        display: block;
+        text-decoration: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .mobile-nav .nav-link:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+    .mobile-nav .nav-link.active {
+        background-color: rgba(255, 255, 255, 0.2);
+        font-weight: 600;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
     }
 
     /* Ensure mobile nav button is always visible on mobile */
@@ -379,7 +436,7 @@
                     <a href="/auth/registration" class="btn btn-light btn-sm">Register</a>
                     
                     <!-- Mobile navigation toggle button -->
-                    <button class="btn btn-link d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#primaryNav" aria-label="Toggle mobile navigation menu">
+                    <button class="mobile-nav-toggle d-md-none" type="button" onclick={toggleMobileNav} aria-label="Toggle mobile navigation menu">
                         <i class="fas fa-bars"></i>
                     </button>
                 </div>
@@ -418,26 +475,30 @@
                 </ul>
             </div>
             
-            <!-- Mobile navigation - collapsible on small screens -->
-            <div class="collapse d-md-none" id="primaryNav">
-                <ul class="nav flex-column">
-                    <li class="nav-item">
-                        <a class="nav-link active" href="/">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/services">Services</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/about">About Us</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/courses">Security Training</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/contact">Contact</a>
-                    </li>
-                </ul>
-            </div>
+            <!-- Mobile navigation - simple toggle on small screens -->
+            {#if mobileNavOpen}
+                <div class="mobile-nav d-md-none" onclick={closeMobileNav} role="button" tabindex="0" onkeydown={(e) => e.key === 'Escape' && closeMobileNav()}>
+                    <div class="mobile-nav-content" onclick={(e) => e.stopPropagation()} role="button" tabindex="0">
+                        <ul class="nav flex-column">
+                            <li class="nav-item">
+                                <a class="nav-link active" href="/" onclick={closeMobileNav}>Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/services" onclick={closeMobileNav}>Services</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/about" onclick={closeMobileNav}>About Us</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/courses" onclick={closeMobileNav}>Security Training</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/contact" onclick={closeMobileNav}>Contact</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            {/if}
         </div>
     </nav>
 </header>
