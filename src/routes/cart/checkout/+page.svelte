@@ -2,7 +2,7 @@
 <script lang="ts">
     import { onMount } from 'svelte';
     import { goto } from '$app/navigation';
-    import { cartItems, cartCount, cartTotal, clearCart } from '$lib/stores/cartStore';
+    import { cartItems, cartCount, cartTotal, clearCart, removeItem } from '$lib/stores/cartStore';
     import { enhance } from '$app/forms';
 
     // State variables
@@ -120,7 +120,7 @@
                         <a href="/courses" class="btn btn-primary">Browse Courses</a>
                     </div>
                 {:else}
-                    <form on:submit={handleSubmit}>
+                    <form onsubmit={handleSubmit}>
                         <div class="row">
                             <!-- Checkout Form -->
                             <div class="col-lg-8">
@@ -529,6 +529,19 @@
                                                     <div class="item-price">
                                                         <span class="quantity">Qty: {item.quantity}</span>
                                                         <span class="price">{formatPrice(item.totalPrice)}</span>
+                                                        <div class="item-delete">
+                                                            <a 
+                                                                href="#" 
+                                                                class="delete-link"
+                                                                onclick={(e) => {
+                                                                    e.preventDefault();
+                                                                    removeItem(item.id);
+                                                                }}
+                                                                title="Remove this item from cart"
+                                                            >
+                                                                delete
+                                                            </a>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             {/each}
@@ -607,6 +620,25 @@
     .price {
         font-weight: 600;
         color: var(--secondary-color);
+    }
+
+    /* Delete Link */
+    .item-delete {
+        margin-top: 0.25rem;
+    }
+
+    .delete-link {
+        color: #dc3545;
+        text-decoration: underline;
+        font-size: 0.75rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.2s ease;
+    }
+
+    .delete-link:hover {
+        color: #c82333;
+        text-decoration: none;
     }
 
     /* Order Total */

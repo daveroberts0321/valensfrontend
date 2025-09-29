@@ -136,6 +136,21 @@
                                     <span class="item-price">{formatPrice(item.totalPrice)}</span>
                                 </div>
                             </div>
+                            
+                            <!-- Delete Link -->
+                            <div class="cart-item-delete">
+                                <a 
+                                    href="#" 
+                                    class="delete-link"
+                                    onclick={(e) => {
+                                        e.preventDefault();
+                                        removeItem(item.id);
+                                    }}
+                                    title="Remove this item from cart"
+                                >
+                                    delete
+                                </a>
+                            </div>
                         </div>
 
                         <!-- Remove Button -->
@@ -341,6 +356,26 @@
         font-weight: 600;
         color: var(--secondary-color);
         font-size: 0.9rem;
+    }
+
+    /* Delete Link */
+    .cart-item-delete {
+        margin-top: 0.5rem;
+        text-align: right;
+    }
+
+    .delete-link {
+        color: #dc3545;
+        text-decoration: underline;
+        font-size: 0.75rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.2s ease;
+    }
+
+    .delete-link:hover {
+        color: #c82333;
+        text-decoration: none;
     }
 
     /* Cart Item Actions */
