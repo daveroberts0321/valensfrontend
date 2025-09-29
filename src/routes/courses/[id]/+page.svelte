@@ -5,6 +5,7 @@
     import { goto } from '$app/navigation';
     import { browser } from '$app/environment';
     import { courseApi, type Course, type ClassSchedule } from '$lib/api/course';
+    import { addItem } from '$lib/stores/cartStore';
 
     // Get course ID from URL params
     const courseId = $page.params.id;
@@ -56,12 +57,18 @@
         }
     });
 
-    // Handle enrollment
-    function handleEnroll() {
+    // Handle add to cart
+    function handleAddToCart() {
         if (!course) return;
-        console.log('Enrolling in course:', course.title);
-        // TODO: Implement enrollment logic
-        alert('Enrollment functionality will be implemented soon!');
+        console.log('Adding course to cart:', course.title);
+        
+        // Add course to cart with selected schedule and navigate to cart
+        addItem(course, selectedSchedule || undefined, () => {
+            goto('/cart/checkout');
+        });
+        
+        // Show success feedback
+        console.log('✅ Course added to cart successfully');
     }
 
     // Handle schedule selection
@@ -265,17 +272,17 @@
                                 <div class="enrollment-actions">
                                     <button 
                                         class="btn btn-primary btn-lg w-100 mb-3" 
-                                        on:click={handleEnroll}
+                                        on:click={handleAddToCart}
                                         disabled={!selectedSchedule}
                                     >
                                         <i class="fas fa-shopping-cart me-2"></i>
-                                        Enroll Now - ${course.price.toFixed(2)}
+                                        Add to Cart - ${course.price.toFixed(2)}
                                     </button>
                                     
                                     <div class="text-center">
                                         <small class="text-muted">
                                             <i class="fas fa-shield-alt me-1"></i>
-                                            Secure enrollment • Instant confirmation
+                                            Secure checkout • Instant confirmation
                                         </small>
                                     </div>
                                 </div>

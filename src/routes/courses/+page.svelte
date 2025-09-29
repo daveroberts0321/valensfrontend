@@ -4,6 +4,7 @@
     import { goto } from '$app/navigation';
     import { browser } from '$app/environment';
     import { courseApi, type Course, type ClassSchedule } from '$lib/api/course';
+    import { addItem } from '$lib/stores/cartStore';
 
     // State variables
     let courses: Course[] = [];
@@ -51,6 +52,26 @@
         // Navigate to course detail page
         console.log('Course clicked:', course.title);
         goto(`/courses/${course.id}`);
+    }
+
+    // Handle add to cart
+    function handleAddToCart(course: Course, event: Event) {
+        event.stopPropagation(); // Prevent card click
+        
+        console.log('Adding course to cart:', course.title);
+        
+        // For courses with limited enrollment, get the next available schedule
+        const selectedSchedule = courseApi.hasLimitedEnrollment(course) 
+            ? courseApi.getNextSchedule(course) 
+            : undefined;
+        
+        // Add item and navigate to cart
+        addItem(course, selectedSchedule, () => {
+            goto('/cart/checkout');
+        });
+        
+        // Show success feedback (optional)
+        console.log('✅ Course added to cart successfully');
     }
 </script>
 
@@ -178,12 +199,18 @@
                                         </div>
                                     {/if}
 
-                                    <!-- Action Button -->
+                                    <!-- Action Buttons -->
                                     <div class="mt-auto">
-                                        <button class="btn btn-primary w-100" on:click|stopPropagation={() => handleCourseClick(course)}>
-                                            <i class="fas fa-info-circle me-2"></i>
-                                            View Details
-                                        </button>
+                                        <div class="d-grid gap-2">
+                                            <button class="btn btn-primary" on:click|stopPropagation={() => handleCourseClick(course)}>
+                                                <i class="fas fa-info-circle me-2"></i>
+                                                View Details
+                                            </button>
+                                            <button class="btn btn-outline-primary" on:click={(e) => handleAddToCart(course, e)}>
+                                                <i class="fas fa-shopping-cart me-2"></i>
+                                                Add to Cart
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

@@ -14,6 +14,9 @@
     import { onMount } from 'svelte';
     import { goto } from '$app/navigation';
     import { invalidate } from '$app/navigation';
+    // Cart components are self-contained and don't need imports here
+    import CartIcon from '$lib/components/CartIcon.svelte';
+    import CartModal from '$lib/components/CartModal.svelte';
 
     // LayoutAuth: Simple authentication buttons
     let { children } = $props();
@@ -431,6 +434,9 @@
                 <div class="col-md-9 text-end">
                     <a href="/contact" class="btn btn-primary me-2">Request a Quote</a>
                     
+                    <!-- Cart Icon -->
+                    <CartIcon size="md" className="me-2" />
+                    
                     <!-- LayoutAuth: Authentication buttons -->
                     <a href="/auth/login" class="btn btn-light btn-sm me-2">Login</a>
                     <a href="/auth/registration" class="btn btn-light btn-sm">Register</a>
@@ -507,6 +513,9 @@
 <main id="main-content">
     {@render children()}
 </main>
+
+<!-- Cart Modal -->
+<CartModal />
 
 <!-- Site footer with company information and links -->
 <footer>
