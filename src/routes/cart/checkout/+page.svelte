@@ -1,14 +1,23 @@
-<!-- Simple Course Checkout Page - Test Version -->
+<!-- Course Checkout Page with Fortis Payment Integration -->
 <script lang="ts">
     import { onMount } from 'svelte';
     import { goto } from '$app/navigation';
     import { cartItems, cartCount, cartTotal, clearCart, removeItem } from '$lib/stores/cartStore';
     import { enhance } from '$app/forms';
 
+    // Export data from server load function
+    export let data;
+    
     // State variables
     let isProcessing = false;
+    let isSubmitting = false;
     let error = '';
     let success = '';
+    
+    // Fortis payment variables
+    let client_token = data.props?.clientToken; // Public facing intention token from Fortis
+    const fortisEnv = data.props?.fortisEnv; // Fortis environment (sandbox/production)
+    let ticket = ""; // Ticket ID from Fortis after payment completion
     
     // Form data
     let studentInfo = {
@@ -32,59 +41,127 @@
         cvv: ''
     };
 
-    // Redirect if cart is empty
-    onMount(() => {
+    // onMount: Initialize Fortis payment form
+    onMount(async () => {
+        // Redirect if cart is empty
         if ($cartItems.length === 0) {
             goto('/courses');
+            return;
         }
+
+        // Load and initialize Fortis CommerceJS
+        const script = document.createElement('script');
+        script.src = 'https://js.fortis.tech/commercejs-v1.0.0.min.js';
+        script.onload = () => {
+            console.log('✅ Fortis CommerceJS loaded');
+            const client_token = document.getElementById('tokenvalue') ? (document.getElementById('tokenvalue') as HTMLInputElement).value : '';
+            
+            if (client_token && (window as any).Commerce) {
+                const elements = new (window as any).Commerce.elements(client_token);
+                elements.create({
+                    container: '#payment',
+                    appearance: {
+                        colorButtonSelectedBackground: 'var(--primary-color)',
+                        colorButtonSelectedText: '#ffffff',
+                        colorButtonActionBackground: 'var(--primary-color)',
+                        colorButtonActionText: '#ffffff',
+                        colorButtonBackground: '#ffffff',
+                    },
+                    theme: 'default',
+                    showReceipt: false,
+                    environment: fortisEnv,
+                    view: 'card-single-field',
+                    language: 'en-us',
+                    defaultCountry: 'US',
+                });
+
+                // Fortis event listeners
+                elements.on('ready', () => {
+                    console.log('✅ Fortis payment form ready');
+                });
+
+                elements.on('submitted', (event: any) => {
+                    console.log('📤 Payment submitted to Fortis');
+                });
+
+                elements.on('validationError', (event: any) => {
+                    error = 'Please check your payment information and try again';
+                    isProcessing = false;
+                });
+
+                elements.on('done', (event: any) => {
+                    let responseData = event.data;
+                    ticket = responseData.id;
+                    console.log('✅ Payment processed, ticket ID:', ticket);
+                });
+
+                elements.on('error', (event: any) => {
+                    error = 'Payment processing error. Please check your information and try again.';
+                    isProcessing = false;
+                });
+
+                elements.on('tokenExpired', (event: any) => {
+                    error = 'Your payment token has expired. Please refresh the page and try again.';
+                    isProcessing = false;
+                });
+            } else {
+                console.error('❌ Fortis Commerce not available or missing client token');
+            }
+        };
+        document.head.appendChild(script);
     });
 
     // Handle form submission
     async function handleSubmit(event: Event) {
+        console.log('🚀 Form submission initiated');
         event.preventDefault();
         
-        if ($cartItems.length === 0) {
-            error = 'Your cart is empty. Please add some courses first.';
-            return;
+        // Prevent double submission
+        if (isSubmitting) {
+            console.log('⚠️ Form already submitting, ignoring duplicate');
+            return false;
         }
-
-        // Validate form
-        if (!studentInfo.firstName || !studentInfo.lastName || !studentInfo.email || 
-            !studentInfo.address || !studentInfo.city || !studentInfo.state || !studentInfo.zipCode ||
-            !studentInfo.driversLicenseNumber || !studentInfo.driversLicenseState || !studentInfo.driversLicenseExp) {
-            error = 'Please fill in all required fields.';
-            return;
-        }
-
+        isSubmitting = true;
         isProcessing = true;
         error = '';
         success = '';
-
+        
         try {
-            // Simulate processing delay
-            await new Promise(resolve => setTimeout(resolve, 2000));
-            
-            // Simulate successful enrollment
-            console.log('Test enrollment data:', {
-                studentInfo,
-                paymentInfo,
-                courses: $cartItems,
-                totalAmount: $cartTotal
-            });
-            
-            // Clear cart and show success
-            clearCart();
-            success = 'Enrollment successful! You will receive a confirmation email shortly.';
-            
-            // Redirect to courses after 3 seconds
-            setTimeout(() => {
-                goto('/courses');
-            }, 3000);
+            // Validate cart
+            if ($cartItems.length === 0) {
+                error = 'Your cart is empty. Please add some courses first.';
+                isSubmitting = false;
+                isProcessing = false;
+                return false;
+            }
+
+            // Validate form fields
+            if (!studentInfo.firstName || !studentInfo.lastName || !studentInfo.email || 
+                !studentInfo.phone || !studentInfo.address || !studentInfo.city || 
+                !studentInfo.state || !studentInfo.zipCode || !studentInfo.driversLicenseNumber || 
+                !studentInfo.driversLicenseState || !studentInfo.driversLicenseExp) {
+                error = 'Please fill in all required fields.';
+                isSubmitting = false;
+                isProcessing = false;
+                return false;
+            }
+
+            // Validate payment token
+            if (!ticket || ticket === "") {
+                error = 'Payment information is not ready. Please complete payment details and try again.';
+                isSubmitting = false;
+                isProcessing = false;
+                return false;
+            }
+
+            // Submit form programmatically
+            console.log('✅ Validation passed, submitting form...');
+            (event.target as HTMLFormElement).submit();
             
         } catch (err) {
-            console.error('❌ Enrollment error:', err);
-            error = 'Failed to process enrollment. Please try again.';
-        } finally {
+            console.error('❌ Form submission error:', err);
+            error = 'An error occurred during checkout. Please try again.';
+            isSubmitting = false;
             isProcessing = false;
         }
     }
@@ -92,6 +169,21 @@
     // Format price for display
     function formatPrice(price: number): string {
         return `$${price.toFixed(2)}`;
+    }
+
+    // Generate cart JSON for submission
+    function getCartJson(): string {
+        return JSON.stringify($cartItems.map(item => ({
+            courseId: item.course.id,
+            courseTitle: item.course.title,
+            scheduleId: item.selectedSchedule?.id || null,
+            quantity: item.quantity,
+            price: item.price,
+            totalPrice: item.totalPrice,
+            instructor: item.course.instructor.name,
+            startDate: item.selectedSchedule?.start_date || null,
+            endDate: item.selectedSchedule?.end_date || null
+        })));
     }
 </script>
 
@@ -120,7 +212,12 @@
                         <a href="/courses" class="btn btn-primary">Browse Courses</a>
                     </div>
                 {:else}
-                    <form onsubmit={handleSubmit}>
+                    <form 
+                        action="?/enroll" 
+                        method="POST" 
+                        autocomplete="off"
+                        onsubmit={handleSubmit}
+                    >
                         <div class="row">
                             <!-- Checkout Form -->
                             <div class="col-lg-8">
@@ -378,88 +475,60 @@
                                         </h5>
                                     </div>
                                     <div class="card-body">
-                                        <div class="mb-3">
-                                            <label class="form-label">Payment Method</label>
-                                            <div class="form-check">
-                                                <input 
-                                                    class="form-check-input" 
-                                                    type="radio" 
-                                                    id="card" 
-                                                    value="card"
-                                                    bind:group={paymentInfo.method}
-                                                />
-                                                <label class="form-check-label" for="card">
-                                                    Credit/Debit Card
-                                                </label>
-                                            </div>
-                                            <div class="form-check">
-                                                <input 
-                                                    class="form-check-input" 
-                                                    type="radio" 
-                                                    id="check" 
-                                                    value="check"
-                                                    bind:group={paymentInfo.method}
-                                                />
-                                                <label class="form-check-label" for="check">
-                                                    Check
-                                                </label>
-                                            </div>
-                                            <div class="form-check">
-                                                <input 
-                                                    class="form-check-input" 
-                                                    type="radio" 
-                                                    id="cash" 
-                                                    value="cash"
-                                                    bind:group={paymentInfo.method}
-                                                />
-                                                <label class="form-check-label" for="cash">
-                                                    Cash
-                                                </label>
-                                            </div>
-                                        </div>
+                                        <!-- Hidden fields for form data -->
+                                        <input type="hidden" name="firstName" value={studentInfo.firstName} />
+                                        <input type="hidden" name="lastName" value={studentInfo.lastName} />
+                                        <input type="hidden" name="email" value={studentInfo.email} />
+                                        <input type="hidden" name="phone" value={studentInfo.phone} />
+                                        <input type="hidden" name="address" value={studentInfo.address} />
+                                        <input type="hidden" name="city" value={studentInfo.city} />
+                                        <input type="hidden" name="state" value={studentInfo.state} />
+                                        <input type="hidden" name="zipCode" value={studentInfo.zipCode} />
+                                        <input type="hidden" name="driversLicenseNumber" value={studentInfo.driversLicenseNumber} />
+                                        <input type="hidden" name="driversLicenseState" value={studentInfo.driversLicenseState} />
+                                        <input type="hidden" name="driversLicenseExp" value={studentInfo.driversLicenseExp} />
+                                        <input type="hidden" name="totalAmount" value={$cartTotal} />
+                                        <input type="hidden" name="cartItems" value={getCartJson()} />
+                                        <input type="hidden" name="ticketId" value={ticket} />
+                                        <input 
+                                            id="tokenvalue"
+                                            type="hidden" 
+                                            name="token"
+                                            bind:value={client_token}
+                                        />
 
-                                        {#if paymentInfo.method === 'card'}
-                                            <div class="row">
-                                                <div class="col-md-8 mb-3">
-                                                    <label for="cardNumber" class="form-label">Card Number</label>
-                                                    <input 
-                                                        type="text" 
-                                                        class="form-control" 
-                                                        id="cardNumber"
-                                                        bind:value={paymentInfo.cardNumber}
-                                                        placeholder="1234 5678 9012 3456"
-                                                    />
-                                                </div>
-                                                <div class="col-md-4 mb-3">
-                                                    <label for="cvv" class="form-label">CVV</label>
-                                                    <input 
-                                                        type="text" 
-                                                        class="form-control" 
-                                                        id="cvv"
-                                                        bind:value={paymentInfo.cvv}
-                                                        placeholder="123"
-                                                    />
+                                        {#if ticket === ""}
+                                            <!-- Fortis Payment Form Container -->
+                                            <div class="mb-3">
+                                                <label for="payment" class="form-label fw-bold">Payment Details</label>
+                                                <p class="text-muted small mb-3">
+                                                    <i class="fas fa-lock me-1"></i>
+                                                    Your payment information is secure and encrypted
+                                                </p>
+                                                <div id="payment" class="fortis-payment-container">
+                                                    <!-- Fortis Elements will mount here -->
                                                 </div>
                                             </div>
-                                            <div class="row">
-                                                <div class="col-md-6 mb-3">
-                                                    <label for="expiryDate" class="form-label">Expiry Date</label>
-                                                    <input 
-                                                        type="text" 
-                                                        class="form-control" 
-                                                        id="expiryDate"
-                                                        bind:value={paymentInfo.expiryDate}
-                                                        placeholder="MM/YY"
-                                                    />
+
+                                            <!-- Environment Badge -->
+                                            {#if fortisEnv === "sandbox" || fortisEnv === "development"}
+                                                <div class="alert alert-warning" role="alert">
+                                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                                    <strong>Test Mode:</strong> This is a sandbox environment. Use test card numbers only.
                                                 </div>
+                                            {/if}
+                                        {:else}
+                                            <div class="alert alert-success" role="alert">
+                                                <i class="fas fa-check-circle me-2"></i>
+                                                Payment information verified. Click "Complete Enrollment" to finish.
                                             </div>
                                         {/if}
 
-                                        <!-- Test Mode Notice -->
-                                        <div class="alert alert-info" role="alert">
-                                            <i class="fas fa-info-circle me-2"></i>
-                                            <strong>Test Mode:</strong> This is a test checkout. No real payment will be processed.
-                                        </div>
+                                        <!-- Security Notice -->
+                                        <p class="text-muted small mb-0">
+                                            <i class="fas fa-shield-alt me-1"></i>
+                                            We do not store your payment information
+                                        </p>
                                     </div>
                                 </div>
 
@@ -479,21 +548,28 @@
                                 {/if}
 
                                 <!-- Submit Button -->
-                                <div class="d-grid">
-                                    <button 
-                                        type="submit" 
-                                        class="btn btn-primary btn-lg"
-                                        disabled={isProcessing}
-                                    >
-                                        {#if isProcessing}
-                                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
-                                            Processing...
-                                        {:else}
-                                            <i class="fas fa-graduation-cap me-2"></i>
-                                            Complete Enrollment
-                                        {/if}
-                                    </button>
-                                </div>
+                                {#if ticket !== ""}
+                                    <div class="d-grid">
+                                        <button 
+                                            type="submit" 
+                                            class="btn btn-primary btn-lg"
+                                            disabled={isProcessing || isSubmitting}
+                                        >
+                                            {#if isProcessing || isSubmitting}
+                                                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                                                Processing Enrollment...
+                                            {:else}
+                                                <i class="fas fa-graduation-cap me-2"></i>
+                                                Complete Enrollment
+                                            {/if}
+                                        </button>
+                                    </div>
+                                {:else}
+                                    <div class="alert alert-info" role="alert">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        Please complete payment information above to continue
+                                    </div>
+                                {/if}
                             </div>
 
                             <!-- Order Summary -->
@@ -530,8 +606,8 @@
                                                         <span class="quantity">Qty: {item.quantity}</span>
                                                         <span class="price">{formatPrice(item.totalPrice)}</span>
                                                         <div class="item-delete">
-                                                            <a 
-                                                                href="#" 
+                                                            <button 
+                                                                type="button"
                                                                 class="delete-link"
                                                                 onclick={(e) => {
                                                                     e.preventDefault();
@@ -540,7 +616,7 @@
                                                                 title="Remove this item from cart"
                                                             >
                                                                 delete
-                                                            </a>
+                                                            </button>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -571,6 +647,15 @@
 </div>
 
 <style>
+    /* Fortis Payment Container */
+    .fortis-payment-container {
+        min-height: 150px;
+        padding: 1rem;
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+        background-color: #f8f9fa;
+    }
+
     /* Order Items */
     .order-items {
         max-height: 400px;
@@ -628,6 +713,9 @@
     }
 
     .delete-link {
+        background: none;
+        border: none;
+        padding: 0;
         color: #dc3545;
         text-decoration: underline;
         font-size: 0.75rem;
