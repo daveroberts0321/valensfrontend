@@ -1,76 +1,64 @@
 import { redirect } from '@sveltejs/kit';
 
-// Import environment variables with fallbacks
-// @ts-ignore - Environment variables may not be defined in all environments
-const FORTIS_ENV = process.env.FORTIS_ENV || "sandbox";
-// @ts-ignore
-const SANDBOX_DEVELOPER_ID = process.env.SANDBOX_DEVELOPER_ID || "2HW2cbbd";
-// @ts-ignore
-const SANDBOX_LOCATION_ID = process.env.SANDBOX_LOCATION_ID || "11ee265c1dcba6269c3a97f4";
-// @ts-ignore
-const SANDBOX_USER_API_KEY = process.env.SANDBOX_USER_API_KEY || "11eea5bfb9387494bcfa37a6";
-// @ts-ignore
-const SANDBOX_USER_ID = process.env.SANDBOX_USER_ID || "11ee265c1ef5ce0a8e20f9c2";
-// @ts-ignore
-const SANDBOX_FORTIS_URL = process.env.SANDBOX_FORTIS_URL || "https://api-sandbox.fortis.tech";
-
-// Set default credentials - replace with your real values
+// Set default production credentials
 let USER_ID = "YOUR_PRODUCTION_USER_ID";
 let USER_API_KEY = "YOUR_PRODUCTION_USER_API_KEY";
 let DEVELOPER_ID = "YOUR_PRODUCTION_DEVELOPER_ID";
 let LOCATION_ID = "YOUR_PRODUCTION_LOCATION_ID";
 let FORTIS_URL = "https://api.fortis.tech";
 
-const fortisEnv = FORTIS_ENV;
-const sandboxDeveloperId = SANDBOX_DEVELOPER_ID;
-const sandboxLocationId = SANDBOX_LOCATION_ID;
-const sandboxUserApiKey = SANDBOX_USER_API_KEY;
-const sandboxUserId = SANDBOX_USER_ID;
-const sandboxFortisUrl = SANDBOX_FORTIS_URL;
+// For testing, we'll use sandbox mode with hardcoded credentials
+// In production, import from $env/static/private
+const fortisEnv = "sandbox";
 
-if (fortisEnv === "sandbox" || fortisEnv === "development") {
-  USER_ID = sandboxUserId;
-  USER_API_KEY = sandboxUserApiKey;
-  DEVELOPER_ID = sandboxDeveloperId;
-  LOCATION_ID = sandboxLocationId;
-  FORTIS_URL = sandboxFortisUrl;
-}
+// Sandbox credentials
+const sandboxDeveloperId = "2HW2cbbd";
+const sandboxLocationId = "11ee265c1dcba6269c3a97f4";
+const sandboxUserApiKey = "11eea5bfb9387494bcfa37a6";
+const sandboxUserId = "11ee265c1ef5ce0a8e20f9c2";
+const sandboxFortisUrl = "https://api.sandbox.fortis.tech";
 
-if (fortisEnv === "production") {
-  // Use production values - replace with your real production credentials
-  USER_ID = "YOUR_PRODUCTION_USER_ID";
-  USER_API_KEY = "YOUR_PRODUCTION_USER_API_KEY";
-  DEVELOPER_ID = "YOUR_PRODUCTION_DEVELOPER_ID";
-  LOCATION_ID = "YOUR_PRODUCTION_LOCATION_ID";
-  FORTIS_URL = "https://api.fortis.tech";
-}
+let userid = USER_ID;
+let userapikey = USER_API_KEY;
+let developerid = DEVELOPER_ID;
+let locationid = LOCATION_ID;
+let fortisUrl = FORTIS_URL;
+
+// Use sandbox credentials for testing
+userid = sandboxUserId;
+userapikey = sandboxUserApiKey;
+developerid = sandboxDeveloperId;
+locationid = sandboxLocationId;
+fortisUrl = sandboxFortisUrl;
+
+// For production, update these values:
+// userid = USER_ID;
+// userapikey = USER_API_KEY;
+// developerid = DEVELOPER_ID;
+// locationid = LOCATION_ID;
+// fortisUrl = FORTIS_URL;
 
 // Define the data for ticket intention
 const intentionRequestData = {
-  location_id: `${LOCATION_ID}`,
+  location_id: `${locationid}`,
 };
 
 // Define the headers for ticket intention
 const intentionHeaders = {
-  'user-id': `${USER_ID}`,
-  'user-api-key': `${USER_API_KEY}`,
-  'developer-id': `${DEVELOPER_ID}`,
+  'user-id': `${userid}`,
+  'user-api-key': `${userapikey}`,
+  'developer-id': `${developerid}`,
   'Accept': 'application/json',
   'Content-Type': 'application/json',
 };
 
 export async function load() {
   try {
-    console.log("Fortis environment:", fortisEnv);
-    console.log("Location ID:", LOCATION_ID);
-    
-    const response = await fetch(`${FORTIS_URL}/v1/elements/ticket/intention`, {
+    const response = await fetch(`${fortisUrl}/v1/elements/ticket/intention`, {
       method: 'POST',
       headers: intentionHeaders,
       body: JSON.stringify(intentionRequestData),
     });
-
-    console.log("Fortis intention response status:", response.status);
 
     if (response.status === 200) {
       const intentionResponseData = await response.json();
@@ -87,6 +75,8 @@ export async function load() {
       
       return {
         props: {
+          clientToken: null,
+          fortisEnv: fortisEnv,
           errorResponseData: {
             status: response.status,
             error: errorText,
@@ -95,8 +85,12 @@ export async function load() {
       };
     }
   } catch (error) {
-    console.error("Error at course checkout page server:", error);
+    console.error("Error retrieving Fortis client token:", error);
     return {
+      props: {
+        clientToken: null,
+        fortisEnv: fortisEnv,
+      },
       status: 500,
       error: error?.toString() || 'Unknown error',
     };
@@ -111,8 +105,6 @@ export const actions = {
    * @param {Request} params.request - The form request
    */
   enroll: async ({ request }) => {
-    console.log("=== COURSE ENROLLMENT SUBMISSION STARTED ===");
-    console.log("Timestamp:", new Date().toISOString());
     
     try {
       const data = await request.formData();
@@ -162,19 +154,8 @@ export const actions = {
         throw redirect(302, '/courses/enrollment-error?reason=missing_payment');
       }
       
-      console.log("Enrollment data:", {
-        firstName,
-        lastName,
-        email,
-        phone,
-        address,
-        city,
-        state,
-        zipCode,
-        ticketId,
-        courses: cartItems.length,
-        totalAmount
-      });
+      // Log ticket ID for server-side tracking
+      console.log("Processing enrollment with Fortis ticket ID:", ticketId);
 
       // Generate order number
       const orderNumber = generateOrderNumber();
@@ -218,15 +199,10 @@ export const actions = {
         status: 'pending'
       };
 
-      console.log("Prepared enrollment data:", enrollmentData);
-
       // Send to your backend API for processing
       // Update this URL to point to your actual SAPS backend API endpoint
-      const apiUrl = fortisEnv === "sandbox" 
-        ? "http://127.0.0.1:3000/api/course-enrollment"
-        : "https://your-saps-backend-api.com/api/course-enrollment";
-
-      console.log("Sending enrollment to:", apiUrl);
+      const apiUrl = "http://127.0.0.1:3000/api/course-enrollment"; // Sandbox/development
+      // For production: const apiUrl = "https://your-saps-backend-api.com/api/course-enrollment";
 
       const response = await fetch(apiUrl, {
         method: 'POST',
@@ -248,11 +224,11 @@ export const actions = {
       }
 
       if (response.ok && responseData.success) {
-        console.log("✅ Course enrollment successful:", responseData);
+        console.log("Course enrollment successful - Order:", orderNumber, "Ticket:", ticketId);
         // Redirect to success page
         throw redirect(302, '/courses/enrollment-success?order=' + orderNumber);
       } else {
-        console.error('❌ Course enrollment failed:', response.status, responseData);
+        console.error('Course enrollment failed:', response.status, responseData);
         throw redirect(302, '/courses/enrollment-error?reason=api_failure');
       }
     } catch (error) {
@@ -261,7 +237,7 @@ export const actions = {
         // Re-throw redirect errors
         throw error;
       }
-      console.error('❌ Error processing course enrollment:', error);
+      console.error('Error processing course enrollment:', error);
       throw redirect(302, '/courses/enrollment-error?reason=server_error');
     }
   }

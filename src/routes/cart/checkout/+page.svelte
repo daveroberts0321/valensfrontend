@@ -18,6 +18,8 @@
     let client_token = data.props?.clientToken; // Public facing intention token from Fortis
     const fortisEnv = data.props?.fortisEnv; // Fortis environment (sandbox/production)
     let ticket = ""; // Ticket ID from Fortis after payment completion
+    let paymentFormLoading = true; // Track payment form loading state
+    let paymentFormError = ''; // Track payment form errors
     
     // Form data
     let studentInfo = {
@@ -53,35 +55,34 @@
         const script = document.createElement('script');
         script.src = 'https://js.fortis.tech/commercejs-v1.0.0.min.js';
         script.onload = () => {
-            console.log('✅ Fortis CommerceJS loaded');
-            const client_token = document.getElementById('tokenvalue') ? (document.getElementById('tokenvalue') as HTMLInputElement).value : '';
-            
             if (client_token && (window as any).Commerce) {
-                const elements = new (window as any).Commerce.elements(client_token);
-                elements.create({
-                    container: '#payment',
-                    appearance: {
-                        colorButtonSelectedBackground: 'var(--primary-color)',
-                        colorButtonSelectedText: '#ffffff',
-                        colorButtonActionBackground: 'var(--primary-color)',
-                        colorButtonActionText: '#ffffff',
-                        colorButtonBackground: '#ffffff',
-                    },
-                    theme: 'default',
-                    showReceipt: false,
-                    environment: fortisEnv,
-                    view: 'card-single-field',
-                    language: 'en-us',
-                    defaultCountry: 'US',
-                });
+                try {
+                    const elements = new (window as any).Commerce.elements(client_token);
+                    
+                    elements.create({
+                        container: '#payment',
+                        appearance: {
+                            colorButtonSelectedBackground: '#0d6efd',
+                            colorButtonSelectedText: '#ffffff',
+                            colorButtonActionBackground: '#0d6efd',
+                            colorButtonActionText: '#ffffff',
+                            colorButtonBackground: '#ffffff',
+                        },
+                        theme: 'default',
+                        showReceipt: false,
+                        environment: fortisEnv,
+                        view: 'card-single-field',
+                        language: 'en-us',
+                        defaultCountry: 'US',
+                    });
 
                 // Fortis event listeners
                 elements.on('ready', () => {
-                    console.log('✅ Fortis payment form ready');
+                    paymentFormLoading = false;
                 });
 
                 elements.on('submitted', (event: any) => {
-                    console.log('📤 Payment submitted to Fortis');
+                    // Payment submitted to Fortis
                 });
 
                 elements.on('validationError', (event: any) => {
@@ -92,7 +93,6 @@
                 elements.on('done', (event: any) => {
                     let responseData = event.data;
                     ticket = responseData.id;
-                    console.log('✅ Payment processed, ticket ID:', ticket);
                 });
 
                 elements.on('error', (event: any) => {
@@ -104,21 +104,40 @@
                     error = 'Your payment token has expired. Please refresh the page and try again.';
                     isProcessing = false;
                 });
+                } catch (err) {
+                    console.error('Error initializing Fortis payment form:', err);
+                    paymentFormLoading = false;
+                    paymentFormError = 'Failed to initialize payment form. Please refresh the page.';
+                    error = paymentFormError;
+                }
             } else {
-                console.error('❌ Fortis Commerce not available or missing client token');
+                console.error('Fortis Commerce initialization failed');
+                paymentFormLoading = false;
+                if (!client_token) {
+                    paymentFormError = 'Payment system initialization failed - missing token. Please refresh the page.';
+                } else {
+                    paymentFormError = 'Payment system initialization failed - Commerce SDK not loaded. Please refresh the page.';
+                }
+                error = paymentFormError;
             }
         };
+        
+        script.onerror = (err) => {
+            console.error('Failed to load Fortis CommerceJS script:', err);
+            paymentFormLoading = false;
+            paymentFormError = 'Failed to load payment system. Please check your internet connection and refresh.';
+            error = paymentFormError;
+        };
+        
         document.head.appendChild(script);
     });
 
     // Handle form submission
     async function handleSubmit(event: Event) {
-        console.log('🚀 Form submission initiated');
         event.preventDefault();
         
         // Prevent double submission
         if (isSubmitting) {
-            console.log('⚠️ Form already submitting, ignoring duplicate');
             return false;
         }
         isSubmitting = true;
@@ -155,7 +174,6 @@
             }
 
             // Submit form programmatically
-            console.log('✅ Validation passed, submitting form...');
             (event.target as HTMLFormElement).submit();
             
         } catch (err) {
@@ -505,7 +523,26 @@
                                                     <i class="fas fa-lock me-1"></i>
                                                     Your payment information is secure and encrypted
                                                 </p>
-                                                <div id="payment" class="fortis-payment-container">
+                                                
+                                                {#if paymentFormLoading}
+                                                    <div class="alert alert-info" role="alert">
+                                                        <div class="d-flex align-items-center">
+                                                            <div class="spinner-border spinner-border-sm me-2" role="status">
+                                                                <span class="visually-hidden">Loading...</span>
+                                                            </div>
+                                                            <span>Loading secure payment form...</span>
+                                                        </div>
+                                                    </div>
+                                                {/if}
+                                                
+                                                {#if paymentFormError}
+                                                    <div class="alert alert-danger" role="alert">
+                                                        <i class="fas fa-exclamation-triangle me-2"></i>
+                                                        {paymentFormError}
+                                                    </div>
+                                                {/if}
+                                                
+                                                <div id="payment" class="fortis-payment-container" class:d-none={paymentFormLoading}>
                                                     <!-- Fortis Elements will mount here -->
                                                 </div>
                                             </div>
