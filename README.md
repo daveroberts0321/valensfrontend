@@ -21,12 +21,54 @@ Frontend application for the SAPS Firearms Training Platform. Provides course br
 - ✅ **Shopping Cart** - Add courses to cart with schedule selection
 - ✅ **Checkout System** - Complete course enrollment with student information
 - ✅ **Fortis Payment Integration** - Secure payment processing with ticket-based authorization
+- ✅ **JWT Authentication** - Secure user authentication with backend integration
+- ✅ **User Registration** - Complete registration with profile and address
 - ✅ **Responsive Design** - Mobile-friendly Bootstrap UI
 - ✅ **Cart Store** - Persistent shopping cart with Svelte stores
+- ✅ **Auth Store** - User authentication state management
 
 ---
 
 ## Completed Integrations
+
+### ✅ JWT Authentication System
+
+**Implementation Date:** 2025-11-03  
+**Status:** Fully Functional
+
+- **JWT Token Management** - Secure token-based authentication
+- **User Registration** - Complete profile creation with address
+- **User Login** - Secure authentication with backend API
+- **Auth State Management** - Reactive auth store with Svelte
+- **Password Security** - Bcrypt hashing on backend
+- **Auto Role Assignment** - New users default to "student" role
+
+**Files:**
+- `src/lib/api/auth.ts` - Authentication API functions
+- `src/lib/stores/authStore.ts` - Auth state management
+- `src/routes/auth/registration/+page.svelte` - Registration form
+- `src/routes/auth/registration/+page.server.ts` - Registration server logic
+- `src/routes/auth/login/+page.svelte` - Login form
+- `src/routes/auth/login/+page.server.ts` - Login server logic
+
+**Backend Files:**
+- `handlers/authHandlers.go` - Registration and login handlers
+- `handlers/jwtHandlers.go` - JWT generation and validation
+- `handlers/passwordHandlers.go` - Password hashing utilities
+
+**Features:**
+- User registration with full profile (name, email, phone, address)
+- Secure password authentication (minimum 8 characters)
+- JWT token stored in HTTP-only cookies
+- Auto-redirect after successful login/registration
+- Form validation on both frontend and backend
+- Error handling with user-friendly messages
+
+**Testing:**
+1. Start backend: `cd sapsbackend && go run main.go`
+2. Start frontend: `cd sapsfrontend && npm run dev`
+3. Register new user at `/auth/registration`
+4. Login at `/auth/login`
 
 ### ✅ Fortis Payment Processing
 
@@ -90,6 +132,17 @@ npm run build
 
 ### Environment Configuration
 
+Create a `.env` file in the project root with the following variables:
+
+```bash
+# Backend API URL
+# For local development
+VITE_API_URL=http://localhost:3000
+
+# For production, use your deployed backend URL
+# VITE_API_URL=https://api.yourdomain.com
+```
+
 For Fortis payment integration, update `src/routes/cart/checkout/+page.server.js`:
 
 ```javascript
@@ -114,6 +167,8 @@ const sandboxFortisUrl = "https://api.sandbox.fortis.tech";
 
 ```
 /                           → Home page
+/auth/registration         → User registration
+/auth/login                → User login
 /courses                    → Course catalog
 /courses/[id]              → Course details
 /cart                       → Shopping cart
@@ -133,6 +188,12 @@ const sandboxFortisUrl = "https://api.sandbox.fortis.tech";
 
 ### State Management
 
+- **Auth Store** (`$lib/stores/authStore.ts`)
+  - User authentication state
+  - JWT token management
+  - User profile data
+  - Login/logout methods
+
 - **Cart Store** (`$lib/stores/cartStore.ts`)
   - Reactive Svelte stores
   - Persistent cart data
@@ -143,14 +204,16 @@ const sandboxFortisUrl = "https://api.sandbox.fortis.tech";
 
 ## Planned Features (Not Yet Implemented)
 
-### Authentication & Session Management
-**Estimated Time:** 1 day
+### Enhanced Authentication Features
+**Estimated Time:** 0.5 days
 
-- [ ] Login form integration with backend
-- [ ] Registration flow completion
-- [ ] JWT token management
-- [ ] Role-based routing
-- [ ] Session persistence
+- [x] Login form integration with backend
+- [x] Registration flow completion
+- [x] JWT token management
+- [ ] Role-based routing guards
+- [ ] Protected routes middleware
+- [ ] Password reset functionality
+- [ ] Email verification
 
 ---
 
@@ -349,6 +412,13 @@ const sandboxFortisUrl = "https://api.sandbox.fortis.tech";
 
 ### ✅ Implemented
 
+- **Authentication API**
+  - `POST /backendapi/register` - User registration
+  - `POST /backendapi/login` - User login
+  - `GET /backendapi/auth/check` - Verify authentication
+  - `POST /backendapi/logout` - Clear JWT token
+  - JWT stored in HTTP-only cookies
+
 - **Fortis Payment Gateway**
   - `POST https://api.sandbox.fortis.tech/v1/elements/ticket/intention` - Get client token
   - Client token → Payment form initialization
@@ -360,10 +430,6 @@ const sandboxFortisUrl = "https://api.sandbox.fortis.tech";
   - Returns: Success/failure, order number
 
 ### 🔜 Planned
-
-- [ ] **API Authentication**
-  - [ ] `/api/login` - User login
-  - [ ] `/api/register` - User registration
 
 - [ ] **WebSocket Connections**
   - [ ] `/ws/session/:id` - Slide synchronization

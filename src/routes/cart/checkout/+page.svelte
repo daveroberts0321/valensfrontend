@@ -7,6 +7,7 @@
 
     // Export data from server load function
     export let data;
+    export let form; // Form action result
     
     // State variables
     let isProcessing = false;
@@ -14,12 +15,21 @@
     let error = '';
     let success = '';
     
+    // Handle form errors from server
+    $: if (form?.error) {
+        error = form.error;
+        isSubmitting = false;
+        isProcessing = false;
+    }
+    
     // Fortis payment variables
     let client_token = data.props?.clientToken; // Public facing intention token from Fortis
     const fortisEnv = data.props?.fortisEnv; // Fortis environment (sandbox/production)
     let ticket = ""; // Ticket ID from Fortis after payment completion
+    let transactionData = ""; // Complete transaction data from Fortis Elements
     let paymentFormLoading = true; // Track payment form loading state
     let paymentFormError = ''; // Track payment form errors
+    let paymentAuthorized = false; // Track if payment is authorized
     
     // Form data
     let studentInfo = {
@@ -91,8 +101,17 @@
                 });
 
                 elements.on('done', (event: any) => {
+                    console.log('✓ Payment completed by Fortis Elements!');
+                    console.log('Full transaction data:', JSON.stringify(event.data, null, 2));
+                    
+                    // Fortis Elements already processed the payment - we have the complete transaction
                     let responseData = event.data;
                     ticket = responseData.id;
+                    transactionData = JSON.stringify(responseData); // Store complete transaction data
+                    paymentAuthorized = true;
+                    
+                    // Update UI to show payment is authorized
+                    success = 'Payment authorized successfully! You can now complete your enrollment.';
                 });
 
                 elements.on('error', (event: any) => {
@@ -133,55 +152,38 @@
     });
 
     // Handle form submission
-    async function handleSubmit(event: Event) {
-        event.preventDefault();
-        
+    async function handleSubmit() {
         // Prevent double submission
         if (isSubmitting) {
             return false;
         }
-        isSubmitting = true;
-        isProcessing = true;
+        
         error = '';
         success = '';
         
-        try {
-            // Validate cart
-            if ($cartItems.length === 0) {
-                error = 'Your cart is empty. Please add some courses first.';
-                isSubmitting = false;
-                isProcessing = false;
-                return false;
-            }
-
-            // Validate form fields
-            if (!studentInfo.firstName || !studentInfo.lastName || !studentInfo.email || 
-                !studentInfo.phone || !studentInfo.address || !studentInfo.city || 
-                !studentInfo.state || !studentInfo.zipCode || !studentInfo.driversLicenseNumber || 
-                !studentInfo.driversLicenseState || !studentInfo.driversLicenseExp) {
-                error = 'Please fill in all required fields.';
-                isSubmitting = false;
-                isProcessing = false;
-                return false;
-            }
-
-            // Validate payment token
-            if (!ticket || ticket === "") {
-                error = 'Payment information is not ready. Please complete payment details and try again.';
-                isSubmitting = false;
-                isProcessing = false;
-                return false;
-            }
-
-            // Submit form programmatically
-            (event.target as HTMLFormElement).submit();
-            
-        } catch (err) {
-            console.error('❌ Form submission error:', err);
-            error = 'An error occurred during checkout. Please try again.';
-            isSubmitting = false;
-            isProcessing = false;
+        // Validate cart
+        if ($cartItems.length === 0) {
+            error = 'Your cart is empty. Please add some courses first.';
+            return false;
         }
+
+        // Validate form fields
+        if (!studentInfo.firstName || !studentInfo.lastName || !studentInfo.email || 
+            !studentInfo.phone || !studentInfo.address || !studentInfo.city || 
+            !studentInfo.state || !studentInfo.zipCode || !studentInfo.driversLicenseNumber || 
+            !studentInfo.driversLicenseState || !studentInfo.driversLicenseExp) {
+            error = 'Please fill in all required fields.';
+            return false;
+        }
+
+        // Validate payment token
+        if (!ticket || ticket === "" || !transactionData) {
+            error = 'Payment information is not ready. Please complete payment details and try again.';
+            return false;
+        }
+
+        isSubmitting = true;
+        isProcessing = true;
     }
 
     // Format price for display
@@ -231,10 +233,34 @@
                     </div>
                 {:else}
                     <form 
-                        action="?/enroll" 
                         method="POST" 
                         autocomplete="off"
-                        onsubmit={handleSubmit}
+                        use:enhance={() => {
+                            // Pre-submission validation
+                            if (!handleSubmit()) {
+                                return { cancel: true };
+                            }
+                            
+                            return async ({ result, update }) => {
+                                console.log('Form submission result:', result);
+                                
+                                if (result.type === 'success') {
+                                    // Clear cart on successful enrollment
+                                    clearCart();
+                                    console.log('Enrollment successful, cart cleared');
+                                } else if (result.type === 'failure') {
+                                    console.error('Enrollment failed:', result.data);
+                                    error = result.data?.error || 'Enrollment failed. Please try again.';
+                                } else if (result.type === 'error') {
+                                    console.error('Server error:', result.error);
+                                    error = 'A server error occurred. Please try again.';
+                                }
+                                
+                                await update();
+                                isSubmitting = false;
+                                isProcessing = false;
+                            };
+                        }}
                     >
                         <div class="row">
                             <!-- Checkout Form -->
@@ -508,6 +534,7 @@
                                         <input type="hidden" name="totalAmount" value={$cartTotal} />
                                         <input type="hidden" name="cartItems" value={getCartJson()} />
                                         <input type="hidden" name="ticketId" value={ticket} />
+                                        <input type="hidden" name="transactionData" value={transactionData} />
                                         <input 
                                             id="tokenvalue"
                                             type="hidden" 

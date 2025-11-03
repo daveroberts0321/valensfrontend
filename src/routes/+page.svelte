@@ -1,47 +1,5 @@
 <!-- Homepage hero section with video background -->
- <style>
-        /* Video hero section styles */
-        .video-hero {
-        overflow: hidden;
-        height: 80vh;
-        min-height: 500px;
-        position: relative;
-    }
-
-    .video-container {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        z-index: 0;
-    }
-
-    /* Video element positioning and sizing */
-    #hero-video {
-        object-fit: cover;
-        width: 100%;
-        height: 100%;
-        position: absolute;
-        top: 0;
-        left: 0;
-    }
-
-    /* Dark overlay for video readability */
-    .overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.5);
-    }
-
-    /* Hero content positioning */
-    .hero-content {
-        position: relative;
-        z-index: 2;
-    }
+<style>
     /* Video hero section styles */
     .video-hero {
         overflow: hidden;
@@ -85,7 +43,22 @@
         z-index: 2;
     }
 
- </style>
+    .hero-content h1 {
+        font-size: 3.5rem;
+        font-weight: 700;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (max-width: 768px) {
+        .hero-content h1 {
+            font-size: 2rem;
+        }
+        .video-hero {
+            height: 60vh;
+            min-height: 400px;
+        }
+    }
+</style>
 
  
 <section class="video-hero position-relative">
@@ -125,6 +98,10 @@
 <!-- Feature cards section highlighting main service areas -->
 <section class="py-5">
     <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3" style="color: var(--primary-color);">Our Core Services</h2>
+            <p class="lead text-muted">Comprehensive security solutions designed to meet your unique needs</p>
+        </div>
         <div class="row">
             <!-- Critical Security Tasking card -->
             <div class="col-md-4">
@@ -145,7 +122,7 @@
                     <div class="card-body">
                         <h3 class="card-title">Security Training</h3>
                         <p class="card-text">Elevate your organization's security awareness with our comprehensive training programs. From basic security protocols to advanced threat assessment, we equip your team with the knowledge and skills to identify and mitigate security risks.</p>
-                        <a href="/security-training" class="stretched-link">Explore Courses</a>
+                        <a href="/courses" class="stretched-link">Explore Courses</a>
                     </div>
                 </div>
             </div>
@@ -200,27 +177,54 @@
 <!-- Training modules section showcasing agent certifications -->
 <section class="py-5">
     <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-6 fw-bold mb-3" style="color: var(--primary-color);">Elite Agent Training</h2>
+            <p class="lead text-muted">Each SAPS agent undergoes comprehensive training far exceeding industry standards</p>
+        </div>
         <div class="row justify-content-center">
             <div class="col-lg-10">
-                <h3 class="text-center mb-4">Each individual SAPS Agent undergoes at the minimum, a series of training modules including:</h3>
-                <div class="row">
+                <div class="row g-4">
                     <!-- Left column of training modules -->
                     <div class="col-md-6">
                         <ul class="list-unstyled">
-                            <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> Crisis Medicine TC2 Tactical Casualty Care/ Stop the Bleed</li>
-                            <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> Crowd Management & Critical Incident Response</li>
-                            <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> Tennessee Armed Guard License Certification</li>
-                            <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> Advanced Weapon Certifications</li>
+                            <li class="mb-3 d-flex align-items-start">
+                                <i class="fas fa-check-circle text-primary me-2 mt-1"></i>
+                                <span>Crisis Medicine TC2 Tactical Casualty Care / Stop the Bleed</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-start">
+                                <i class="fas fa-check-circle text-primary me-2 mt-1"></i>
+                                <span>Crowd Management & Critical Incident Response</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-start">
+                                <i class="fas fa-check-circle text-primary me-2 mt-1"></i>
+                                <span>Tennessee Armed Guard License Certification</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-start">
+                                <i class="fas fa-check-circle text-primary me-2 mt-1"></i>
+                                <span>Advanced Weapon Certifications</span>
+                            </li>
                         </ul>
                     </div>
                     
                     <!-- Right column of training modules -->
                     <div class="col-md-6">
                         <ul class="list-unstyled">
-                            <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> In-Custody Subject Management/ Protective Methodology</li>
-                            <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> Emergency Communication & Site Control</li>
-                            <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> Surveillance, Monitoring & Observation</li>
-                            <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> SAPS Executive Protocol & Procedure</li>
+                            <li class="mb-3 d-flex align-items-start">
+                                <i class="fas fa-check-circle text-primary me-2 mt-1"></i>
+                                <span>In-Custody Subject Management / Protective Methodology</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-start">
+                                <i class="fas fa-check-circle text-primary me-2 mt-1"></i>
+                                <span>Emergency Communication & Site Control</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-start">
+                                <i class="fas fa-check-circle text-primary me-2 mt-1"></i>
+                                <span>Surveillance, Monitoring & Observation</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-start">
+                                <i class="fas fa-check-circle text-primary me-2 mt-1"></i>
+                                <span>SAPS Executive Protocol & Procedure</span>
+                            </li>
                         </ul>
                     </div>
                 </div>
@@ -338,7 +342,7 @@
                 <h2>Professional Security Training</h2>
                 <p class="lead">Enhance your security capabilities with our specialized training programs</p>
                 <p>Our security immersion training programs are taught on site at our Nashville, Tennessee campus and we can schedule training at your location anywhere in the world. The SAPS Mobile Training Team (MTT) is staffed with subject matter experts in protection, K9 services, special operations, EOD, law enforcement, and intelligence operations.</p>
-                <a href="/security-training" class="btn btn-primary">View Training Programs</a>
+                <a href="/courses" class="btn btn-primary">View Training Programs</a>
             </div>
             
             <!-- Training images grid -->

@@ -1,6 +1,7 @@
 // LoginServer: Server-side logic for user login
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
+import { login } from '$lib/api/auth';
 
 // LoginServer: Load function for login page
 export const load: PageServerLoad = async ({ locals, url }) => {
@@ -56,32 +57,47 @@ export const actions: Actions = {
             }
 
             // LoginServer: Validate password length
-            if (password.length < 6) {
+            if (password.length < 8) {
                 return fail(400, { 
-                    error: 'Password must be at least 6 characters.',
+                    error: 'Password must be at least 8 characters.',
                     email,
                     password
                 });
             }
 
-            // LoginServer: TODO - Authenticate user with backend API
-            // This is where you would integrate with your backend authentication
-            // For now, we'll simulate a successful login
-            
-            console.log('Login attempt:', { email });
-            
-            // LoginServer: Set authentication cookie and redirect
-            cookies.set('auth_token', 'sample_token_here', {
-                path: '/',
-                httpOnly: true,
-                secure: false, // Adjust based on your environment
-                sameSite: 'lax',
-                maxAge: 60 * 60 * 24 * 7 // 7 days
-            });
+            // LoginServer: Call backend API to authenticate user
+            try {
+                const response = await login({
+                    email: email.toLowerCase().trim(),
+                    password,
+                    auth_type: 'json' // Frontend uses JSON auth type
+                });
 
-            throw redirect(302, '/dashboard');
+                // LoginServer: Backend sets JWT cookie automatically via credentials: 'include'
+                // The token cookie is set by the backend in the response
+                
+                console.log('Login successful for:', email);
 
-        } catch (error) {
+                // LoginServer: Redirect to courses page after successful login
+                throw redirect(302, '/courses');
+            } catch (apiError: any) {
+                // LoginServer: Handle API errors
+                console.error('API login error at login/+page.server.ts:', apiError);
+                
+                return fail(401, { 
+                    error: apiError.message || 'Invalid email or password.',
+                    email,
+                    password: ''
+                });
+            }
+
+        } catch (error: any) {
+            // LoginServer: Error handling for redirect errors
+            // If error is a redirect, rethrow it
+            if (error?.status === 302) {
+                throw error;
+            }
+            
             // LoginServer: Error handling with file location logging
             console.error('Login error at login/+page.server.ts:', error);
             

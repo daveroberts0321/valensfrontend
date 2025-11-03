@@ -15,6 +15,8 @@
   let zipcode = form?.zipcode || '';
   let email = form?.email || '';
   let phone = form?.phone || '';
+  let password = '';
+  let confirmPassword = '';
 </script>
 
 <style>
@@ -135,6 +137,17 @@
         <div class="mb-3">
           <label for="phone" class="form-label">Phone Number</label>
           <input id="phone" name="phone" class="form-control" type="tel" bind:value={phone} placeholder="Enter your phone number" required />
+        </div>
+        <!-- Password -->
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <input id="password" name="password" class="form-control" type="password" bind:value={password} placeholder="Enter your password" required minlength="8" />
+          <small class="form-text text-muted">Password must be at least 8 characters</small>
+        </div>
+        <!-- Confirm Password -->
+        <div class="mb-3">
+          <label for="confirmPassword" class="form-label">Confirm Password</label>
+          <input id="confirmPassword" name="confirmPassword" class="form-control" type="password" bind:value={confirmPassword} placeholder="Confirm your password" required minlength="8" />
         </div>
         <!-- Submit Button -->
         <button type="submit" class="btn btn-danger w-100">Register</button>

@@ -1,6 +1,7 @@
 // RegistrationServer: Server-side logic for user registration
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
+import { register } from '$lib/api/auth';
 
 // RegistrationServer: Load function for registration page
 export const load: PageServerLoad = async ({ locals }) => {
@@ -28,6 +29,8 @@ export const actions: Actions = {
             const zipcode = formData.get('zipcode') as string;
             const email = formData.get('email') as string;
             const phone = formData.get('phone') as string;
+            const password = formData.get('password') as string;
+            const confirmPassword = formData.get('confirmPassword') as string;
 
             // RegistrationServer: Validate required fields
             if (!fullName?.trim()) {
@@ -166,24 +169,102 @@ export const actions: Actions = {
                 });
             }
 
-            // RegistrationServer: TODO - Add user to database
-            // This is where you would integrate with your backend API
-            // For now, we'll simulate a successful registration
-            
-            console.log('Registration attempt:', { fullName, street, city, state, zipcode, email, phone });
-            
-            // RegistrationServer: Set success cookie and redirect
-            cookies.set('registration_success', 'true', {
-                path: '/',
-                httpOnly: true,
-                secure: false, // Adjust based on your environment
-                sameSite: 'lax',
-                maxAge: 60 * 5 // 5 minutes
-            });
+            // RegistrationServer: Validate password
+            if (!password?.trim()) {
+                return fail(400, { 
+                    error: 'Password is required.',
+                    fullName,
+                    street,
+                    city,
+                    state,
+                    zipcode,
+                    email,
+                    phone
+                });
+            }
 
-            throw redirect(302, '/auth/login?registered=true');
+            // RegistrationServer: Validate password length (minimum 8 characters)
+            if (password.length < 8) {
+                return fail(400, { 
+                    error: 'Password must be at least 8 characters.',
+                    fullName,
+                    street,
+                    city,
+                    state,
+                    zipcode,
+                    email,
+                    phone
+                });
+            }
 
-        } catch (error) {
+            // RegistrationServer: Validate password match
+            if (password !== confirmPassword) {
+                return fail(400, { 
+                    error: 'Passwords do not match.',
+                    fullName,
+                    street,
+                    city,
+                    state,
+                    zipcode,
+                    email,
+                    phone
+                });
+            }
+
+            // RegistrationServer: Split full name into name and last name
+            const nameParts = fullName.trim().split(/\s+/);
+            const firstName = nameParts[0] || '';
+            const lastName = nameParts.slice(1).join(' ') || '';
+
+            // RegistrationServer: Call backend API to register user
+            try {
+                await register({
+                    email: email.toLowerCase().trim(),
+                    password,
+                    name: firstName,
+                    last_name: lastName,
+                    phone: phoneDigits,
+                    address: {
+                        street: street.trim(),
+                        city: city.trim(),
+                        state: state.trim(),
+                        zip: zipcodeDigits
+                    }
+                });
+
+                // RegistrationServer: Set success cookie and redirect to login
+                cookies.set('registration_success', 'true', {
+                    path: '/',
+                    httpOnly: true,
+                    secure: false,
+                    sameSite: 'lax',
+                    maxAge: 60 * 5 // 5 minutes
+                });
+
+                throw redirect(302, '/auth/login?registered=true');
+            } catch (apiError: any) {
+                // RegistrationServer: Handle API errors
+                console.error('API registration error at registration/+page.server.ts:', apiError);
+                
+                return fail(400, { 
+                    error: apiError.message || 'Registration failed. Please try again.',
+                    fullName,
+                    street,
+                    city,
+                    state,
+                    zipcode,
+                    email,
+                    phone
+                });
+            }
+
+        } catch (error: any) {
+            // RegistrationServer: Error handling for redirect errors
+            // If error is a redirect, rethrow it
+            if (error?.status === 302) {
+                throw error;
+            }
+            
             // RegistrationServer: Error handling with file location logging
             console.error('Registration error at registration/+page.server.ts:', error);
             

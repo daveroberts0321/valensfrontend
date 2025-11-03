@@ -11,54 +11,36 @@
     let loading = true;
     let error = '';
 
-    // Debug: Log when component is created
-    console.log('🏗️ Courses component created');
-
     // Fetch courses from API using the service
     onMount(async () => {
-        console.log('🚀 Courses page onMount called');
-        console.log('📊 Initial state - loading:', loading, 'courses:', courses.length, 'error:', error);
-        console.log('🌐 Browser environment:', browser);
-        
         try {
-            console.log('🔄 About to call courseApi.getCourses()');
             courses = await courseApi.getCourses();
-            console.log('✅ Successfully got courses:', courses.length);
         } catch (err) {
-            console.error('❌ Error fetching courses:', err);
             error = err instanceof Error ? err.message : 'Failed to load courses. Please try again later.';
         } finally {
-            console.log('🏁 Setting loading to false');
             loading = false;
         }
     });
 
     // Also try to fetch immediately if in browser
     if (browser) {
-        console.log('🌐 Running in browser, attempting immediate fetch');
         courseApi.getCourses().then(data => {
-            console.log('🚀 Immediate fetch successful:', data.length);
             courses = data;
             loading = false;
         }).catch(err => {
-            console.error('💥 Immediate fetch failed:', err);
             error = err.message;
             loading = false;
         });
     }
 
-    // Handle course card click
+    // Handle course card click - navigate to course detail page
     function handleCourseClick(course: Course) {
-        // Navigate to course detail page
-        console.log('Course clicked:', course.title);
         goto(`/courses/${course.id}`);
     }
 
     // Handle add to cart
     function handleAddToCart(course: Course, event: Event) {
         event.stopPropagation(); // Prevent card click
-        
-        console.log('Adding course to cart:', course.title);
         
         // For courses with limited enrollment, get the next available schedule
         const selectedSchedule = courseApi.hasLimitedEnrollment(course) 
@@ -69,9 +51,6 @@
         addItem(course, selectedSchedule, () => {
             goto('/cart/checkout');
         });
-        
-        // Show success feedback (optional)
-        console.log('✅ Course added to cart successfully');
     }
 </script>
 
