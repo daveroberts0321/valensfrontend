@@ -9,6 +9,31 @@
 **Last Updated:** 2025-10-27  
 **Status:** Active Development
 
+📋 IMPLEMENTATION CHECKLIST
+Immediate (Week 1)
+ Initialize authStore on app load (+layout.ts)
+ Make header reactive to auth state
+ Add hooks.server.ts for route protection
+ Fix XSS vulnerability in chat (sanitize messages)
+ Add logout button functionality
+Short-term (Week 2)
+ Unify auth systems (remove dual login)
+ Add JWT to WebSocket connections
+ Implement "Forgot Password" flow
+ Add "Remember Me" checkbox
+ Add loading states to auth forms
+Medium-term (Week 3-4)
+ Add session timeout warning
+ Implement email verification UI
+ Create user profile page
+ Add client-side rate limiting for chat
+ Improve error messaging
+Optional (Future)
+ OAuth/SSO integration (Google, Microsoft)
+ Two-factor authentication (2FA)
+ Biometric authentication (WebAuthn)
+ Magic link login (passwordless)
+
 ---
 
 ## Project Overview
