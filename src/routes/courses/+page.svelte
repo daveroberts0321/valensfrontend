@@ -138,6 +138,9 @@
                                         <small class="text-muted d-block">
                                             <i class="fas fa-map-marker-alt me-1"></i>
                                             {course.location}
+                                            {#if course.class_type === 'in-person'}
+                                                <span class="in-person-badge ms-2">In-Person Only</span>
+                                            {/if}
                                         </small>
                                         <small class="text-muted d-block">
                                             <i class="fas fa-certificate me-1"></i>
@@ -309,6 +312,20 @@
     /* Course Details */
     .course-details {
         font-size: 0.85rem;
+    }
+
+    /* In-Person Badge */
+    .in-person-badge {
+        display: inline-block;
+        background-color: var(--secondary-color);
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        vertical-align: middle;
     }
 
     /* Responsive adjustments */

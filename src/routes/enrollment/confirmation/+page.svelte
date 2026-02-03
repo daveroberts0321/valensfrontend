@@ -185,7 +185,7 @@
             <div class="text-center mt-4">
                 <button 
                     class="btn btn-link" 
-                    onclick="window.print()"
+                    on:click={() => window.print()}
                 >
                     <i class="fas fa-print me-2"></i>
                     Print This Confirmation
