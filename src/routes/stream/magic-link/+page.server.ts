@@ -57,7 +57,7 @@ export const load: PageServerLoad = async ({ url, cookies, fetch }) => {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'lax',
-            maxAge: 60 * 60 * 4 // 4 hours for streaming session
+            maxAge: 60 * 60 * 12 // 12 hours for streaming session
         });
         
         // MagicLinkServer: Redirect to classroom

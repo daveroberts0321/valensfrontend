@@ -145,7 +145,7 @@ export const actions: Actions = {
                 httpOnly: true,
                 secure: process.env.NODE_ENV === 'production',
                 sameSite: 'lax',
-                maxAge: 60 * 60 * 4 // 4 hours for streaming session
+                maxAge: 60 * 60 * 12 // 12 hours for streaming session
             });
 
             // StreamLoginServer: Redirect to classroom
