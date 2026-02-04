@@ -3,13 +3,21 @@ import type { Actions, PageServerLoad } from './$types';
 import { PUBLIC_BACKEND_API, PUBLIC_FORTIS_ENV } from '$env/static/public';
 
 // Load function to initialize Fortis client token
-export const load: PageServerLoad = async ({ fetch }) => {
+// Note: Cart total is not available at page load, so we use placeholder
+// Frontend will create a new ticket intention with correct amount when cart is ready
+export const load: PageServerLoad = async ({ fetch, url }) => {
     // No authentication required for checkout - guest checkout is allowed
     // Students will be matched by email address when they register/login later
 
     try {
+        // Get amount from query parameter if provided (for dynamic ticket creation)
+        const amount = url.searchParams.get('amount');
+        const apiUrl = amount 
+            ? `${PUBLIC_BACKEND_API}/api/v1/fortis/client-token?amount=${amount}`
+            : `${PUBLIC_BACKEND_API}/api/v1/fortis/client-token`;
+        
         // Call backend API to get Fortis client token
-        const response = await fetch(`${PUBLIC_BACKEND_API}/api/v1/fortis/client-token`, {
+        const response = await fetch(apiUrl, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json'
@@ -131,14 +139,18 @@ export const actions: Actions = {
             const result = await response.json();
             
             // Success! Redirect to confirmation page
+            // Note: redirect() throws a Redirect object - must be rethrown if caught
             throw redirect(303, `/enrollment/confirmation?orderNumber=${result.orderNumber}`);
-
-        } catch (error) {
-            // If it's a redirect, rethrow it
-            if (error instanceof Response && error.status === 303) {
-                throw error;
+        } catch (error: any) {
+            // Check if this is a redirect (SvelteKit redirect objects have status and location)
+            // Redirects must be rethrown to work properly
+            if (error && typeof error === 'object' && 'status' in error && 'location' in error) {
+                if (error.status === 303 || error.status === 302 || error.status === 301) {
+                    throw error; // Rethrow redirect
+                }
             }
-
+            
+            // Handle actual errors (network, JSON parsing, etc.)
             console.error('Error processing enrollment:', error);
             return fail(500, { 
                 error: 'An unexpected error occurred. Please try again or contact support.',

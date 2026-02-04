@@ -2,12 +2,20 @@
 <script lang="ts">
     import { onMount } from 'svelte';
     import { goto } from '$app/navigation';
-    import { cartItems, cartCount, cartTotal, clearCart, removeItem } from '$lib/stores/cartStore';
+    import { cartItems, cartTotal, clearCart, removeItem } from '$lib/stores/cartStore';
     import { enhance } from '$app/forms';
+    import { PUBLIC_BACKEND_API } from '$env/static/public';
 
     // Export data from server load function
     export let data;
     export let form; // Form action result
+    
+    // Simplified variables
+    let classId = ''; // Class ID from cart
+    let ticketId = ''; // Ticket ID from Fortis after payment completion
+    let customerId = ''; // Customer email (used as ID)
+    let classTotal = 0; // Class total amount
+    let salesTax = 0.00; // Sales tax (placeholder, 0 cents for now)
     
     // State variables
     let isProcessing = false;
@@ -23,14 +31,13 @@
     }
     
     // Fortis payment variables
-    let client_token = data.props?.clientToken; // Public facing intention token from Fortis
-    const fortisEnv = data.props?.fortisEnv; // Fortis environment (sandbox/production)
-    let ticket = ""; // Ticket ID from Fortis after payment completion
-    let transactionData = ""; // Complete transaction data from Fortis Elements
-    let paymentFormLoading = true; // Track payment form loading state
-    let paymentFormError = ''; // Track payment form errors
-    let paymentAuthorized = false; // Track if payment is authorized
-    let fortisElements: any = null; // Store Fortis Elements instance
+    let client_token = data.props?.clientToken;
+    const fortisEnv = data.props?.fortisEnv;
+    let transactionData = ''; // Complete transaction data from Fortis Elements
+    let paymentFormLoading = true;
+    let paymentFormError = '';
+    let paymentAuthorized = false;
+    let fortisElements: any = null;
     
     // Form data
     let studentInfo = {
@@ -47,12 +54,32 @@
         driversLicenseExp: ''
     };
 
-    let paymentInfo = {
-        method: 'card' as 'card' | 'check' | 'cash',
-        cardNumber: '',
-        expiryDate: '',
-        cvv: ''
-    };
+    // Function to create Fortis transaction intention with cart total
+    async function createTransactionIntentionWithAmount(amount: number): Promise<string | null> {
+        try {
+            const apiUrl = `${PUBLIC_BACKEND_API || 'http://127.0.0.1:3000'}/api/v1/fortis/client-token?amount=${amount}`;
+            console.log(`Creating Fortis transaction intention: ${apiUrl}`);
+            
+            const response = await fetch(apiUrl, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (!response.ok) {
+                console.error('Failed to create transaction intention with amount:', response.statusText);
+                return null;
+            }
+            
+            const tokenData = await response.json();
+            console.log(`✓ Transaction intention created with amount: $${amount.toFixed(2)}`);
+            return tokenData.clientToken;
+        } catch (error) {
+            console.error('Error creating transaction intention:', error);
+            return null;
+        }
+    }
 
     // onMount: Initialize Fortis payment form
     onMount(async () => {
@@ -62,14 +89,38 @@
             return;
         }
 
+        // Set simplified variables from cart
+        if ($cartItems.length > 0) {
+            const firstItem = $cartItems[0];
+            classId = firstItem.course.id;
+            customerId = ''; // Will be set from form email
+            classTotal = $cartTotal;
+            salesTax = 0.00; // Placeholder for sales tax
+        }
+
+        // Create transaction intention with cart total amount
+        const cartTotalAmount = $cartTotal;
+        let tokenToUse = client_token;
+        
+        if (cartTotalAmount > 0) {
+            console.log(`Creating Fortis transaction intention with cart total: $${cartTotalAmount.toFixed(2)}`);
+            const newToken = await createTransactionIntentionWithAmount(cartTotalAmount);
+            if (newToken) {
+                tokenToUse = newToken;
+                client_token = newToken;
+            } else {
+                console.warn('Failed to create transaction intention with amount, using default token');
+            }
+        }
+
         // Load and initialize Fortis CommerceJS
         const script = document.createElement('script');
         script.src = 'https://js.fortis.tech/commercejs-v1.0.0.min.js';
         script.onload = () => {
-            if (client_token && (window as any).Commerce) {
+            if (tokenToUse && (window as any).Commerce) {
                 try {
-                    const elements = new (window as any).Commerce.elements(client_token);
-                    fortisElements = elements; // Store instance for amount updates
+                    const elements = new (window as any).Commerce.elements(tokenToUse);
+                    fortisElements = elements;
                     
                     elements.create({
                         container: '#payment',
@@ -88,45 +139,45 @@
                         defaultCountry: 'US',
                     });
 
-                // Fortis event listeners
-                elements.on('ready', () => {
-                    paymentFormLoading = false;
-                    // Set the payment amount using cart total when form is ready
-                    updateFortisAmount();
-                });
+                    // Fortis event listeners
+                    elements.on('ready', () => {
+                        paymentFormLoading = false;
+                        console.log(`Fortis Elements ready with amount: $${cartTotalAmount.toFixed(2)}`);
+                    });
 
-                elements.on('submitted', (event: any) => {
-                    // Payment submitted to Fortis
-                });
+                    elements.on('submitted', () => {
+                        // Payment submitted to Fortis
+                    });
 
-                elements.on('validationError', (event: any) => {
-                    error = 'Please check your payment information and try again';
-                    isProcessing = false;
-                });
+                    elements.on('validationError', () => {
+                        error = 'Please check your payment information and try again';
+                        isProcessing = false;
+                    });
 
-                elements.on('done', (event: any) => {
-                    console.log('✓ Payment completed by Fortis Elements!');
-                    console.log('Full transaction data:', JSON.stringify(event.data, null, 2));
-                    
-                    // Fortis Elements already processed the payment - we have the complete transaction
-                    let responseData = event.data;
-                    ticket = responseData.id;
-                    transactionData = JSON.stringify(responseData); // Store complete transaction data
-                    paymentAuthorized = true;
-                    
-                    // Update UI to show payment is authorized
-                    success = 'Payment authorized successfully! You can now complete your enrollment.';
-                });
+                    elements.on('done', (event: any) => {
+                        console.log('✓ Payment completed by Fortis Elements!');
+                        console.log('Full transaction data:', JSON.stringify(event.data, null, 2));
+                        
+                        // Set ticket ID from Fortis response
+                        ticketId = event.data.id;
+                        transactionData = JSON.stringify(event.data);
+                        paymentAuthorized = true;
+                        
+                        // Update customer ID from email
+                        customerId = studentInfo.email;
+                        
+                        success = 'Payment authorized successfully! You can now complete your enrollment.';
+                    });
 
-                elements.on('error', (event: any) => {
-                    error = 'Payment processing error. Please check your information and try again.';
-                    isProcessing = false;
-                });
+                    elements.on('error', () => {
+                        error = 'Payment processing error. Please check your information and try again.';
+                        isProcessing = false;
+                    });
 
-                elements.on('tokenExpired', (event: any) => {
-                    error = 'Your payment token has expired. Please refresh the page and try again.';
-                    isProcessing = false;
-                });
+                    elements.on('tokenExpired', () => {
+                        error = 'Your payment token has expired. Please refresh the page and try again.';
+                        isProcessing = false;
+                    });
                 } catch (err) {
                     console.error('Error initializing Fortis payment form:', err);
                     paymentFormLoading = false;
@@ -145,8 +196,8 @@
             }
         };
         
-        script.onerror = (err) => {
-            console.error('Failed to load Fortis CommerceJS script:', err);
+        script.onerror = () => {
+            console.error('Failed to load Fortis CommerceJS script');
             paymentFormLoading = false;
             paymentFormError = 'Failed to load payment system. Please check your internet connection and refresh.';
             error = paymentFormError;
@@ -154,29 +205,6 @@
         
         document.head.appendChild(script);
     });
-
-    // Function to update Fortis Elements with cart total amount
-    function updateFortisAmount() {
-        if (fortisElements && $cartTotal > 0) {
-            // Convert cart total to cents (Fortis requires amount in smallest currency unit)
-            const amountInCents = Math.round($cartTotal * 100);
-            console.log(`Setting Fortis payment amount: $${$cartTotal.toFixed(2)} (${amountInCents} cents)`);
-            
-            try {
-                fortisElements.action({
-                    action_subtotal_amount: amountInCents,
-                    transaction_amount: amountInCents
-                });
-            } catch (err) {
-                console.warn('Could not update Fortis amount:', err);
-            }
-        }
-    }
-
-    // Update Fortis amount when cart total changes
-    $: if (fortisElements && $cartTotal > 0 && !paymentFormLoading) {
-        updateFortisAmount();
-    }
 
     // Handle form submission
     async function handleSubmit() {
@@ -204,13 +232,13 @@
         }
 
         // Validate payment token
-        if (!ticket || ticket === "" || !transactionData) {
+        if (!ticketId || ticketId === '' || !transactionData) {
             error = 'Payment information is not ready. Please complete payment details and try again.';
             return false;
         }
 
-        // Ensure Fortis amount is set correctly before submission
-        updateFortisAmount();
+        // Update customer ID from email
+        customerId = studentInfo.email;
 
         isSubmitting = true;
         isProcessing = true;
@@ -222,17 +250,14 @@
     }
 
     // Generate cart JSON for submission
+    // Backend expects: id, scheduleId, title, price, startDate
     function getCartJson(): string {
         return JSON.stringify($cartItems.map(item => ({
-            courseId: item.course.id,
-            courseTitle: item.course.title,
+            id: item.id || item.course.id,
             scheduleId: item.selectedSchedule?.id || null,
-            quantity: item.quantity,
+            title: item.course.title,
             price: item.price,
-            totalPrice: item.totalPrice,
-            instructor: item.course.instructor.name,
-            startDate: item.selectedSchedule?.start_date || null,
-            endDate: item.selectedSchedule?.end_date || null
+            startDate: item.selectedSchedule?.start_date || null
         })));
     }
 </script>
@@ -275,7 +300,6 @@
                                 console.log('Form submission result:', result);
                                 
                                 if (result.type === 'success') {
-                                    // Clear cart on successful enrollment
                                     clearCart();
                                     console.log('Enrollment successful, cart cleared');
                                 } else if (result.type === 'failure') {
@@ -561,9 +585,9 @@
                                         <input type="hidden" name="driversLicenseNumber" value={studentInfo.driversLicenseNumber} />
                                         <input type="hidden" name="driversLicenseState" value={studentInfo.driversLicenseState} />
                                         <input type="hidden" name="driversLicenseExp" value={studentInfo.driversLicenseExp} />
-                                        <input type="hidden" name="totalAmount" value={$cartTotal} />
+                                        <input type="hidden" name="totalAmount" value={classTotal} />
                                         <input type="hidden" name="cartItems" value={getCartJson()} />
-                                        <input type="hidden" name="ticketId" value={ticket} />
+                                        <input type="hidden" name="ticketId" value={ticketId} />
                                         <input type="hidden" name="transactionData" value={transactionData} />
                                         <input 
                                             id="tokenvalue"
@@ -572,7 +596,7 @@
                                             bind:value={client_token}
                                         />
 
-                                        {#if ticket === ""}
+                                        {#if ticketId === ''}
                                             <!-- Fortis Payment Form Container -->
                                             <div class="mb-3">
                                                 <label for="payment" class="form-label fw-bold">Payment Details</label>
@@ -642,7 +666,7 @@
                                 {/if}
 
                                 <!-- Submit Button -->
-                                {#if ticket !== ""}
+                                {#if ticketId !== ''}
                                     <div class="d-grid">
                                         <button 
                                             type="submit" 
@@ -721,12 +745,16 @@
                                         <hr>
                                         <div class="order-total">
                                             <div class="total-row">
-                                                <span class="total-label">Total Items:</span>
-                                                <span class="total-value">{$cartCount}</span>
+                                                <span class="total-label">Subtotal:</span>
+                                                <span class="total-value">{formatPrice(classTotal)}</span>
+                                            </div>
+                                            <div class="total-row">
+                                                <span class="total-label">Sales Tax:</span>
+                                                <span class="total-value">{formatPrice(salesTax)}</span>
                                             </div>
                                             <div class="total-row final-total">
-                                                <span class="total-label">Total Price:</span>
-                                                <span class="total-value">{formatPrice($cartTotal)}</span>
+                                                <span class="total-label">Total:</span>
+                                                <span class="total-value">{formatPrice(classTotal + salesTax)}</span>
                                             </div>
                                         </div>
                                     </div>
