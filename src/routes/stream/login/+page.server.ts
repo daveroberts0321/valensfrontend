@@ -1,9 +1,10 @@
 // StreamLoginServer: Server-side logic for student streaming login
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
+import { PUBLIC_BACKEND_API } from '$env/static/public';
 
 // StreamLoginServer: Backend API configuration
-const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8080';
+const BACKEND_URL = PUBLIC_BACKEND_API || 'http://127.0.0.1:3000';
 
 // StreamLoginServer: Load function for login page
 export const load: PageServerLoad = async ({ url, cookies }) => {
