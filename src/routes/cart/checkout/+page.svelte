@@ -30,6 +30,7 @@
     let paymentFormLoading = true; // Track payment form loading state
     let paymentFormError = ''; // Track payment form errors
     let paymentAuthorized = false; // Track if payment is authorized
+    let fortisElements: any = null; // Store Fortis Elements instance
     
     // Form data
     let studentInfo = {
@@ -68,6 +69,7 @@
             if (client_token && (window as any).Commerce) {
                 try {
                     const elements = new (window as any).Commerce.elements(client_token);
+                    fortisElements = elements; // Store instance for amount updates
                     
                     elements.create({
                         container: '#payment',
@@ -89,6 +91,8 @@
                 // Fortis event listeners
                 elements.on('ready', () => {
                     paymentFormLoading = false;
+                    // Set the payment amount using cart total when form is ready
+                    updateFortisAmount();
                 });
 
                 elements.on('submitted', (event: any) => {
@@ -151,6 +155,29 @@
         document.head.appendChild(script);
     });
 
+    // Function to update Fortis Elements with cart total amount
+    function updateFortisAmount() {
+        if (fortisElements && $cartTotal > 0) {
+            // Convert cart total to cents (Fortis requires amount in smallest currency unit)
+            const amountInCents = Math.round($cartTotal * 100);
+            console.log(`Setting Fortis payment amount: $${$cartTotal.toFixed(2)} (${amountInCents} cents)`);
+            
+            try {
+                fortisElements.action({
+                    action_subtotal_amount: amountInCents,
+                    transaction_amount: amountInCents
+                });
+            } catch (err) {
+                console.warn('Could not update Fortis amount:', err);
+            }
+        }
+    }
+
+    // Update Fortis amount when cart total changes
+    $: if (fortisElements && $cartTotal > 0 && !paymentFormLoading) {
+        updateFortisAmount();
+    }
+
     // Handle form submission
     async function handleSubmit() {
         // Prevent double submission
@@ -181,6 +208,9 @@
             error = 'Payment information is not ready. Please complete payment details and try again.';
             return false;
         }
+
+        // Ensure Fortis amount is set correctly before submission
+        updateFortisAmount();
 
         isSubmitting = true;
         isProcessing = true;
