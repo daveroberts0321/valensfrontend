@@ -7,16 +7,16 @@
   // Props for server action data
   let { form } = $props<{ form?: ActionData }>();
 
-  // Form state variables (pre-filled from server errors)
-  let fullName = form?.fullName || '';
-  let street = form?.street || '';
-  let city = form?.city || '';
-  let state = form?.state || '';
-  let zipcode = form?.zipcode || '';
-  let email = form?.email || '';
-  let phone = form?.phone || '';
-  let password = '';
-  let confirmPassword = '';
+  // Form state variables (pre-filled from server errors) - using $state() for reactivity
+  let fullName = $state(form?.fullName || '');
+  let street = $state(form?.street || '');
+  let city = $state(form?.city || '');
+  let state = $state(form?.state || '');
+  let zipcode = $state(form?.zipcode || '');
+  let email = $state(form?.email || '');
+  let phone = $state(form?.phone || '');
+  let password = $state('');
+  let confirmPassword = $state('');
 </script>
 
 <style>
@@ -141,13 +141,13 @@
         <!-- Password -->
         <div class="mb-3">
           <label for="password" class="form-label">Password</label>
-          <input id="password" name="password" class="form-control" type="password" bind:value={password} placeholder="Enter your password" required minlength="8" />
-          <small class="form-text text-muted">Password must be at least 8 characters</small>
+          <input id="password" name="password" class="form-control" type="password" bind:value={password} placeholder="Enter your password (min 8 characters)" required minlength="8" />
+          <small class="form-text text-muted">Password must be at least 8 characters long</small>
         </div>
         <!-- Confirm Password -->
         <div class="mb-3">
           <label for="confirmPassword" class="form-label">Confirm Password</label>
-          <input id="confirmPassword" name="confirmPassword" class="form-control" type="password" bind:value={confirmPassword} placeholder="Confirm your password" required minlength="8" />
+          <input id="confirmPassword" name="confirmPassword" class="form-control" type="password" bind:value={confirmPassword} placeholder="Confirm your password" required />
         </div>
         <!-- Submit Button -->
         <button type="submit" class="btn btn-danger w-100">Register</button>

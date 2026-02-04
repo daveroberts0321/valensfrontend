@@ -3,7 +3,8 @@ import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
 // ClassroomServer: Backend API configuration
-const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8080';
+import { PUBLIC_BACKEND_API } from '$env/static/public';
+const BACKEND_URL = PUBLIC_BACKEND_API || 'http://127.0.0.1:3000';
 
 // ClassroomServer: Load function for classroom page
 export const load: PageServerLoad = async ({ params, url, cookies }) => {

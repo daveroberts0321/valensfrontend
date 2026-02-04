@@ -2,9 +2,17 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
   import type { PageData } from './$types';
+  import { PUBLIC_BACKEND_API } from '$env/static/public';
   
   // ClassroomPage: Props from server load
   export let data: PageData;
+  
+  // ClassroomPage: Helper function to get WebSocket URL
+  function getBackendWsUrl(): string {
+    const apiUrl = PUBLIC_BACKEND_API || 'http://127.0.0.1:3000';
+    // Convert http/https to ws/wss
+    return apiUrl.replace(/^http/, 'ws');
+  }
   
   // ClassroomPage: Component state
   let sessionData = data.sessionData;
@@ -33,7 +41,7 @@
   let videoSocket: WebSocket | null = null;
   
   // ClassroomPage: Initialize classroom when data loads
-  $: if (sessionData && !error) {
+  $: if (sessionData && !error && !loading) {
     initializeClassroom();
   }
   
@@ -41,15 +49,29 @@
   function initializeClassroom() {
     if (!sessionData) return;
     
-    // ClassroomPage: Set up slide data
+    loading = true;
+    
+    // ClassroomPage: Set up slide data from session response
     if (sessionData.slideSession) {
       currentSlide = sessionData.slideSession.current_slide || 0;
       totalSlides = sessionData.slideSession.total_slides || 0;
     }
     
-    // ClassroomPage: Set up slides array
-    if (sessionData.slides && sessionData.slides.length > 0) {
-      slideImageUrl = sessionData.slides[currentSlide]?.image_url || '';
+    // Also check slides object from session data
+    if (sessionData.slides) {
+      if (sessionData.slides.current_slide !== undefined) {
+        currentSlide = sessionData.slides.current_slide;
+      }
+      if (sessionData.slides.total_slides !== undefined) {
+        totalSlides = sessionData.slides.total_slides;
+      }
+      // Set up slides array
+      if (sessionData.slides.slides && sessionData.slides.slides.length > 0) {
+        const slideArray = sessionData.slides.slides;
+        if (slideArray[currentSlide]) {
+          slideImageUrl = slideArray[currentSlide].image_url || slideArray[currentSlide].ImageURL || '';
+        }
+      }
     }
     
     // ClassroomPage: Connect to WebSockets
@@ -57,6 +79,7 @@
     connectToChat();
     connectToSlides();
     
+    loading = false;
     isConnected = true;
   }
   
@@ -64,9 +87,14 @@
   function connectToVideo() {
     if (!sessionData?.session?.playback_url) return;
     
-    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const videoWsUrl = `${wsProtocol}//${window.location.host}/ws/streaming/${data.sessionId}`;
+    // Note: Video streaming WebSocket not yet implemented
+    // For now, video uses AWS IVS playback URL directly
+    // This WebSocket connection is a placeholder for future features
+    const backendWsUrl = getBackendWsUrl();
+    const userId = sessionData?.user?.id || 'anonymous';
+    const videoWsUrl = `${backendWsUrl}/ws/streaming/${data.sessionId}?user=${userId}`;
     
+    console.log('Connecting to video stream:', videoWsUrl);
     videoSocket = new WebSocket(videoWsUrl);
     
     videoSocket.onopen = () => {
@@ -88,9 +116,13 @@
   
   // ClassroomPage: Connect to chat WebSocket
   function connectToChat() {
-    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const chatWsUrl = `${wsProtocol}//${window.location.host}/ws/chat/${data.sessionId}`;
+    // Note: Chat WebSocket not yet implemented
+    // This is a placeholder for future AWS IVS Chat integration
+    const backendWsUrl = getBackendWsUrl();
+    const userId = sessionData?.user?.id || 'anonymous';
+    const chatWsUrl = `${backendWsUrl}/ws/chat/${data.sessionId}?user=${userId}`;
     
+    console.log('Connecting to chat:', chatWsUrl);
     chatSocket = new WebSocket(chatWsUrl);
     
     chatSocket.onopen = () => {
@@ -111,9 +143,12 @@
   
   // ClassroomPage: Connect to slide synchronization WebSocket
   function connectToSlides() {
-    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const slideWsUrl = `${wsProtocol}//${window.location.host}/ws/slides?session=${data.sessionId}&role=student`;
+    // Get user ID from session data (required by backend)
+    const userId = sessionData?.user?.id || 'anonymous';
+    const backendWsUrl = getBackendWsUrl();
+    const slideWsUrl = `${backendWsUrl}/ws/slides?session=${data.sessionId}&user=${userId}&role=student`;
     
+    console.log('Connecting to slide sync:', slideWsUrl);
     slideSocket = new WebSocket(slideWsUrl);
     
     slideSocket.onopen = () => {
@@ -121,17 +156,35 @@
     };
     
     slideSocket.onmessage = (event) => {
-      const message = JSON.parse(event.data);
-      
-      if (message.type === 'slide_change') {
-        currentSlide = message.slide_number;
-        totalSlides = message.total_slides;
-        updateSlideImage();
-      } else if (message.type === 'quiz') {
-        currentQuiz = message.quiz;
-        showQuizResults = false;
-        quizAnswers = {};
+      try {
+        const message = JSON.parse(event.data);
+        console.log('Slide sync message received:', message);
+        
+        // Handle initial slide state
+        if (message.type === 'slideState') {
+          currentSlide = message.slideNumber || 0;
+          totalSlides = message.totalSlides || 0;
+          updateSlideImage();
+        }
+        // Handle slide change from instructor
+        else if (message.type === 'slideChange' || message.type === 'slide_change') {
+          currentSlide = message.slide_number || message.slideNumber || 0;
+          totalSlides = message.total_slides || message.totalSlides || 0;
+          updateSlideImage();
+        }
+        // Handle quiz messages
+        else if (message.type === 'quiz') {
+          currentQuiz = message.quiz;
+          showQuizResults = false;
+          quizAnswers = {};
+        }
+      } catch (error) {
+        console.error('Error parsing slide sync message:', error);
       }
+    };
+    
+    slideSocket.onerror = (error) => {
+      console.error('Slide sync WebSocket error:', error);
     };
     
     slideSocket.onclose = () => {
@@ -148,8 +201,11 @@
   
   // ClassroomPage: Update slide image
   function updateSlideImage() {
-    if (sessionData?.slides && sessionData.slides[currentSlide]) {
-      slideImageUrl = sessionData.slides[currentSlide].image_url;
+    // Check slides array from sessionData.slides.slides
+    if (sessionData?.slides?.slides && sessionData.slides.slides[currentSlide]) {
+      const slide = sessionData.slides.slides[currentSlide];
+      slideImageUrl = slide.image_url || slide.ImageURL || '';
+      console.log(`Updated to slide ${currentSlide + 1}/${totalSlides}: ${slideImageUrl}`);
     }
   }
   

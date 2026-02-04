@@ -124,6 +124,47 @@ export const actions: Actions = {
                 });
             }
 
+            if (!password?.trim()) {
+                return fail(400, { 
+                    error: 'Password is required.',
+                    fullName,
+                    street,
+                    city,
+                    state,
+                    zipcode,
+                    email,
+                    phone
+                });
+            }
+
+            // RegistrationServer: Validate password length
+            if (password.length < 8) {
+                return fail(400, { 
+                    error: 'Password must be at least 8 characters long.',
+                    fullName,
+                    street,
+                    city,
+                    state,
+                    zipcode,
+                    email,
+                    phone
+                });
+            }
+
+            // RegistrationServer: Validate password confirmation
+            if (password !== confirmPassword) {
+                return fail(400, { 
+                    error: 'Passwords do not match.',
+                    fullName,
+                    street,
+                    city,
+                    state,
+                    zipcode,
+                    email,
+                    phone
+                });
+            }
+
             // RegistrationServer: Validate email format
             const emailRegex = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
             if (!emailRegex.test(email)) {
@@ -169,58 +210,24 @@ export const actions: Actions = {
                 });
             }
 
-            // RegistrationServer: Validate password
-            if (!password?.trim()) {
-                return fail(400, { 
-                    error: 'Password is required.',
-                    fullName,
-                    street,
-                    city,
-                    state,
-                    zipcode,
-                    email,
-                    phone
-                });
-            }
-
-            // RegistrationServer: Validate password length (minimum 8 characters)
-            if (password.length < 8) {
-                return fail(400, { 
-                    error: 'Password must be at least 8 characters.',
-                    fullName,
-                    street,
-                    city,
-                    state,
-                    zipcode,
-                    email,
-                    phone
-                });
-            }
-
-            // RegistrationServer: Validate password match
-            if (password !== confirmPassword) {
-                return fail(400, { 
-                    error: 'Passwords do not match.',
-                    fullName,
-                    street,
-                    city,
-                    state,
-                    zipcode,
-                    email,
-                    phone
-                });
-            }
-
             // RegistrationServer: Split full name into name and last name
             const nameParts = fullName.trim().split(/\s+/);
             const firstName = nameParts[0] || '';
             const lastName = nameParts.slice(1).join(' ') || '';
 
-            // RegistrationServer: Call backend API to register user
+            // RegistrationServer: Call backend API to register user with password
             try {
-                await register({
+                console.log('[Registration] Attempting to register user:', {
                     email: email.toLowerCase().trim(),
-                    password,
+                    name: firstName,
+                    last_name: lastName,
+                    phone: phoneDigits,
+                    hasAddress: true
+                });
+
+                const result = await register({
+                    email: email.toLowerCase().trim(),
+                    password: password,
                     name: firstName,
                     last_name: lastName,
                     phone: phoneDigits,
@@ -231,6 +238,8 @@ export const actions: Actions = {
                         zip: zipcodeDigits
                     }
                 });
+
+                console.log('[Registration] Registration successful:', result);
 
                 // RegistrationServer: Set success cookie and redirect to login
                 cookies.set('registration_success', 'true', {
@@ -244,7 +253,12 @@ export const actions: Actions = {
                 throw redirect(302, '/auth/login?registered=true');
             } catch (apiError: any) {
                 // RegistrationServer: Handle API errors
-                console.error('API registration error at registration/+page.server.ts:', apiError);
+                console.error('[Registration] API registration error:', apiError);
+                console.error('[Registration] Error details:', {
+                    message: apiError.message,
+                    stack: apiError.stack,
+                    name: apiError.name
+                });
                 
                 return fail(400, { 
                     error: apiError.message || 'Registration failed. Please try again.',

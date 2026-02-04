@@ -1,15 +1,82 @@
-<!-- LoginForm: User login form for SAPS website -->
+<!-- LoginForm: User login form for SAPS website (Email/Password or Magic Link) -->
 <script lang="ts">
-  // LoginForm: Handles form data from server actions
-  import { enhance } from '$app/forms';
-  import type { ActionData, PageData } from './$types';
+  import type { PageData } from './$types';
+  import { login } from '$lib/api/auth';
+  import { goto } from '$app/navigation';
 
-  // Props for server action data and page data
-  let { form, data } = $props<{ form?: ActionData; data: PageData }>();
+  // Props for page data
+  let { data } = $props<{ data: PageData }>();
 
-  // Form state variables (pre-filled from server errors)
-  let email = form?.email || '';
-  let password = form?.password || '';
+  // Form state variables
+  let email = $state('');
+  let password = $state('');
+  let loading = $state(false);
+  let error = $state('');
+
+  // Clear error when user starts typing
+  function clearError() {
+    if (error) {
+      error = '';
+    }
+  }
+
+  // LoginForm: Handle email/password login
+  async function handlePasswordLogin(e: Event) {
+    e.preventDefault();
+
+    if (!email.trim()) {
+      error = 'Please enter your email address';
+      return;
+    }
+
+    if (!password.trim()) {
+      error = 'Please enter your password';
+      return;
+    }
+
+    // Validate email format
+    const emailRegex = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+    if (!emailRegex.test(email)) {
+      error = 'Please enter a valid email address';
+      return;
+    }
+
+    loading = true;
+    error = '';
+
+    try {
+      console.log('[Login] Attempting email/password login for:', email.toLowerCase().trim());
+      const result = await login({
+        email: email.toLowerCase().trim(),
+        password: password,
+        auth_type: 'json'
+      });
+
+      console.log('[Login] Login successful:', result);
+      console.log('[Login] User role:', result.user?.role);
+      console.log('[Login] Cookie should be set by backend (HTTP-only)');
+      
+      // LoginForm: Redirect any authenticated user to student dashboard
+      // Use full page reload to ensure cookie is sent with request
+      console.log('[Login] Redirecting to student dashboard');
+      
+      // Small delay to ensure cookie is fully set before redirect
+      setTimeout(() => {
+        window.location.replace('/studentdashboard');
+      }, 50);
+      
+      // This should not execute, but just in case
+      return;
+    } catch (err: any) {
+      console.error('[Login] Login error:', err);
+      console.error('[Login] Error details:', {
+        message: err.message,
+        stack: err.stack
+      });
+      loading = false;
+      error = err.message || 'Login failed. Please check your credentials.';
+    }
+  }
 </script>
 
 <style>
@@ -37,10 +104,13 @@
   .form-links a {
     color: var(--primary-color, #202C54);
     text-decoration: none;
-    margin: 0 0.5rem;
   }
   .form-links a:hover {
     text-decoration: underline;
+  }
+  .success-icon {
+    font-size: 4rem;
+    color: #198754;
   }
 </style>
 
@@ -49,38 +119,74 @@
   <div class="card login-card">
     <div class="card-body">
       <h2 class="card-title mb-4 text-center">Login</h2>
+
       {#if data.registered}
         <div class="alert alert-success" role="alert">
-          Registration successful! Please log in with your credentials.
+          Registration successful! You can now log in with your email and password.
         </div>
       {/if}
-      {#if form?.error}
+
+      <!-- LoginForm: Error display -->
+      {#if error}
         <div class="alert alert-danger" role="alert">
-          {form.error}
+          {error}
         </div>
       {/if}
-      <form method="POST" use:enhance novalidate>
+
+      <!-- LoginForm: Email/Password Login Form -->
+      <form onsubmit={handlePasswordLogin} novalidate>
         <!-- Email -->
         <div class="mb-3">
           <label for="email" class="form-label">Email</label>
-          <input id="email" name="email" class="form-control" type="email" bind:value={email} placeholder="Enter your email" required />
+          <input
+            id="email"
+            name="email"
+            class="form-control form-control-lg"
+            type="email"
+            bind:value={email}
+            oninput={clearError}
+            placeholder="Enter your email"
+            autocomplete="email"
+            disabled={loading}
+            required
+          />
         </div>
+
         <!-- Password -->
-        <div class="mb-3">
+        <div class="mb-4">
           <label for="password" class="form-label">Password</label>
-          <input id="password" name="password" class="form-control" type="password" bind:value={password} placeholder="Enter your password" required />
+          <input
+            id="password"
+            name="password"
+            class="form-control form-control-lg"
+            type="password"
+            bind:value={password}
+            oninput={clearError}
+            onkeydown={(e) => e.key === 'Enter' && handlePasswordLogin(e)}
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            disabled={loading}
+            required
+          />
         </div>
+
         <!-- Submit Button -->
-        <button type="submit" class="btn btn-danger w-100">Login</button>
+        <button type="submit" class="btn btn-danger btn-lg w-100" disabled={loading || !email.trim() || !password.trim()}>
+          {#if loading}
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+            Logging in...
+          {:else}
+            <i class="bi bi-box-arrow-in-right me-2"></i>
+            Login
+          {/if}
+        </button>
       </form>
-      
+
       <!-- LoginForm: Navigation links below form -->
       <div class="form-links">
         <a href="/auth/registration">Create Account</a>
-        <span>|</span>
-        <a href="/auth/reset-password">Forgot Password?</a>
       </div>
     </div>
   </div>
 </div>
-<!-- End LoginForm --> 
+<!-- End LoginForm -->
