@@ -11,7 +11,7 @@
   let fullName = $state(form?.fullName || '');
   let street = $state(form?.street || '');
   let city = $state(form?.city || '');
-  let state = $state(form?.state || '');
+  let usState = $state(form?.state || '');
   let zipcode = $state(form?.zipcode || '');
   let email = $state(form?.email || '');
   let phone = $state(form?.phone || '');
@@ -69,7 +69,7 @@
         <div class="row">
           <div class="col-md-6 mb-3">
             <label for="state" class="form-label">State</label>
-            <select id="state" name="state" class="form-control" bind:value={state} required>
+            <select id="state" name="state" class="form-control" bind:value={usState} required>
               <option value="">Select State</option>
               <option value="AL">Alabama</option>
               <option value="AK">Alaska</option>

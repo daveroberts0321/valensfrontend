@@ -2,6 +2,7 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { PUBLIC_BACKEND_API } from '$env/static/public';
+import { AUTH_COOKIE_NAME } from '$lib/constants';
 
 // StudentDashboardServer: Backend API configuration
 const BACKEND_URL = PUBLIC_BACKEND_API || 'http://127.0.0.1:3000';
@@ -9,7 +10,7 @@ const BACKEND_URL = PUBLIC_BACKEND_API || 'http://127.0.0.1:3000';
 // StudentDashboardServer: Load function for student dashboard
 export const load: PageServerLoad = async ({ cookies }) => {
     // StudentDashboardServer: Check if user is authenticated
-    const authToken = cookies.get('token');
+    const authToken = cookies.get(AUTH_COOKIE_NAME);
     if (!authToken) {
         throw redirect(302, '/auth/login');
     }
@@ -18,7 +19,7 @@ export const load: PageServerLoad = async ({ cookies }) => {
     try {
         const response = await fetch(`${BACKEND_URL}/backendapi/auth/check`, {
             headers: {
-                'Cookie': `token=${authToken}`,
+                'Cookie': `${AUTH_COOKIE_NAME}=${authToken}`,
                 'Content-Type': 'application/json'
             }
         });

@@ -37,8 +37,7 @@ function createAuthStore() {
 					user: result.user || null,
 					isLoading: false
 				});
-			} catch (error) {
-				console.error('Auth initialization error at authStore.ts:', error);
+			} catch {
 				// On error, set to unauthenticated state
 				set({
 					isAuthenticated: false,
@@ -61,8 +60,8 @@ function createAuthStore() {
 		logout: async () => {
 			try {
 				await apiLogout();
-			} catch (error) {
-				console.error('Logout error at authStore.ts:', error);
+			} catch {
+				// Logout error - continue with local state clear
 			}
 			// Clear local auth state
 			set({

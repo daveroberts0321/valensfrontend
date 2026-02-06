@@ -2,6 +2,7 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { PUBLIC_BACKEND_API } from '$env/static/public';
+import { AUTH_COOKIE_NAME } from '$lib/constants';
 
 // StreamLoginServer: Backend API configuration
 const BACKEND_URL = PUBLIC_BACKEND_API || 'http://127.0.0.1:3000';
@@ -18,7 +19,7 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
     }
 
     // StreamLoginServer: Check if already authenticated with JWT
-    const authToken = cookies.get('token');
+    const authToken = cookies.get(AUTH_COOKIE_NAME);
     if (authToken) {
         // StreamLoginServer: Verify token is still valid and check session access
         try {
@@ -38,8 +39,7 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
             if (error && typeof error === 'object' && 'status' in error) {
                 throw error;
             }
-            // StreamLoginServer: Otherwise, continue with login page
-            console.log('Token validation failed, showing login page');
+            // StreamLoginServer: Token validation failed, showing login page
         }
     }
 

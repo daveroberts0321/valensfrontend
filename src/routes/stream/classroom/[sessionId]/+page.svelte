@@ -1,11 +1,16 @@
 <!-- ClassroomPage: Student classroom streaming interface -->
+<script module lang="ts">
+  // ClassroomPage: Declare Hls.js type for TypeScript (loaded via CDN)
+  declare const Hls: any;
+</script>
+
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
   import type { PageData } from './$types';
   import { PUBLIC_BACKEND_API } from '$env/static/public';
   
   // ClassroomPage: Props from server load
-  export let data: PageData;
+  let { data } = $props<{ data: PageData }>();
   
   // ClassroomPage: Helper function to get WebSocket URL
   function getBackendWsUrl(): string {
@@ -15,35 +20,39 @@
   }
   
   // ClassroomPage: Component state
-  let sessionData = data.sessionData;
-  let isConnected = false;
-  let error = data.error || '';
-  let loading = false;
+  let sessionData = $state(data.sessionData);
+  let isConnected = $state(false);
+  let error = $state(data.error || '');
+  let loading = $state(false);
   
   // ClassroomPage: Video and streaming state
-  let videoEl: HTMLVideoElement;
-  let currentSlide = 0;
-  let totalSlides = 0;
-  let slideImageUrl = '';
+  let videoEl = $state<HTMLVideoElement | null>(null);
+  let currentSlide = $state(0);
+  let totalSlides = $state(0);
+  let slideImageUrl = $state('');
   
-  // ClassroomPage: Chat state
-  let chatMessage = '';
-  let chatMessages: Array<{id: string, user: string, message: string, timestamp: Date}> = [];
-  let chatSocket: WebSocket | null = null;
+  // ClassroomPage: Chat state (placeholder - WebSocket not yet implemented)
+  let chatMessage = $state('');
+  let chatMessages = $state<Array<{id: string, user: string, message: string, timestamp: Date}>>([]);
   
   // ClassroomPage: Quiz state
-  let currentQuiz: any = null;
-  let quizAnswers: Record<string, string> = {};
-  let showQuizResults = false;
+  let currentQuiz = $state<any>(null);
+  let quizAnswers = $state<Record<string, string>>({});
+  let showQuizResults = $state(false);
   
-  // ClassroomPage: WebSocket connections
+  // ClassroomPage: WebSocket connections (slide sync only - video uses HLS)
   let slideSocket: WebSocket | null = null;
-  let videoSocket: WebSocket | null = null;
   
-  // ClassroomPage: Initialize classroom when data loads
-  $: if (sessionData && !error && !loading) {
-    initializeClassroom();
-  }
+  // ClassroomPage: Track if classroom has been initialized (prevent re-initialization loops)
+  let initialized = $state(false);
+  
+  // ClassroomPage: Initialize classroom when data loads (run once)
+  $effect(() => {
+    if (sessionData && !error && !initialized) {
+      initialized = true;
+      initializeClassroom();
+    }
+  });
   
   // ClassroomPage: Initialize classroom functionality
   function initializeClassroom() {
@@ -83,94 +92,53 @@
     isConnected = true;
   }
   
-  // ClassroomPage: Connect to video streaming WebSocket
+  // ClassroomPage: Connect to video streaming
+  // Video uses AWS IVS playback URL directly (HLS), no WebSocket needed
   function connectToVideo() {
-    if (!sessionData?.session?.playback_url) return;
-    
-    // Note: Video streaming WebSocket not yet implemented
-    // For now, video uses AWS IVS playback URL directly
-    // This WebSocket connection is a placeholder for future features
-    const backendWsUrl = getBackendWsUrl();
-    const userId = sessionData?.user?.id || 'anonymous';
-    const videoWsUrl = `${backendWsUrl}/ws/streaming/${data.sessionId}?user=${userId}`;
-    
-    console.log('Connecting to video stream:', videoWsUrl);
-    videoSocket = new WebSocket(videoWsUrl);
-    
-    videoSocket.onopen = () => {
-      console.log('Connected to video stream');
-    };
-    
-    videoSocket.onmessage = (event) => {
-      const message = JSON.parse(event.data);
-      if (message.type === 'video_update') {
-        // ClassroomPage: Handle video stream updates
-        updateVideoStream(message);
-      }
-    };
-    
-    videoSocket.onclose = () => {
-      console.log('Video stream disconnected');
-    };
+    // Video is handled via HLS in the effect, no additional setup needed
   }
   
-  // ClassroomPage: Connect to chat WebSocket
+  // ClassroomPage: Connect to chat
+  // Note: Chat WebSocket not yet implemented in backend
   function connectToChat() {
-    // Note: Chat WebSocket not yet implemented
-    // This is a placeholder for future AWS IVS Chat integration
-    const backendWsUrl = getBackendWsUrl();
-    const userId = sessionData?.user?.id || 'anonymous';
-    const chatWsUrl = `${backendWsUrl}/ws/chat/${data.sessionId}?user=${userId}`;
-    
-    console.log('Connecting to chat:', chatWsUrl);
-    chatSocket = new WebSocket(chatWsUrl);
-    
-    chatSocket.onopen = () => {
-      console.log('Connected to chat');
-    };
-    
-    chatSocket.onmessage = (event) => {
-      const message = JSON.parse(event.data);
-      if (message.type === 'chat') {
-        addChatMessage(message.user, message.message);
-      }
-    };
-    
-    chatSocket.onclose = () => {
-      console.log('Chat disconnected');
-    };
+    // TODO: Implement AWS IVS Chat or custom chat WebSocket
   }
   
   // ClassroomPage: Connect to slide synchronization WebSocket
   function connectToSlides() {
-    // Get user ID from session data (required by backend)
     const userId = sessionData?.user?.id || 'anonymous';
     const backendWsUrl = getBackendWsUrl();
     const slideWsUrl = `${backendWsUrl}/ws/slides?session=${data.sessionId}&user=${userId}&role=student`;
     
-    console.log('Connecting to slide sync:', slideWsUrl);
     slideSocket = new WebSocket(slideWsUrl);
     
     slideSocket.onopen = () => {
-      console.log('Connected to slide sync');
+      // Connected to slide sync
     };
     
     slideSocket.onmessage = (event) => {
       try {
         const message = JSON.parse(event.data);
-        console.log('Slide sync message received:', message);
         
         // Handle initial slide state
         if (message.type === 'slideState') {
           currentSlide = message.slideNumber || 0;
           totalSlides = message.totalSlides || 0;
-          updateSlideImage();
+          if (message.slide_url) {
+            slideImageUrl = message.slide_url;
+          } else {
+            updateSlideImage();
+          }
         }
         // Handle slide change from instructor
         else if (message.type === 'slideChange' || message.type === 'slide_change') {
           currentSlide = message.slide_number || message.slideNumber || 0;
           totalSlides = message.total_slides || message.totalSlides || 0;
-          updateSlideImage();
+          if (message.slide_url) {
+            slideImageUrl = message.slide_url;
+          } else {
+            updateSlideImage();
+          }
         }
         // Handle quiz messages
         else if (message.type === 'quiz') {
@@ -178,17 +146,17 @@
           showQuizResults = false;
           quizAnswers = {};
         }
-      } catch (error) {
-        console.error('Error parsing slide sync message:', error);
+      } catch {
+        // Error parsing slide sync message
       }
     };
-    
-    slideSocket.onerror = (error) => {
-      console.error('Slide sync WebSocket error:', error);
+
+    slideSocket.onerror = () => {
+      // Slide sync WebSocket error
     };
     
     slideSocket.onclose = () => {
-      console.log('Slide sync disconnected');
+      // Slide sync disconnected
     };
   }
   
@@ -205,26 +173,17 @@
     if (sessionData?.slides?.slides && sessionData.slides.slides[currentSlide]) {
       const slide = sessionData.slides.slides[currentSlide];
       slideImageUrl = slide.image_url || slide.ImageURL || '';
-      console.log(`Updated to slide ${currentSlide + 1}/${totalSlides}: ${slideImageUrl}`);
     }
   }
   
-  // ClassroomPage: Send chat message
+  // ClassroomPage: Send chat message (placeholder - WebSocket not yet implemented)
   async function sendChatMessage() {
-    if (!chatMessage.trim() || !chatSocket) return;
+    if (!chatMessage.trim()) return;
     
-    try {
-      chatSocket.send(JSON.stringify({
-        type: 'chat',
-        user: 'Student',
-        message: chatMessage.trim(),
-        timestamp: new Date().toISOString()
-      }));
-      
-      chatMessage = '';
-    } catch (error) {
-      console.error('Failed to send chat message:', error);
-    }
+    // TODO: Implement actual chat WebSocket when backend is ready
+    // For now, just show the message locally as a demo
+    addChatMessage('You', chatMessage.trim());
+    chatMessage = '';
   }
   
   // ClassroomPage: Add message to chat display
@@ -264,8 +223,8 @@
       }));
       
       showQuizResults = true;
-    } catch (error) {
-      console.error('Failed to submit quiz:', error);
+    } catch {
+      // Failed to submit quiz
     }
   }
   
@@ -276,25 +235,45 @@
     }
   }
   
-  // ClassroomPage: Initialize video player
-  onMount(() => {
-    if (videoEl && sessionData?.session?.playback_url) {
-      // ClassroomPage: Set up HLS video player if supported
+  // ClassroomPage: Track if video has been initialized
+  let videoInitialized = $state(false);
+
+  // ClassroomPage: Initialize video player when videoEl and playback URL are ready
+  $effect(() => {
+    const playbackUrl = sessionData?.session?.playback_url;
+    
+    if (videoEl && playbackUrl && !videoInitialized) {
+      videoInitialized = true;
+      
+      // ClassroomPage: Set up HLS video player
+      // Safari/iOS can play HLS natively
       if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
-        videoEl.src = sessionData.session.playback_url;
-      } else if (window.Hls && Hls.isSupported()) {
+        videoEl.src = playbackUrl;
+        videoEl.play().catch(() => {});
+      } 
+      // Other browsers need HLS.js
+      else if (typeof Hls !== 'undefined' && Hls.isSupported()) {
         const hls = new Hls();
-        hls.loadSource(sessionData.session.playback_url);
+        hls.loadSource(playbackUrl);
         hls.attachMedia(videoEl);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          videoEl?.play().catch(() => {});
+        });
+        hls.on(Hls.Events.ERROR, () => {
+          // HLS streaming error
+        });
+      } else {
+        // Retry after HLS.js loads
+        setTimeout(() => {
+          videoInitialized = false;
+        }, 1000);
       }
     }
   });
   
   // ClassroomPage: Cleanup on component destroy
   onDestroy(() => {
-    if (chatSocket) chatSocket.close();
     if (slideSocket) slideSocket.close();
-    if (videoSocket) videoSocket.close();
   });
 </script>
 
@@ -349,6 +328,7 @@
       </p>
     </div>
 
+
     <!-- ClassroomPage: Top row - Video and Slides -->
     <div class="row mb-3">
       <!-- ClassroomPage: Video stream (top left) -->
@@ -357,6 +337,7 @@
           <i class="bi bi-camera-video me-2"></i>Instructor Video
         </h6>
         <div class="video-container">
+          <!-- svelte-ignore a11y_media_has_caption -->
           <video 
             bind:this={videoEl} 
             autoplay 
@@ -430,14 +411,15 @@
                 class="form-control" 
                 placeholder="Type a message..."
                 bind:value={chatMessage}
-                on:keypress={handleChatKeypress}
+                onkeypress={handleChatKeypress}
                 maxlength="500"
               />
               <button 
                 class="btn btn-outline-primary" 
                 type="button"
-                on:click={sendChatMessage}
+                onclick={sendChatMessage}
                 disabled={!chatMessage.trim()}
+                aria-label="Send message"
               >
                 <i class="bi bi-send"></i>
               </button>
@@ -470,7 +452,7 @@
                           name="question_{question.id}"
                           id="option_{question.id}_{optIndex}"
                           value={option}
-                          on:change={() => submitQuizAnswer(question.id, option)}
+                          onchange={() => submitQuizAnswer(question.id, option)}
                         />
                         <label class="form-check-label" for="option_{question.id}_{optIndex}">
                           {option}
@@ -483,7 +465,7 @@
               
               <button 
                 class="btn btn-success w-100 mt-3"
-                on:click={submitQuiz}
+                onclick={submitQuiz}
                 disabled={Object.keys(quizAnswers).length < currentQuiz.questions.length}
               >
                 Submit Quiz

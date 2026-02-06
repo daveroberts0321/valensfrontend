@@ -2,7 +2,6 @@
 <script lang="ts">
   import type { PageData } from './$types';
   import { login } from '$lib/api/auth';
-  import { goto } from '$app/navigation';
 
   // Props for page data
   let { data } = $props<{ data: PageData }>();
@@ -45,34 +44,22 @@
     error = '';
 
     try {
-      console.log('[Login] Attempting email/password login for:', email.toLowerCase().trim());
       const result = await login({
         email: email.toLowerCase().trim(),
         password: password,
         auth_type: 'json'
       });
 
-      console.log('[Login] Login successful:', result);
-      console.log('[Login] User role:', result.user?.role);
-      console.log('[Login] Cookie should be set by backend (HTTP-only)');
+      // LoginForm: Small delay to ensure cookie is set before redirect
+      // This gives the browser time to process the Set-Cookie header
+      await new Promise(resolve => setTimeout(resolve, 100));
       
-      // LoginForm: Redirect any authenticated user to student dashboard
-      // Use full page reload to ensure cookie is sent with request
-      console.log('[Login] Redirecting to student dashboard');
-      
-      // Small delay to ensure cookie is fully set before redirect
-      setTimeout(() => {
-        window.location.replace('/studentdashboard');
-      }, 50);
-      
-      // This should not execute, but just in case
-      return;
+      // LoginForm: Redirect student to student dashboard on successful login
+      // Use window.location.replace for immediate redirect with full page reload to ensure cookie is sent
+      // replace() prevents adding to browser history
+      loading = false;
+      window.location.replace('/studentdashboard');
     } catch (err: any) {
-      console.error('[Login] Login error:', err);
-      console.error('[Login] Error details:', {
-        message: err.message,
-        stack: err.stack
-      });
       loading = false;
       error = err.message || 'Login failed. Please check your credentials.';
     }
@@ -185,6 +172,8 @@
       <!-- LoginForm: Navigation links below form -->
       <div class="form-links">
         <a href="/auth/registration">Create Account</a>
+        <span class="mx-2">|</span>
+        <a href="/auth/forgot-password">Forgot Password?</a>
       </div>
     </div>
   </div>

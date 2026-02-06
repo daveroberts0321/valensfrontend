@@ -17,15 +17,9 @@
     let selectedSchedule: ClassSchedule | null = null;
     let showAllSchedules = false;
 
-    // Debug: Log when component is created
-    console.log('🏗️ Course Detail component created for ID:', courseId);
-
     // Fetch course details
     onMount(async () => {
-        console.log('🚀 Course Detail onMount called');
-        
         if (!browser) {
-            console.log('❌ Not in browser, skipping fetch');
             return;
         }
 
@@ -36,21 +30,18 @@
         }
 
         try {
-            console.log('🔄 Fetching course details for ID:', courseId);
             const courses = await courseApi.getCourses();
             course = courses.find(c => c.id === courseId) || null;
-            
+
             if (!course) {
                 error = 'Course not found';
             } else {
-                console.log('✅ Course found:', course.title);
                 // Set first available schedule as default
                 if (course.class_schedules && course.class_schedules.length > 0) {
                     selectedSchedule = course.class_schedules[0];
                 }
             }
         } catch (err) {
-            console.error('❌ Error fetching course:', err);
             error = err instanceof Error ? err.message : 'Failed to load course details';
         } finally {
             loading = false;
@@ -60,15 +51,11 @@
     // Handle add to cart
     function handleAddToCart() {
         if (!course) return;
-        console.log('Adding course to cart:', course.title);
-        
+
         // Add course to cart with selected schedule and navigate to cart
         addItem(course, selectedSchedule || undefined, () => {
             goto('/cart/checkout');
         });
-        
-        // Show success feedback
-        console.log('✅ Course added to cart successfully');
     }
 
     // Handle schedule selection

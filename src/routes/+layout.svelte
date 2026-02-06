@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 </svelte:head>
@@ -17,9 +18,22 @@
     // Cart components are self-contained and don't need imports here
     import CartIcon from '$lib/components/CartIcon.svelte';
     import CartModal from '$lib/components/CartModal.svelte';
+    import { logout } from '$lib/api/auth';
+    import type { PageData } from './$types';
 
     // LayoutAuth: Simple authentication buttons
-    let { children } = $props();
+    let { children, data } = $props<{ children: any; data: PageData }>();
+
+    // LayoutAuth: Handle logout
+    async function handleLogout() {
+        try {
+            await logout();
+            window.location.href = '/auth/login';
+        } catch {
+            // Logout error - redirect anyway
+            window.location.href = '/auth/login';
+        }
+    }
 
     // Mobile navigation state
     let mobileNavOpen = $state(false);
@@ -437,9 +451,21 @@
                     <!-- Cart Icon -->
                     <CartIcon size="md" className="me-2" />
                     
-                    <!-- LayoutAuth: Authentication buttons -->
-                    <a href="/auth/login" class="btn btn-light btn-sm me-2">Login</a>
-                    <a href="/auth/registration" class="btn btn-light btn-sm">Register</a>
+                    <!-- LayoutAuth: Authentication buttons - show login/register if not authenticated -->
+                    {#if !data.user}
+                        <a href="/auth/login" class="btn btn-light btn-sm me-2">Login</a>
+                        <a href="/auth/registration" class="btn btn-light btn-sm">Register</a>
+                    {:else}
+                        <!-- LayoutAuth: Show user actions when authenticated -->
+                        <a href="/studentdashboard" class="btn btn-light btn-sm me-2">
+                            <i class="bi bi-speedometer2 me-1"></i>
+                            Dashboard
+                        </a>
+                        <button class="btn btn-light btn-sm" onclick={handleLogout}>
+                            <i class="bi bi-box-arrow-right me-1"></i>
+                            Logout
+                        </button>
+                    {/if}
                     
                     <!-- Mobile navigation toggle button -->
                     <button class="mobile-nav-toggle d-md-none" type="button" onclick={toggleMobileNav} aria-label="Toggle mobile navigation menu">
@@ -478,6 +504,15 @@
                     <li class="nav-item">
                         <a class="nav-link" href="/contact">Contact</a>
                     </li>
+                    {#if data.user}
+                        <!-- LayoutNav: Student Dashboard link - visible only when authenticated -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="/studentdashboard">
+                                <i class="bi bi-speedometer2 me-1"></i>
+                                Student Dashboard
+                            </a>
+                        </li>
+                    {/if}
                 </ul>
             </div>
             
@@ -501,6 +536,15 @@
                             <li class="nav-item">
                                 <a class="nav-link" href="/contact" onclick={closeMobileNav}>Contact</a>
                             </li>
+                            {#if data.user}
+                                <!-- LayoutNav: Student Dashboard link - visible only when authenticated -->
+                                <li class="nav-item">
+                                    <a class="nav-link" href="/studentdashboard" onclick={closeMobileNav}>
+                                        <i class="bi bi-speedometer2 me-1"></i>
+                                        Student Dashboard
+                                    </a>
+                                </li>
+                            {/if}
                         </ul>
                     </div>
                 </div>

@@ -58,25 +58,21 @@
     async function createTransactionIntentionWithAmount(amount: number): Promise<string | null> {
         try {
             const apiUrl = `${PUBLIC_BACKEND_API || 'http://127.0.0.1:3000'}/api/v1/fortis/client-token?amount=${amount}`;
-            console.log(`Creating Fortis transaction intention: ${apiUrl}`);
-            
+
             const response = await fetch(apiUrl, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json'
                 }
             });
-            
+
             if (!response.ok) {
-                console.error('Failed to create transaction intention with amount:', response.statusText);
                 return null;
             }
-            
+
             const tokenData = await response.json();
-            console.log(`✓ Transaction intention created with amount: $${amount.toFixed(2)}`);
             return tokenData.clientToken;
-        } catch (error) {
-            console.error('Error creating transaction intention:', error);
+        } catch {
             return null;
         }
     }
@@ -101,15 +97,12 @@
         // Create transaction intention with cart total amount
         const cartTotalAmount = $cartTotal;
         let tokenToUse = client_token;
-        
+
         if (cartTotalAmount > 0) {
-            console.log(`Creating Fortis transaction intention with cart total: $${cartTotalAmount.toFixed(2)}`);
             const newToken = await createTransactionIntentionWithAmount(cartTotalAmount);
             if (newToken) {
                 tokenToUse = newToken;
                 client_token = newToken;
-            } else {
-                console.warn('Failed to create transaction intention with amount, using default token');
             }
         }
 
@@ -142,7 +135,6 @@
                     // Fortis event listeners
                     elements.on('ready', () => {
                         paymentFormLoading = false;
-                        console.log(`Fortis Elements ready with amount: $${cartTotalAmount.toFixed(2)}`);
                     });
 
                     elements.on('submitted', () => {
@@ -155,17 +147,14 @@
                     });
 
                     elements.on('done', (event: any) => {
-                        console.log('✓ Payment completed by Fortis Elements!');
-                        console.log('Full transaction data:', JSON.stringify(event.data, null, 2));
-                        
                         // Set ticket ID from Fortis response
                         ticketId = event.data.id;
                         transactionData = JSON.stringify(event.data);
                         paymentAuthorized = true;
-                        
+
                         // Update customer ID from email
                         customerId = studentInfo.email;
-                        
+
                         success = 'Payment authorized successfully! You can now complete your enrollment.';
                     });
 
@@ -178,14 +167,12 @@
                         error = 'Your payment token has expired. Please refresh the page and try again.';
                         isProcessing = false;
                     });
-                } catch (err) {
-                    console.error('Error initializing Fortis payment form:', err);
+                } catch {
                     paymentFormLoading = false;
                     paymentFormError = 'Failed to initialize payment form. Please refresh the page.';
                     error = paymentFormError;
                 }
             } else {
-                console.error('Fortis Commerce initialization failed');
                 paymentFormLoading = false;
                 if (!client_token) {
                     paymentFormError = 'Payment system initialization failed - missing token. Please refresh the page.';
@@ -197,7 +184,6 @@
         };
         
         script.onerror = () => {
-            console.error('Failed to load Fortis CommerceJS script');
             paymentFormLoading = false;
             paymentFormError = 'Failed to load payment system. Please check your internet connection and refresh.';
             error = paymentFormError;
@@ -287,29 +273,28 @@
                         <a href="/courses" class="btn btn-primary">Browse Courses</a>
                     </div>
                 {:else}
-                    <form 
-                        method="POST" 
+                    <form
+                        method="POST"
                         autocomplete="off"
-                        use:enhance={() => {
+                        use:enhance={({ cancel }) => {
                             // Pre-submission validation
                             if (!handleSubmit()) {
-                                return { cancel: true };
+                                cancel();
+                                return;
                             }
-                            
+
                             return async ({ result, update }) => {
-                                console.log('Form submission result:', result);
-                                
                                 if (result.type === 'success') {
                                     clearCart();
-                                    console.log('Enrollment successful, cart cleared');
                                 } else if (result.type === 'failure') {
-                                    console.error('Enrollment failed:', result.data);
-                                    error = result.data?.error || 'Enrollment failed. Please try again.';
+                                    const errorMsg = result.data && typeof result.data === 'object' && 'error' in result.data
+                                        ? String(result.data.error)
+                                        : 'Enrollment failed. Please try again.';
+                                    error = errorMsg;
                                 } else if (result.type === 'error') {
-                                    console.error('Server error:', result.error);
                                     error = 'A server error occurred. Please try again.';
                                 }
-                                
+
                                 await update();
                                 isSubmitting = false;
                                 isProcessing = false;

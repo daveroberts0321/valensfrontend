@@ -43,12 +43,12 @@
         event.stopPropagation(); // Prevent card click
         
         // For courses with limited enrollment, get the next available schedule
-        const selectedSchedule = courseApi.hasLimitedEnrollment(course) 
-            ? courseApi.getNextSchedule(course) 
+        const selectedSchedule = courseApi.hasLimitedEnrollment(course)
+            ? courseApi.getNextSchedule(course)
             : undefined;
-        
+
         // Add item and navigate to cart
-        addItem(course, selectedSchedule, () => {
+        addItem(course, selectedSchedule ?? undefined, () => {
             goto('/cart/checkout');
         });
     }

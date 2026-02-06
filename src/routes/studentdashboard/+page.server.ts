@@ -2,25 +2,41 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { PUBLIC_BACKEND_API } from '$env/static/public';
+import { AUTH_COOKIE_NAME } from '$lib/constants';
 
 // StudentDashboardServer: Backend API configuration
 const BACKEND_URL = PUBLIC_BACKEND_API || 'http://127.0.0.1:3000';
 
 // StudentDashboardServer: Load function for student dashboard portal
-export const load: PageServerLoad = async ({ cookies }) => {
+export const load: PageServerLoad = async ({ cookies, request, fetch }) => {
     // StudentDashboardServer: Check if user is authenticated
-    const authToken = cookies.get('token');
+    let authToken = cookies.get(AUTH_COOKIE_NAME);
+    
+    // StudentDashboardServer: Fallback to raw cookie header if cookies API doesn't work
+    if (!authToken) {
+        const cookieHeader = request.headers.get('cookie');
+        if (cookieHeader) {
+            const tokenMatch = cookieHeader.match(new RegExp(`${AUTH_COOKIE_NAME}=([^;]+)`));
+            if (tokenMatch) {
+                authToken = tokenMatch[1];
+            }
+        }
+    }
+    
     if (!authToken) {
         throw redirect(302, '/auth/login');
     }
 
     // StudentDashboardServer: Verify token and get user info
     try {
+        // StudentDashboardServer: Use SvelteKit's fetch which automatically forwards cookies from the request
+        // Set the cookie header manually to ensure it's sent to the backend
         const response = await fetch(`${BACKEND_URL}/backendapi/auth/check`, {
             headers: {
-                'Cookie': `token=${authToken}`,
+                'Cookie': `${AUTH_COOKIE_NAME}=${authToken}`,
                 'Content-Type': 'application/json'
-            }
+            },
+            credentials: 'include' // Include cookies in the request
         });
 
         if (!response.ok) {
@@ -29,23 +45,10 @@ export const load: PageServerLoad = async ({ cookies }) => {
 
         const authData = await response.json();
         
-        // StudentDashboardServer: Log user info for debugging
-        console.log('[StudentDashboard] Auth check response:', {
-            authenticated: authData.authenticated,
-            user: authData.user ? {
-                id: authData.user.id,
-                email: authData.user.email,
-                role: authData.user.role
-            } : null
-        });
-        
         // StudentDashboardServer: Allow any authenticated user to access dashboard
         if (!authData.user) {
-            console.log('[StudentDashboard] No user data, redirecting to login');
             throw redirect(302, '/auth/login');
         }
-        
-        console.log('[StudentDashboard] User authenticated, loading dashboard');
 
         const userId = authData.user?.id;
 
@@ -55,18 +58,16 @@ export const load: PageServerLoad = async ({ cookies }) => {
         try {
             const enrollmentsResponse = await fetch(`${BACKEND_URL}/backendapi/student/enrollments`, {
                 headers: {
-                    'Cookie': `token=${authToken}`,
+                    'Cookie': `${AUTH_COOKIE_NAME}=${authToken}`,
                     'Content-Type': 'application/json'
                 }
             });
             if (enrollmentsResponse.ok) {
                 const enrollmentsData = await enrollmentsResponse.json();
                 enrollments = enrollmentsData.enrollments || enrollmentsData || [];
-            } else if (enrollmentsResponse.status === 404) {
-                console.log('[StudentDashboard] Enrollments endpoint not yet implemented');
             }
-        } catch (err) {
-            console.error('[StudentDashboard] Error fetching enrollments:', err);
+        } catch {
+            // Enrollments endpoint not available
         }
 
         // StudentDashboardServer: Fetch active streaming sessions
@@ -75,18 +76,16 @@ export const load: PageServerLoad = async ({ cookies }) => {
         try {
             const sessionsResponse = await fetch(`${BACKEND_URL}/backendapi/student/sessions`, {
                 headers: {
-                    'Cookie': `token=${authToken}`,
+                    'Cookie': `${AUTH_COOKIE_NAME}=${authToken}`,
                     'Content-Type': 'application/json'
                 }
             });
             if (sessionsResponse.ok) {
                 const sessionsData = await sessionsResponse.json();
                 activeSessions = sessionsData.sessions || sessionsData || [];
-            } else if (sessionsResponse.status === 404) {
-                console.log('[StudentDashboard] Sessions endpoint not yet implemented');
             }
-        } catch (err) {
-            console.error('[StudentDashboard] Error fetching sessions:', err);
+        } catch {
+            // Sessions endpoint not available
         }
 
         // StudentDashboardServer: Fetch certifications
@@ -95,18 +94,16 @@ export const load: PageServerLoad = async ({ cookies }) => {
         try {
             const certsResponse = await fetch(`${BACKEND_URL}/backendapi/student/certifications`, {
                 headers: {
-                    'Cookie': `token=${authToken}`,
+                    'Cookie': `${AUTH_COOKIE_NAME}=${authToken}`,
                     'Content-Type': 'application/json'
                 }
             });
             if (certsResponse.ok) {
                 const certsData = await certsResponse.json();
                 certifications = certsData.certifications || certsData || [];
-            } else if (certsResponse.status === 404) {
-                console.log('[StudentDashboard] Certifications endpoint not yet implemented');
             }
-        } catch (err) {
-            console.error('[StudentDashboard] Error fetching certifications:', err);
+        } catch {
+            // Certifications endpoint not available
         }
 
         return {
@@ -122,7 +119,6 @@ export const load: PageServerLoad = async ({ cookies }) => {
             throw error;
         }
         // StudentDashboardServer: Otherwise redirect to login
-        console.error('[StudentDashboard] Error:', error);
         throw redirect(302, '/auth/login');
     }
 };

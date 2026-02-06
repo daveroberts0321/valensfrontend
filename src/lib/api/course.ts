@@ -49,38 +49,20 @@ export interface ApiError {
 
 // Course API service class
 export class CourseApiService {
-    constructor() {
-        console.log('CourseApiService initialized with base URL:', API_BASE_URL);
-        console.log('Environment variable PUBLIC_BACKEND_API:', PUBLIC_BACKEND_API);
-        console.log('Fallback URL being used:', API_BASE_URL);
-    }
-
     /**
      * Fetch all available courses from the API
      * @returns Promise<Course[]> - Array of course objects
      * @throws Error if API call fails
      */
     async getCourses(): Promise<Course[]> {
-        console.log('🔍 CourseApiService.getCourses called');
-        console.log('🌐 Fetching from URL:', `${API_BASE_URL}/sapsapi/classes`);
-        
-        try {
-            const response = await fetch(`${API_BASE_URL}/sapsapi/classes`);
-            console.log('📡 Response status:', response.status);
-            console.log('📡 Response headers:', Object.fromEntries(response.headers.entries()));
-            
-            if (!response.ok) {
-                console.error('❌ Response not OK:', response.status, response.statusText);
-                throw new Error(`Failed to fetch courses: ${response.status}`);
-            }
-            
-            const data: ApiResponse = await response.json();
-            console.log('✅ Successfully fetched courses:', data);
-            return data.classes;
-        } catch (error) {
-            console.error('💥 Error in getCourses:', error);
-            throw error;
+        const response = await fetch(`${API_BASE_URL}/sapsapi/classes`);
+
+        if (!response.ok) {
+            throw new Error(`Failed to fetch courses: ${response.status}`);
         }
+
+        const data: ApiResponse = await response.json();
+        return data.classes;
     }
 
     /**

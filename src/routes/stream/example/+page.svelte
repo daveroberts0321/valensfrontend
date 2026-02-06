@@ -55,7 +55,7 @@
     ]
   };
   
-  let quizAnswers = {};
+  let quizAnswers: Record<string, string> = {};
   let showQuizResults = false;
   
   // ExampleClassroom: Demo functions
@@ -90,7 +90,6 @@
   // ExampleClassroom: Submit complete quiz
   function submitQuiz() {
     showQuizResults = true;
-    console.log('Quiz submitted:', quizAnswers);
   }
   
   // ExampleClassroom: Handle Enter key in chat input

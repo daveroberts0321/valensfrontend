@@ -7,9 +7,6 @@
   // StreamLoginPage: Props from server load
   let { data } = $props<{ data: PageData }>();
 
-  import { login } from '$lib/api/auth';
-  import { goto } from '$app/navigation';
-
   // StreamLoginPage: Form state
   let email = $state('');
   let password = $state('');
@@ -43,47 +40,6 @@
       return;
     }
 
-    loading = true;
-    error = '';
-
-    try {
-      console.log('[Login] Attempting email/password login');
-      await login({
-        email: email.trim(),
-        password: password,
-        auth_type: 'json'
-      });
-
-      console.log('[Login] Login successful, redirecting to classroom');
-      // StreamLoginPage: Redirect to classroom after successful login
-      goto(`/stream/classroom/${sessionId}`);
-    } catch (err) {
-      console.error('[Login] Login error:', err);
-      error = err instanceof Error ? err.message : 'Login failed. Please check your credentials.';
-    } finally {
-      loading = false;
-    }
-  }
-
-  // StreamLoginPage: Handle email/password login
-  async function handleLogin() {
-    if (!email.trim()) {
-      error = 'Please enter your email address';
-      return;
-    }
-
-    if (!password.trim()) {
-      error = 'Please enter your password';
-      return;
-    }
-
-    // StreamLoginPage: Validate email format
-    const emailRegex = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-    if (!emailRegex.test(email)) {
-      error = 'Please enter a valid email address';
-      return;
-    }
-
     // StreamLoginPage: Validate sessionId is present
     if (!sessionId || !sessionId.trim()) {
       error = 'Session ID is missing. Please access this page through a valid class link.';
@@ -94,18 +50,15 @@
     error = '';
 
     try {
-      console.log('[Login] Attempting email/password login');
       await login({
         email: email.trim(),
         password: password,
         auth_type: 'json'
       });
 
-      console.log('[Login] Login successful, redirecting to classroom');
       // StreamLoginPage: Redirect to classroom after successful login
       goto(`/stream/classroom/${sessionId}`);
     } catch (err) {
-      console.error('[Login] Login error:', err);
       error = err instanceof Error ? err.message : 'Login failed. Please check your credentials.';
     } finally {
       loading = false;
@@ -134,31 +87,6 @@
         </div>
 
         <div class="card-body p-4">
-      {#if false}
-            <!-- StreamLoginPage: Success message -->
-            <div class="text-center py-3">
-              <div class="mb-4">
-                <i class="bi bi-envelope-check text-success" style="font-size: 4rem;"></i>
-              </div>
-              <h5 class="mb-3">Check Your Email</h5>
-              <p class="text-muted mb-4">
-                We've sent a magic link to <strong>{email}</strong>.
-                Click the link in the email to join this session.
-              </p>
-              <div class="alert alert-info small" role="alert">
-                <i class="bi bi-info-circle me-2"></i>
-                The link will expire in 24 hours. You must be logged in to use the magic link. Check your spam folder if you don't see the email.
-              </div>
-              <button
-                type="button"
-                class="btn btn-outline-primary mt-2"
-                onclick={() => { magicLinkSuccess = false; }}
-              >
-                <i class="bi bi-arrow-left me-2"></i>
-                Back to Login
-              </button>
-            </div>
-          {:else}
             <!-- StreamLoginPage: Error display -->
             {#if error}
               <div class="alert alert-danger" role="alert">
@@ -223,7 +151,6 @@
                 {/if}
               </button>
             </form>
-          {/if}
         </div>
 
         <!-- StreamLoginPage: Footer with help -->

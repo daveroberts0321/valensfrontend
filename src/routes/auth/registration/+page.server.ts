@@ -217,14 +217,6 @@ export const actions: Actions = {
 
             // RegistrationServer: Call backend API to register user with password
             try {
-                console.log('[Registration] Attempting to register user:', {
-                    email: email.toLowerCase().trim(),
-                    name: firstName,
-                    last_name: lastName,
-                    phone: phoneDigits,
-                    hasAddress: true
-                });
-
                 const result = await register({
                     email: email.toLowerCase().trim(),
                     password: password,
@@ -239,8 +231,6 @@ export const actions: Actions = {
                     }
                 });
 
-                console.log('[Registration] Registration successful:', result);
-
                 // RegistrationServer: Set success cookie and redirect to login
                 cookies.set('registration_success', 'true', {
                     path: '/',
@@ -252,14 +242,6 @@ export const actions: Actions = {
 
                 throw redirect(302, '/auth/login?registered=true');
             } catch (apiError: any) {
-                // RegistrationServer: Handle API errors
-                console.error('[Registration] API registration error:', apiError);
-                console.error('[Registration] Error details:', {
-                    message: apiError.message,
-                    stack: apiError.stack,
-                    name: apiError.name
-                });
-                
                 return fail(400, { 
                     error: apiError.message || 'Registration failed. Please try again.',
                     fullName,
@@ -278,9 +260,6 @@ export const actions: Actions = {
             if (error?.status === 302) {
                 throw error;
             }
-            
-            // RegistrationServer: Error handling with file location logging
-            console.error('Registration error at registration/+page.server.ts:', error);
             
             return fail(500, { 
                 error: 'Registration failed. Please try again.',

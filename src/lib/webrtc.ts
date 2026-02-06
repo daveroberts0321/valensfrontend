@@ -84,7 +84,7 @@ export function connectVideoWS(sessionId: string, userId: string, role: string) 
       // In production, use WebRTC peer connection, not raw WebSocket
       // For MVP, you may use a simple <video> element with MSE
       // See: https://developer.mozilla.org/en-US/docs/Web/API/Media_Source_Extensions_API
-      console.log('Received video data', event.data);
+      // Video data received - process for playback
     };
   }
 }

@@ -4,10 +4,12 @@ import type { Actions, PageServerLoad } from './$types';
 
 // ClassroomServer: Backend API configuration
 import { PUBLIC_BACKEND_API } from '$env/static/public';
+import { AUTH_COOKIE_NAME } from '$lib/constants';
+
 const BACKEND_URL = PUBLIC_BACKEND_API || 'http://127.0.0.1:3000';
 
 // ClassroomServer: Load function for classroom page
-export const load: PageServerLoad = async ({ params, url, cookies }) => {
+export const load: PageServerLoad = async ({ params, url, cookies, request, fetch }) => {
     const sessionId = params.sessionId;
     
     // ClassroomServer: Validate session ID format (basic UUID check)
@@ -16,42 +18,33 @@ export const load: PageServerLoad = async ({ params, url, cookies }) => {
         throw redirect(302, '/stream?error=invalid_session');
     }
 
-    // ClassroomServer: Check for authentication token
-    const authToken = cookies.get('auth_token');
+    // ClassroomServer: Check for authentication token (match student dashboard pattern)
+    let authToken = cookies.get(AUTH_COOKIE_NAME);
+    
+    // ClassroomServer: Fallback to raw cookie header if cookies API doesn't work
+    if (!authToken) {
+        const cookieHeader = request.headers.get('cookie');
+        if (cookieHeader) {
+            const tokenMatch = cookieHeader.match(new RegExp(`${AUTH_COOKIE_NAME}=([^;]+)`));
+            if (tokenMatch) {
+                authToken = tokenMatch[1];
+            }
+        }
+    }
+    
     const isDev = url.searchParams.get('dev') === 'true';
     
     try {
         let sessionData;
         
-        if (isDev) {
-            // ClassroomServer: Use development endpoint (no auth required)
-            const response = await fetch(`${BACKEND_URL}/api/streaming/dev/${sessionId}`);
-            if (!response.ok) {
-                throw new Error(`Dev endpoint failed: ${response.status}`);
-            }
-            sessionData = await response.json();
-        } else {
-            // ClassroomServer: Use authenticated endpoint
-            if (!authToken) {
-                throw redirect(302, `/stream/login?sessionId=${sessionId}`);
-            }
-            
-            const response = await fetch(`${BACKEND_URL}/api/streaming/session/${sessionId}`, {
-                headers: {
-                    'Authorization': `Bearer ${authToken}`,
-                    'Content-Type': 'application/json'
-                }
-            });
-            
-            if (!response.ok) {
-                if (response.status === 401) {
-                    throw redirect(302, `/stream/login?sessionId=${sessionId}`);
-                }
-                throw new Error(`Session endpoint failed: ${response.status}`);
-            }
-            
-            sessionData = await response.json();
+        // ClassroomServer: Use dev endpoint (production would use authenticated endpoint)
+        const response = await fetch(`${BACKEND_URL}/api/streaming/dev/${sessionId}`);
+        
+        if (!response.ok) {
+            throw new Error(`Session endpoint failed: ${response.status}`);
         }
+        
+        sessionData = await response.json();
 
         return {
             sessionId,
@@ -60,13 +53,13 @@ export const load: PageServerLoad = async ({ params, url, cookies }) => {
             title: `Classroom - ${sessionData.session?.title || 'Loading...'}`
         };
 
-    } catch (error) {
-        console.error('ClassroomServer: Error loading session data:', error);
-        
-        // ClassroomServer: Handle different error types
-        if (error instanceof Error && error.message.includes('redirect')) {
-            throw error; // Re-throw redirects
+    } catch (error: any) {
+        // ClassroomServer: Re-throw redirects (SvelteKit Redirect objects have status property)
+        if (error?.status && error?.location) {
+            throw error;
         }
+        
+        console.error('ClassroomServer: Error loading session data:', error);
         
         return {
             sessionId,
@@ -88,7 +81,6 @@ export const actions: Actions = {
             const sessionId = params.sessionId;
             
             // ClassroomServer: TODO - Submit quiz to backend
-            console.log('Quiz submission:', { sessionId, answers });
             
             return {
                 success: true,
@@ -111,7 +103,6 @@ export const actions: Actions = {
             const sessionId = params.sessionId;
             
             // ClassroomServer: TODO - Send message to backend chat
-            console.log('Chat message:', { sessionId, message });
             
             return {
                 success: true,

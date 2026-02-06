@@ -12,8 +12,9 @@
     try {
       await logout();
       goto('/auth/login');
-    } catch (err) {
-      console.error('Logout error:', err);
+    } catch {
+      // Logout error - redirect anyway
+      goto('/auth/login');
     }
   }
 </script>

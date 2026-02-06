@@ -1,6 +1,7 @@
 // Simple Cart Store - following the same pattern as your existing cart.ts
 import { writable, derived } from 'svelte/store';
-import type { CartItem, Course, ClassSchedule } from '$lib/types/cart';
+import type { CartItem } from '$lib/types/cart';
+import type { Course, ClassSchedule } from '$lib/api/course';
 
 // Main cart store
 export const cartItems = writable<CartItem[]>([]);
@@ -17,8 +18,6 @@ export const cartCount = derived(cartItems, ($cartItems) =>
 
 // Cart actions
 export const addItem = (course: Course, selectedSchedule?: ClassSchedule, onNavigate?: () => void): void => {
-    console.log('➕ Adding course to cart:', course.title);
-    
     cartItems.update(currentItems => {
         // Check if course is already in cart
         const existingItem = currentItems.find(item => 
@@ -61,16 +60,12 @@ export const addItem = (course: Course, selectedSchedule?: ClassSchedule, onNavi
 };
 
 export const removeItem = (itemId: string): void => {
-    console.log('➖ Removing item from cart:', itemId);
-    
     cartItems.update(currentItems => 
         currentItems.filter(item => item.id !== itemId)
     );
 };
 
 export const updateQuantity = (itemId: string, quantity: number): void => {
-    console.log('🔄 Updating quantity for item:', itemId, 'to', quantity);
-    
     if (quantity <= 0) {
         removeItem(itemId);
         return;
@@ -91,7 +86,6 @@ export const updateQuantity = (itemId: string, quantity: number): void => {
 };
 
 export const clearCart = (): void => {
-    console.log('🗑️ Clearing cart');
     cartItems.set([]);
 };
 
