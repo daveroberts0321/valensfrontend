@@ -22,6 +22,7 @@
     let isSubmitting = false;
     let error = '';
     let success = '';
+    let tosAgreed = false;
     
     // Handle form errors from server
     $: if (form?.error) {
@@ -214,6 +215,12 @@
             !studentInfo.state || !studentInfo.zipCode || !studentInfo.driversLicenseNumber || 
             !studentInfo.driversLicenseState || !studentInfo.driversLicenseExp) {
             error = 'Please fill in all required fields.';
+            return false;
+        }
+
+        // Validate Terms of Service agreement
+        if (!tosAgreed) {
+            error = 'You must agree to the Terms of Service and Privacy Policy before completing your enrollment.';
             return false;
         }
 
@@ -649,6 +656,24 @@
                                         {success}
                                     </div>
                                 {/if}
+
+                                <!-- Terms of Service Agreement -->
+                                <div class="card mb-4">
+                                    <div class="card-body">
+                                        <div class="form-check">
+                                            <input
+                                                class="form-check-input"
+                                                type="checkbox"
+                                                id="tosAgreement"
+                                                bind:checked={tosAgreed}
+                                                required
+                                            />
+                                            <label class="form-check-label" for="tosAgreement">
+                                                I agree to the <a href="/terms-of-service" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>. <span class="text-danger">*</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
 
                                 <!-- Submit Button -->
                                 {#if ticketId !== ''}

@@ -628,8 +628,8 @@
             </div>
             <div class="col-md-6 text-md-end">
                 <ul class="list-inline mb-0">
-                    <li class="list-inline-item"><a href="#">Privacy Policy</a></li>
-                    <li class="list-inline-item"><a href="#">Terms of Service</a></li>
+                    <li class="list-inline-item"><a href="/privacy-policy">Privacy Policy</a></li>
+                    <li class="list-inline-item"><a href="/terms-of-service">Terms of Service</a></li>
                 </ul>
             </div>
         </div>
