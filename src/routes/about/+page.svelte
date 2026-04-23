@@ -1,342 +1,130 @@
-<!-- About page - Company information and credentials -->
-<style>
-    /* About page specific styles */
-    .page-hero {
-        background-color: var(--primary-color);
-        color: white;
-        padding: 80px 0 60px;
-        margin-bottom: 40px;
-    }
+<script lang="ts">
+    import PageHero from '$lib/components/site/PageHero.svelte';
 
-    .page-hero h1 {
-        font-size: 3rem;
-        font-weight: 700;
-        margin-bottom: 20px;
-    }
+    const values = [
+        { title: 'Professionalism', copy: 'Disciplined appearance, disciplined reporting, and disciplined conduct in every operating environment.' },
+        { title: 'Integrity', copy: 'Clients trust us with assets, people, and reputation. That requires direct communication and consistent standards.' },
+        { title: 'Vigilance', copy: 'Threat recognition starts before the incident. We work to identify indicators, not just react to consequences.' },
+        { title: 'Discretion', copy: 'Executive and estate work demands low-profile execution without sacrificing readiness or command presence.' },
+        { title: 'Adaptability', copy: 'Security postures shift with venue, threat profile, and principal needs. We adjust without losing structure.' },
+        { title: 'Readiness', copy: 'Training, licensing, and operational reps stay central so teams can execute under pressure.' }
+    ];
 
-    .page-hero p {
-        font-size: 1.2rem;
-        opacity: 0.9;
-    }
+    const training = [
+        'Crisis medicine and tactical casualty care',
+        'Crowd management and critical incident response',
+        'Defensive driving and executive transportation',
+        'Surveillance, monitoring, and observation',
+        'Threat assessment and risk analysis',
+        'Legal and procedural aspects of security operations'
+    ];
+</script>
 
-    @media (max-width: 768px) {
-        .page-hero {
-            padding: 60px 0 40px;
-        }
-        
-        .page-hero h1 {
-            font-size: 2rem;
-        }
-        
-        .page-hero p {
-            font-size: 1rem;
-        }
-    }
+<svelte:head>
+    <title>About SAPS - TNSAPS</title>
+    <meta name="description" content="Learn about SAPS, our licensing footprint, mission, and the operational standards behind our security services." />
+</svelte:head>
 
-    .about-section {
-        padding: 60px 0;
-    }
+<PageHero
+    eyebrow="About SAPS"
+    title="Operational security backed by credentials"
+    copy="Squadron Augmented Protection Services provides security management, advanced response, and training with a focus on disciplined field execution."
+    stats={[
+        { value: '15+', label: 'Years of leadership experience' },
+        { value: '3', label: 'State licenses and agency coverage' },
+        { value: '24/7', label: 'Response posture and support' }
+    ]}
+/>
 
-    .about-section h2 {
-        color: var(--primary-color);
-        font-weight: 700;
-        margin-bottom: 30px;
-    }
-
-    .about-section h3 {
-        color: var(--primary-color);
-        font-weight: 600;
-        margin-bottom: 20px;
-        margin-top: 30px;
-    }
-
-    .license-info {
-        background-color: var(--light-color);
-        padding: 30px;
-        border-left: 4px solid var(--secondary-color);
-        margin-bottom: 20px;
-    }
-
-    .license-info strong {
-        color: var(--primary-color);
-        display: block;
-        margin-bottom: 5px;
-    }
-
-    .team-values {
-        background-color: var(--light-color);
-        padding: 60px 0;
-    }
-
-    .value-card {
-        text-align: center;
-        padding: 30px;
-        background: white;
-        border-radius: 8px;
-        margin-bottom: 30px;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        height: 100%;
-    }
-
-    .value-icon {
-        font-size: 3rem;
-        color: var(--secondary-color);
-        margin-bottom: 20px;
-    }
-
-    .stats-section {
-        background-color: var(--primary-color);
-        color: white;
-        padding: 60px 0;
-    }
-
-    .stat-item {
-        text-align: center;
-        padding: 20px;
-    }
-
-    .stat-number {
-        font-size: 3rem;
-        font-weight: 700;
-        display: block;
-        margin-bottom: 10px;
-    }
-
-    .stat-label {
-        font-size: 1.1rem;
-        opacity: 0.9;
-    }
-
-    @media (max-width: 576px) {
-        .stat-number {
-            font-size: 2rem;
-        }
-        
-        .stat-label {
-            font-size: 0.9rem;
-        }
-        
-        .value-card {
-            margin-bottom: 20px;
-        }
-    }
-</style>
-
-<!-- Page hero section -->
-<section class="page-hero">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-8">
-                <h1>About S.A.P.S.</h1>
-                <p class="lead">Excellence in provision of security management and advanced response services</p>
+<section class="pt-16">
+    <div class="site-wrap grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
+        <article class="section-card-light p-8 md:p-10">
+            <p class="eyebrow">Who We Are</p>
+            <h2 class="mt-3 text-5xl font-bold uppercase leading-none tracking-[0.04em] text-stone-900 md:text-6xl">One source for protection, planning, and response</h2>
+            <div class="mt-6 space-y-5 text-base leading-8 text-stone-700">
+                <p>
+                    SAPS is built around the idea that security service quality comes from training depth, operational discipline, and clear client communication. The company serves organizations and principals who need more than basic guard coverage.
+                </p>
+                <p>
+                    Our teams combine protective services, investigative support, and tailored response planning. That means matching the posture to the assignment instead of forcing every client into the same playbook.
+                </p>
+                <p>
+                    The revised site presentation mirrors that posture with a more assertive visual system: dense contrast, strong category hierarchy, and direct calls to action that make each service easier to understand and compare.
+                </p>
             </div>
+        </article>
+
+        <aside class="section-card p-8">
+            <p class="eyebrow">Licenses and Credentials</p>
+            <div class="mt-6 grid gap-4">
+                <div class="rounded-[1.25rem] border border-white/10 bg-white/[0.03] p-5">
+                    <p class="font-display text-2xl font-bold uppercase tracking-[0.05em] text-white">Tennessee</p>
+                    <p class="mt-2 text-sm text-stone-300">Armed Contract Security Company</p>
+                    <p class="mt-1 text-xs uppercase tracking-[0.14em] text-stone-500">License #13702</p>
+                </div>
+                <div class="rounded-[1.25rem] border border-white/10 bg-white/[0.03] p-5">
+                    <p class="font-display text-2xl font-bold uppercase tracking-[0.05em] text-white">Alabama</p>
+                    <p class="mt-2 text-sm text-stone-300">Contract Security Company</p>
+                    <p class="mt-1 text-xs uppercase tracking-[0.14em] text-stone-500">License #00531</p>
+                </div>
+                <div class="rounded-[1.25rem] border border-white/10 bg-white/[0.03] p-5">
+                    <p class="font-display text-2xl font-bold uppercase tracking-[0.05em] text-white">Florida</p>
+                    <p class="mt-2 text-sm text-stone-300">Class "B" Security Agency</p>
+                    <p class="mt-1 text-xs uppercase tracking-[0.14em] text-stone-500">License #B3400481</p>
+                </div>
+                <div class="rounded-[1.25rem] border border-white/10 bg-white/[0.03] p-5">
+                    <p class="font-display text-2xl font-bold uppercase tracking-[0.05em] text-white">Insurance</p>
+                    <p class="mt-2 text-sm text-stone-300">Fully insured</p>
+                    <p class="mt-1 text-xs uppercase tracking-[0.14em] text-stone-500">DUNS 101595748</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+</section>
+
+<section class="pt-16">
+    <div class="site-wrap">
+        <div class="mb-8">
+            <p class="eyebrow">Core Values</p>
+            <h2 class="mt-3 text-5xl font-bold uppercase leading-none tracking-[0.04em] text-white md:text-6xl">Standards that shape every assignment</h2>
+        </div>
+
+        <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {#each values as value}
+                <article class="section-card p-6">
+                    <h3 class="text-4xl font-bold uppercase leading-none tracking-[0.04em] text-white">{value.title}</h3>
+                    <p class="mt-4 text-sm leading-7 text-stone-300">{value.copy}</p>
+                </article>
+            {/each}
         </div>
     </div>
 </section>
 
-<!-- Company overview section -->
-<section class="about-section">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-8">
-                <h2>Who We Are</h2>
-                <p class="lead">Squadron Augmented Protection Services, LLC. is a primary provider of one source security management and advanced response.</p>
-                
-                <p>All SAPS personnel are trained and licensed far above the standard industry requirements. Our team consists of highly skilled professionals with backgrounds in military special operations, law enforcement, and executive protection. We provide comprehensive security solutions tailored to meet the unique needs of each client.</p>
+<section class="pt-16">
+    <div class="site-wrap grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,0.9fr)]">
+        <div class="section-card p-8">
+            <p class="eyebrow">Training Profile</p>
+            <h2 class="mt-3 text-5xl font-bold uppercase leading-none tracking-[0.04em] text-white md:text-6xl">Every agent clears a stronger baseline</h2>
+            <ul class="mt-6 grid gap-3">
+                {#each training as item}
+                    <li class="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm leading-7 text-stone-200">
+                        <i class="fas fa-check-circle mt-1 text-rc-red-bright"></i>
+                        <span>{item}</span>
+                    </li>
+                {/each}
+            </ul>
+        </div>
 
-                <p>Our approach combines traditional security methods with cutting-edge technology and intelligence gathering to provide the highest level of protection. We understand that security is not one-size-fits-all, which is why we work closely with our clients to develop customized security strategies that address their specific concerns and operational requirements.</p>
-
-                <h3>Our Mission</h3>
-                <p>To help make the world a safer place by combining specialized guarding services with world-class technology. We are committed to providing exceptional security solutions that protect our clients' assets, personnel, and reputation while maintaining the highest standards of professionalism and integrity.</p>
-
-                <h3>Our Commitment</h3>
-                <p>We are dedicated to excellence in every aspect of our operations. Our agents undergo continuous training to stay current with the latest security methodologies, threat assessment techniques, and crisis response protocols. This commitment to ongoing education ensures that our clients receive the most effective and up-to-date security services available.</p>
-            </div>
-
-            <!-- Company credentials sidebar -->
-            <div class="col-lg-4">
-                <div class="license-info">
-                    <h4 class="mb-4">Licenses & Credentials</h4>
-                    
-                    <strong>Tennessee Armed Contract Security Company</strong>
-                    <p>License #: 13702</p>
-                    
-                    <strong>Alabama Contract Security Company</strong>
-                    <p>License #: 00531</p>
-                    
-                    <strong>Florida Class "B" Security Agency</strong>
-                    <p>License #: B3400481</p>
-                    
-                    <strong>Insurance & Registration</strong>
-                    <p>Fully Insured<br />
-                    DUNS: 101595748</p>
-                </div>
-
-                <div class="mt-4">
-                    <img src="https://via.placeholder.com/400x300?text=SAPS+Team" alt="SAPS Security Team" class="img-fluid rounded" />
-                </div>
+        <div class="section-card-light p-8 md:p-10">
+            <p class="eyebrow">Mission</p>
+            <h3 class="mt-3 text-5xl font-bold uppercase leading-none tracking-[0.04em] text-stone-900">Make the world safer through specialized guarding and technology</h3>
+            <p class="mt-5 text-base leading-8 text-stone-700">
+                The company mission is straightforward: provide professional, adaptable security service with a stronger operational standard than clients usually receive from commodity providers.
+            </p>
+            <div class="mt-8 flex flex-wrap gap-3">
+                <a href="/contact" class="btn-primary">Contact SAPS</a>
+                <a href="/services" class="btn-dark">View Services</a>
             </div>
         </div>
     </div>
 </section>
-
-<!-- Company values section -->
-<section class="team-values">
-    <div class="container">
-        <div class="text-center mb-5">
-            <h2>Our Core Values</h2>
-            <p class="lead">The principles that guide everything we do</p>
-        </div>
-
-        <div class="row">
-            <!-- Professionalism value -->
-            <div class="col-md-4">
-                <div class="value-card">
-                    <div class="value-icon">
-                        <i class="fas fa-award"></i>
-                    </div>
-                    <h3>Professionalism</h3>
-                    <p>We maintain the highest standards of conduct and appearance in all situations. Our agents represent excellence in the security industry.</p>
-                </div>
-            </div>
-
-            <!-- Integrity value -->
-            <div class="col-md-4">
-                <div class="value-card">
-                    <div class="value-icon">
-                        <i class="fas fa-handshake"></i>
-                    </div>
-                    <h3>Integrity</h3>
-                    <p>Trust is the foundation of security. We operate with complete honesty, transparency, and ethical conduct in all client relationships.</p>
-                </div>
-            </div>
-
-            <!-- Excellence value -->
-            <div class="col-md-4">
-                <div class="value-card">
-                    <div class="value-icon">
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <h3>Excellence</h3>
-                    <p>We continuously strive to exceed expectations through superior training, cutting-edge methodologies, and unwavering commitment to quality.</p>
-                </div>
-            </div>
-
-            <!-- Vigilance value -->
-            <div class="col-md-4">
-                <div class="value-card">
-                    <div class="value-icon">
-                        <i class="fas fa-eye"></i>
-                    </div>
-                    <h3>Vigilance</h3>
-                    <p>Constant awareness and proactive threat assessment are essential to preventing security incidents before they occur.</p>
-                </div>
-            </div>
-
-            <!-- Discretion value -->
-            <div class="col-md-4">
-                <div class="value-card">
-                    <div class="value-icon">
-                        <i class="fas fa-user-secret"></i>
-                    </div>
-                    <h3>Discretion</h3>
-                    <p>We understand the importance of confidentiality and maintain the utmost discretion in all client matters and operations.</p>
-                </div>
-            </div>
-
-            <!-- Adaptability value -->
-            <div class="col-md-4">
-                <div class="value-card">
-                    <div class="value-icon">
-                        <i class="fas fa-sync-alt"></i>
-                    </div>
-                    <h3>Adaptability</h3>
-                    <p>Every security situation is unique. We adapt our strategies and tactics to meet the specific challenges each client faces.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Training and qualifications section -->
-<section class="about-section">
-    <div class="container">
-        <div class="text-center mb-5">
-            <h2>Agent Training & Qualifications</h2>
-            <p class="lead">Each individual SAPS Agent undergoes at the minimum, a series of comprehensive training modules</p>
-        </div>
-
-        <div class="row">
-            <!-- Left column of training modules -->
-            <div class="col-md-6">
-                <ul class="list-unstyled">
-                    <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> Crisis Medicine TC2 Tactical Casualty Care / Stop the Bleed</li>
-                    <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> Crowd Management & Critical Incident Response</li>
-                    <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> Tennessee Armed Guard License Certification</li>
-                    <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> Advanced Weapon Certifications</li>
-                    <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> Defensive Driving & Executive Transportation</li>
-                    <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> Physical Fitness & Defensive Tactics</li>
-                </ul>
-            </div>
-
-            <!-- Right column of training modules -->
-            <div class="col-md-6">
-                <ul class="list-unstyled">
-                    <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> In-Custody Subject Management / Protective Methodology</li>
-                    <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> Emergency Communication & Site Control</li>
-                    <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> Surveillance, Monitoring & Observation</li>
-                    <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> SAPS Executive Protocol & Procedure</li>
-                    <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> Threat Assessment & Risk Analysis</li>
-                    <li class="mb-3"><i class="fas fa-check-circle text-primary me-2"></i> Legal Aspects of Security Operations</li>
-                </ul>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Statistics section -->
-<section class="stats-section">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-3">
-                <div class="stat-item">
-                    <span class="stat-number">15+</span>
-                    <span class="stat-label">Years Experience</span>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="stat-item">
-                    <span class="stat-number">500+</span>
-                    <span class="stat-label">Security Professionals</span>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="stat-item">
-                    <span class="stat-number">3</span>
-                    <span class="stat-label">State Licenses</span>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="stat-item">
-                    <span class="stat-number">24/7</span>
-                    <span class="stat-label">Response Capability</span>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Call to action section -->
-<section class="about-section">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-lg-8 text-center">
-                <h2>Ready to Discuss Your Security Needs?</h2>
-                <p class="lead mb-4">Contact our team today to learn how SAPS can provide comprehensive security solutions tailored to your requirements.</p>
-                <a href="/contact" class="btn btn-primary btn-lg me-2">Contact Us</a>
-                <a href="/services" class="btn btn-outline-primary btn-lg">View Our Services</a>
-            </div>
-        </div>
-    </div>
-</section>
-

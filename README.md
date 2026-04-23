@@ -2,7 +2,7 @@
 
 **Project:** SAPS Firearms Training Platform  
 **Frontend Stack:** SvelteKit + TypeScript + Bootstrap  
-**Development Site:** [https://sapsfrontend.netlify.app/](https://sapsfrontend.netlify.app/)  
+**Deployment Target:** Cloudflare Workers via `wrangler.toml`  
 **Backend:** Go Fiber + GORM  
 **Payment Processing:** Fortis Payment Gateway
 

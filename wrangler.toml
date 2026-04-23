@@ -1,0 +1,23 @@
+name = "sapsfrontend"
+main = ".svelte-kit/cloudflare/_worker.js"
+compatibility_date = "2026-04-23"
+compatibility_flags = ["nodejs_compat", "nodejs_als"]
+
+[assets]
+directory = ".svelte-kit/cloudflare"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sapsfrontend-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "sapsfrontend-media"
+preview_bucket_name = "sapsfrontend-media-preview"
+
+[[kv_namespaces]]
+binding = "APP_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+preview_id = "REPLACE_WITH_KV_PREVIEW_NAMESPACE_ID"
