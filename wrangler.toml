@@ -14,8 +14,8 @@ database_id = "REPLACE_WITH_D1_DATABASE_ID"
 
 [[r2_buckets]]
 binding = "MEDIA"
-bucket_name = "sapsfrontend-media"
-preview_bucket_name = "sapsfrontend-media-preview"
+bucket_name = "sapsfrontend"
+
 
 [[kv_namespaces]]
 binding = "APP_KV"
