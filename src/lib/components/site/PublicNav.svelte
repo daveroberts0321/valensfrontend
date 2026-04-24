@@ -44,16 +44,8 @@
 >
 	<div class="site-wrap">
 		<div class="flex min-h-20 items-center gap-4 py-3">
-			<a href="/" class="flex items-center gap-3" aria-label="TNSAPS home">
+			<a href="/" class="flex items-center gap-3" aria-label="SAPS home">
 				<img src="/logo.png" alt="TN SAPS" class="w-16 shrink-0 md:w-20" />
-				<div class="min-w-0">
-					<p class="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">
-						Squadron Augmented Protection Services
-					</p>
-					<p class="font-display text-3xl leading-none font-bold text-black uppercase md:text-4xl">
-						TNSAPS
-					</p>
-				</div>
 			</a>
 
 			<div class="hidden flex-1 items-center gap-3 lg:flex">

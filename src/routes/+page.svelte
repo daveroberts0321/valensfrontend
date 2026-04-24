@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+
 	const serviceCards = [
 		{
 			title: 'Executive Protection',
@@ -44,6 +46,45 @@
 		'SAPS Executive Protocol & Procedure'
 	];
 
+	const HERO_VIDEO_SRC = 'https://saps.simplesaasllc.com/herobackground.mp4';
+
+	let heroVideo: HTMLVideoElement | null = null;
+
+	onMount(() => {
+		if (!heroVideo) return;
+
+		let cancelled = false;
+
+		const tryPlay = async () => {
+			if (!heroVideo || cancelled) return;
+
+			heroVideo.muted = true;
+			heroVideo.defaultMuted = true;
+			heroVideo.autoplay = true;
+			heroVideo.loop = false;
+			heroVideo.playsInline = true;
+
+			try {
+				await heroVideo.play();
+			} catch {
+				// Retry after data is ready; some browsers defer autoplay until then.
+			}
+		};
+
+		const handleCanPlay = () => {
+			void tryPlay();
+		};
+
+		heroVideo.addEventListener('canplay', handleCanPlay);
+		heroVideo.load();
+		void tryPlay();
+
+		return () => {
+			cancelled = true;
+			heroVideo?.removeEventListener('canplay', handleCanPlay);
+		};
+	});
+
 	const sectors = [
 		{
 			title: 'K9 Services',
@@ -68,75 +109,98 @@
 	/>
 </svelte:head>
 
-<section class="bg-brand-black text-white">
-	<div class="site-wrap grid gap-6 py-6 lg:grid-cols-[minmax(0,1.4fr)_22rem]">
+<section class="bg-brand-black py-6 text-white">
+	<div class="site-wrap">
 		<div
-			class="overflow-hidden rounded-lg border border-white/10 bg-[linear-gradient(135deg,rgba(17,18,20,0.96),rgba(25,27,31,0.88),rgba(199,7,5,0.18))]"
+			class="relative overflow-hidden rounded-lg border border-white/10 bg-[#111214] shadow-[0_22px_60px_rgba(0,0,0,0.28)]"
 		>
+			<video
+				bind:this={heroVideo}
+				class="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
+				src={HERO_VIDEO_SRC}
+				autoplay
+				muted
+				playsinline
+				preload="auto"
+				aria-hidden="true"
+			></video>
 			<div
-				class="grid gap-10 px-6 py-10 md:px-10 md:py-14 lg:grid-cols-[minmax(0,1fr)_14rem] lg:items-end"
+				class="absolute inset-0 z-[1] bg-[radial-gradient(circle_at_top_right,rgba(199,7,5,0.2),transparent_24%),linear-gradient(90deg,rgba(17,18,20,0.84)_0%,rgba(17,18,20,0.52)_42%,rgba(17,18,20,0.28)_66%,rgba(17,18,20,0.62)_100%)]"
+				aria-hidden="true"
+			></div>
+			<div
+				class="absolute inset-x-0 bottom-0 z-[2] h-32 bg-[linear-gradient(180deg,transparent,rgba(17,18,20,0.85))]"
+				aria-hidden="true"
+			></div>
+
+			<div
+				class="relative z-10 grid min-h-[42rem] gap-8 px-6 py-8 md:px-10 md:py-10 xl:grid-cols-[minmax(0,1.1fr)_24rem] xl:items-end"
 			>
-				<div>
-					<p class="eyebrow">Built Strong. Priced Right.</p>
-					<h1
-						class="font-display mt-4 max-w-[12ch] text-6xl leading-none font-bold tracking-[0.03em] text-white uppercase md:text-[5.5rem]"
-					>
-						Security that Sees the World Differently
-					</h1>
-					<p class="mt-5 max-w-2xl text-base leading-7 text-stone-300 md:text-lg">
-						We help make the world a safer place by combining specialized guarding services with
-						world-class technology.
-					</p>
-					<div class="mt-8 flex flex-wrap gap-3">
-						<a href="/services" class="btn-primary">Discover Our Services</a>
-						<a
-							href="/contact"
-							class="btn-secondary border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white"
-							>Request a Quote</a
+				<div class="flex flex-col justify-between gap-8">
+					<div class="max-w-3xl pt-4 md:pt-8">
+						<p class="eyebrow text-white/85">Built Strong. Priced Right.</p>
+						<h1
+							class="font-display mt-4 max-w-[11ch] text-5xl leading-none font-bold tracking-[0.03em] text-white uppercase md:text-7xl xl:text-[5.75rem]"
 						>
+							Security that Sees the World Differently
+						</h1>
+						<p class="mt-5 max-w-2xl text-base leading-7 text-stone-200 md:text-lg">
+							World Class Security Services, Decades of Experience, Licensed and Insured.
+						</p>
+						<div class="mt-8 flex flex-wrap gap-3">
+							<a href="/services" class="btn-primary">Discover Our Services</a>
+							<a
+								href="/contact"
+								class="btn-secondary border-white/20 bg-white/10 text-white backdrop-blur hover:bg-white/16 hover:text-white"
+							>
+								Request a Quote
+							</a>
+						</div>
+					</div>
+
+					<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+						{#each metrics as metric}
+							<div class="rounded-md border border-white/12 bg-black/35 px-4 py-4 backdrop-blur-sm">
+								<p class="font-display text-3xl leading-none font-bold text-white uppercase">
+									{metric.value}
+								</p>
+								<p class="mt-2 text-xs font-semibold tracking-[0.14em] text-stone-300 uppercase">
+									{metric.label}
+								</p>
+							</div>
+						{/each}
 					</div>
 				</div>
 
-				<div class="grid gap-3">
-					{#each metrics as metric}
-						<div class="rounded-md border border-white/10 bg-white/[0.05] px-4 py-4">
-							<p class="font-display text-3xl leading-none font-bold text-white uppercase">
-								{metric.value}
-							</p>
-							<p class="mt-2 text-xs font-semibold tracking-[0.14em] text-stone-400 uppercase">
-								{metric.label}
+				<aside
+					class="section-card self-end border-white/10 bg-[rgba(25,27,31,0.9)] text-white backdrop-blur-md"
+				>
+					<div class="border-b border-white/10 px-5 py-4">
+						<p class="font-display text-2xl font-bold text-white uppercase">About S.A.P.S.</p>
+						<p class="mt-2 text-sm leading-6 text-stone-400">Excellence in provision...</p>
+					</div>
+					<div class="grid gap-4 px-5 py-5">
+						<div class="bg-brand-panel-2 rounded-md border border-white/10 px-4 py-3">
+							<p class="mt-1 text-sm leading-6 text-stone-200">
+								Squadron Augmented Protection Services, LLC. is a primary provider of one source
+								security management and advanced response. All SAPS personnel are trained and
+								licensed far above the standard industry requirements.
 							</p>
 						</div>
-					{/each}
-				</div>
+						<ul class="grid gap-3">
+							{#each trainingItems as item}
+								<li
+									class="flex items-start gap-3 rounded-md border border-white/10 bg-white/[0.04] px-4 py-3 text-sm leading-6 text-stone-200"
+								>
+									<i class="fas fa-check text-brand-red-bright mt-1"></i>
+									<span>{item}</span>
+								</li>
+							{/each}
+						</ul>
+					</div>
+				</aside>
 			</div>
 		</div>
-
-		<aside class="section-card bg-brand-panel border-white/10 text-white">
-			<div class="border-b border-white/10 px-5 py-4">
-				<p class="font-display text-2xl font-bold text-white uppercase">About S.A.P.S.</p>
-				<p class="mt-2 text-sm leading-6 text-stone-400">Excellence in provision...</p>
-			</div>
-			<div class="grid gap-4 px-5 py-5">
-				<div class="bg-brand-panel-2 rounded-md border border-white/10 px-4 py-3">
-					<p class="mt-1 text-sm leading-6 text-stone-200">
-						Squadron Augmented Protection Services, LLC. is a primary provider of one source
-						security management and advanced response. All SAPS personnel are trained and licensed
-						far above the standard industry requirements.
-					</p>
-				</div>
-				<ul class="grid gap-3">
-					{#each trainingItems as item}
-						<li
-							class="flex items-start gap-3 rounded-md border border-white/10 bg-white/[0.04] px-4 py-3 text-sm leading-6 text-stone-200"
-						>
-							<i class="fas fa-check text-brand-red-bright mt-1"></i>
-							<span>{item}</span>
-						</li>
-					{/each}
-				</ul>
-			</div>
-		</aside>
 	</div>
 </section>
 
