@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../app.css';
+	import { page } from '$app/state';
 	import { logout } from '$lib/api/auth';
 	import CartModal from '$lib/components/CartModal.svelte';
 	import PublicFooter from '$lib/components/site/PublicFooter.svelte';
@@ -7,6 +8,9 @@
 	import type { PageData } from './$types';
 
 	let { children, data } = $props<{ children: any; data: PageData }>();
+
+	/** Home only: header sits over the hero video; other routes keep the original stacked layout */
+	const homeHeroNav = $derived(page.url.pathname === '/');
 
 	async function handleLogout() {
 		try {
@@ -43,7 +47,7 @@
 </a>
 
 <div class="min-h-screen bg-white">
-	<PublicNav user={data.user} onLogout={handleLogout} />
+	<PublicNav user={data.user} onLogout={handleLogout} landNavOverlay={homeHeroNav} />
 
 	<main id="main-content">
 		{@render children()}

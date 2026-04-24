@@ -42,8 +42,22 @@
         justify-content: center;
     }
 
+    :global(.cart-icon-btn--transparent) {
+        background: transparent !important;
+        border-color: rgba(255, 255, 255, 0.4) !important;
+    }
+
+    :global(.cart-icon-btn--transparent) .cart-icon {
+        color: #fff !important;
+    }
+
     .cart-icon-btn:hover {
         background-color: rgba(220, 53, 69, 0.1);
+        transform: scale(1.05);
+    }
+
+    :global(.cart-icon-btn--transparent:hover) {
+        background-color: rgba(255, 255, 255, 0.12) !important;
         transform: scale(1.05);
     }
 

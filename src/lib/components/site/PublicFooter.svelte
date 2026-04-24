@@ -22,7 +22,7 @@
 
 	<div class="site-wrap grid gap-8 py-12 md:grid-cols-2 xl:grid-cols-[1.2fr_0.8fr_0.9fr_1fr]">
 		<div>
-			<img src="/logo.png" alt="SAPS logo" class="w-20" />
+			<img src="/inverted.png" alt="SAPS logo" class="w-20" />
 			<p class="font-display mt-4 text-3xl font-bold uppercase">About S.A.P.S.</p>
 			<p class="mt-4 max-w-md text-sm leading-7 text-stone-400">
 				Excellence in provision with personnel trained and licensed far above the standard industry

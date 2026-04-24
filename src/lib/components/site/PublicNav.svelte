@@ -1,10 +1,48 @@
 <script lang="ts">
+	import { browser } from '$app/environment';
 	import { page } from '$app/state';
 	import CartIcon from '$lib/components/CartIcon.svelte';
 
-	let { user, onLogout }: { user: unknown; onLogout: () => void } = $props();
+	let {
+		user,
+		onLogout,
+		landNavOverlay = false
+	}: { user: unknown; onLogout: () => void; landNavOverlay?: boolean } = $props();
 
 	let mobileOpen = $state(false);
+	/** On home, switch from glass-on-video to solid header once the user scrolls (readable on white) */
+	let solidAfterScroll = $state(false);
+
+	const glassOnVideo = $derived(landNavOverlay && !solidAfterScroll);
+	/** Light variant for the glass nav on `/`; default logo when scrolled or on other routes (dark on white) */
+	const headerLogoSrc = $derived(
+		page.url.pathname === '/' && !solidAfterScroll ? '/inverted.png' : '/logo.png'
+	);
+
+	$effect(() => {
+		if (!landNavOverlay) {
+			solidAfterScroll = false;
+			return;
+		}
+		const onScroll = () => {
+			solidAfterScroll = window.scrollY > 72;
+		};
+		onScroll();
+		window.addEventListener('scroll', onScroll, { passive: true });
+		return () => window.removeEventListener('scroll', onScroll);
+	});
+
+	// Close the hamburger layer when the layout switches to the full-width tab bar (lg+)
+	$effect(() => {
+		if (!browser) return;
+		const mq = window.matchMedia('(min-width: 1024px)');
+		const onMq = () => {
+			if (mq.matches) mobileOpen = false;
+		};
+		mq.addEventListener('change', onMq);
+		onMq();
+		return () => mq.removeEventListener('change', onMq);
+	});
 
 	const primaryLinks = [
 		{ href: '/services', label: 'Services' },
@@ -28,89 +66,118 @@
 	}
 </script>
 
-<div class="bg-black text-[11px] tracking-[0.14em] text-stone-300 uppercase">
-	<div class="site-wrap flex min-h-9 flex-wrap items-center justify-between gap-3">
-		<p class="font-semibold text-white">24/7 operations support available</p>
-		<div class="flex flex-wrap items-center gap-4">
-			<a href="tel:+16155606631" class="hover:text-white">+1 (615) 560-6631</a>
-			<a href="mailto:Contact@TNSAPS.com" class="hover:text-white">Contact@TNSAPS.com</a>
-			<a href="/contact" class="text-brand-red-bright hover:text-white">Request Quote</a>
-		</div>
-	</div>
-</div>
-
-<header
-	class="sticky top-0 z-50 border-b border-black/10 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
+<!-- publicNavRoot: on home, fixed over hero video; `contents` elsewhere keeps the original block layout -->
+<div
+	class={landNavOverlay
+		? 'pointer-events-auto fixed top-0 right-0 left-0 z-50 w-full'
+		: 'contents'}
 >
-	<div class="site-wrap">
-		<div class="flex min-h-20 items-center gap-4 py-3">
-			<a href="/" class="flex items-center gap-3" aria-label="SAPS home">
-				<img src="/logo.png" alt="TN SAPS" class="w-16 shrink-0 md:w-20" />
-			</a>
-
-			<div class="hidden flex-1 items-center gap-3 lg:flex">
-				<div class="flex-1 rounded-md border border-slate-200 bg-slate-50 px-4 py-3">
-					<p class="text-xs font-semibold tracking-[0.14em] text-slate-500 uppercase">
-						Licensed in Tennessee, Alabama, and Florida
-					</p>
-					<p class="mt-1 text-sm text-slate-700">
-						Protective operations, event staffing, estate security, and accredited training.
-					</p>
-				</div>
-				<CartIcon size="md" />
-				{#if !user}
-					<a href="/auth/login" class="btn-secondary min-h-10 px-4 text-sm">Login</a>
-				{:else}
-					<a href="/studentdashboard" class="btn-secondary min-h-10 px-4 text-sm">Dashboard</a>
-				{/if}
-				<a href="/contact" class="btn-primary min-h-10 px-4 text-sm">Talk to an Expert</a>
+	<div
+		class="text-[11px] tracking-[0.14em] uppercase {glassOnVideo
+			? 'border-b border-white/10 bg-transparent text-stone-200'
+			: 'bg-black text-stone-300'}"
+	>
+		<div class="site-wrap flex min-h-9 flex-wrap items-center justify-between gap-3">
+			<p class="font-semibold text-white">24/7 operations support available</p>
+			<div class="flex flex-wrap items-center gap-4">
+				<a href="tel:+16155606631" class="hover:text-white">+1 (615) 560-6631</a>
+				<a href="mailto:Contact@TNSAPS.com" class="hover:text-white">Contact@TNSAPS.com</a>
+				<a href="/contact" class="text-brand-red-bright hover:text-white">Request Quote</a>
 			</div>
-
-			<button
-				type="button"
-				class="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-md border border-slate-300 text-slate-900 lg:hidden"
-				aria-label="Toggle navigation"
-				onclick={() => (mobileOpen = !mobileOpen)}
-			>
-				<i class={`fas ${mobileOpen ? 'fa-xmark' : 'fa-bars'} text-lg`}></i>
-			</button>
 		</div>
 	</div>
 
-	<div class="bg-brand-black hidden text-white lg:block">
-		<div class="site-wrap flex min-h-13 items-center justify-between gap-6">
-			<nav class="flex flex-wrap items-center gap-1 py-2">
-				<a
-					href="/"
-					class={`font-display rounded-md px-4 py-3 text-lg font-bold tracking-[0.07em] uppercase ${
-						isActive('/') ? 'bg-white text-black' : 'text-white hover:bg-white/10'
-					}`}
-				>
-					Home
-				</a>
-				{#each primaryLinks as link}
+	<header
+		class="z-40 border-b shadow-[0_8px_30px_rgba(15,23,42,0.06)] {landNavOverlay
+			? 'relative'
+			: 'sticky top-0 z-50'} {glassOnVideo
+			? 'border-white/10 bg-transparent text-white shadow-none'
+			: 'border-black/10 bg-white'}"
+	>
+		<!-- publicNavLgTabBar: on lg+ this row is the first block in the header (flush under the utility bar) -->
+		<div
+			class="hidden text-white lg:block {glassOnVideo
+				? 'border-b border-white/10 bg-transparent'
+				: 'bg-brand-black'}"
+		>
+			<div class="site-wrap flex min-h-13 items-center justify-between gap-6">
+				<nav class="flex flex-wrap items-center gap-1 py-2">
 					<a
-						href={link.href}
+						href="/"
 						class={`font-display rounded-md px-4 py-3 text-lg font-bold tracking-[0.07em] uppercase ${
-							isActive(link.href) ? 'bg-white text-black' : 'text-white hover:bg-white/10'
+							isActive('/') ? 'bg-white text-black' : 'text-white hover:bg-white/10'
 						}`}
 					>
-						{link.label}
+						Home
 					</a>
-				{/each}
-			</nav>
+					{#each primaryLinks as link}
+						<a
+							href={link.href}
+							class={`font-display rounded-md px-4 py-3 text-lg font-bold tracking-[0.07em] uppercase ${
+								isActive(link.href) ? 'bg-white text-black' : 'text-white hover:bg-white/10'
+							}`}
+						>
+							{link.label}
+						</a>
+					{/each}
+				</nav>
 
-			<div
-				class="flex flex-wrap items-center gap-4 text-xs font-semibold tracking-[0.13em] text-stone-300 uppercase"
-			>
-				{#each utilityLinks as link}
-					<a href={link.href} class="hover:text-white">{link.label}</a>
-				{/each}
+				<div
+					class="flex flex-wrap items-center gap-4 text-xs font-semibold tracking-[0.13em] text-stone-300 uppercase"
+				>
+					{#each utilityLinks as link}
+						<a href={link.href} class="hover:text-white">{link.label}</a>
+					{/each}
+				</div>
 			</div>
 		</div>
-	</div>
 
-	{#if mobileOpen}
+		<div
+			class="site-wrap {landNavOverlay && glassOnVideo ? 'border-b border-white/10' : ''}"
+		>
+			<div class="flex min-h-20 items-center gap-4 py-3">
+				<a href="/" class="flex items-center gap-3" aria-label="SAPS home">
+					<img src={headerLogoSrc} alt="TN SAPS" class="w-16 shrink-0 md:w-20" />
+				</a>
+
+				<div class="hidden items-center gap-3 lg:ml-auto lg:flex">
+					<CartIcon size="md" className={glassOnVideo ? 'cart-icon-btn--transparent' : ''} />
+					{#if !user}
+						<a
+							href="/auth/login"
+							class="min-h-10 inline-flex items-center justify-center rounded-md border px-4 text-sm font-bold tracking-[0.08em] uppercase {glassOnVideo
+								? 'border-white/30 bg-transparent text-white hover:bg-white/10'
+								: 'btn-secondary'}"
+						>
+							Login
+						</a>
+					{:else}
+						<a
+							href="/studentdashboard"
+							class="min-h-10 inline-flex items-center justify-center rounded-md border px-4 text-sm font-bold tracking-[0.08em] uppercase {glassOnVideo
+								? 'border-white/30 bg-transparent text-white hover:bg-white/10'
+								: 'btn-secondary'}"
+						>
+							Dashboard
+						</a>
+					{/if}
+					<a href="/contact" class="btn-primary min-h-10 px-4 text-sm">Talk to an Expert</a>
+				</div>
+
+				<button
+					type="button"
+					class="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-md border lg:hidden {glassOnVideo
+						? 'border-white/35 text-white'
+						: 'border-slate-300 text-slate-900'}"
+					aria-label="Toggle navigation"
+					onclick={() => (mobileOpen = !mobileOpen)}
+				>
+					<i class={`fas ${mobileOpen ? 'fa-xmark' : 'fa-bars'} text-lg`}></i>
+				</button>
+			</div>
+		</div>
+
+		{#if mobileOpen}
 		<div class="border-t border-slate-200 bg-white lg:hidden">
 			<div class="site-wrap grid gap-4 py-4">
 				<div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
@@ -171,4 +238,5 @@
 			</div>
 		</div>
 	{/if}
-</header>
+	</header>
+</div>
