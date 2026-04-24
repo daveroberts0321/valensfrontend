@@ -142,7 +142,7 @@
 						<h1
 							class="font-display mt-4 max-w-[11ch] text-5xl leading-none font-bold tracking-[0.03em] text-white uppercase md:text-7xl xl:text-[5.75rem]"
 						>
-							Security that Sees the World Differently
+							Security Services Decades of Success
 						</h1>
 						<p class="mt-5 max-w-2xl text-base leading-7 text-stone-200 md:text-lg">
 							World Class Security Services, Decades of Experience, Licensed and Insured.
