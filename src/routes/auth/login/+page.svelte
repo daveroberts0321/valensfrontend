@@ -95,10 +95,6 @@
   .form-links a:hover {
     text-decoration: underline;
   }
-  .success-icon {
-    font-size: 4rem;
-    color: #198754;
-  }
 </style>
 
 <!-- LoginForm: Login page content -->

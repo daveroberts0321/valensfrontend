@@ -399,11 +399,11 @@
           {currentSlide + 1} / {totalSlides}
         </div>
         <div class="slide-controls">
-          <button class="btn btn-sm btn-outline-light" on:click={prevSlide} disabled={currentSlide === 0}>
+          <button class="btn btn-sm btn-outline-light" on:click={prevSlide} disabled={currentSlide === 0} aria-label="Previous slide">
             <i class="bi bi-chevron-left"></i>
           </button>
           <span class="text-white small">Demo Controls</span>
-          <button class="btn btn-sm btn-outline-light" on:click={nextSlide} disabled={currentSlide === totalSlides - 1}>
+          <button class="btn btn-sm btn-outline-light" on:click={nextSlide} disabled={currentSlide === totalSlides - 1} aria-label="Next slide">
             <i class="bi bi-chevron-right"></i>
           </button>
         </div>
@@ -450,6 +450,7 @@
               type="button"
               on:click={sendChatMessage}
               disabled={!chatMessage.trim()}
+              aria-label="Send chat message"
             >
               <i class="bi bi-send"></i>
             </button>

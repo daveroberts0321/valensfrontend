@@ -139,17 +139,16 @@
                             
                             <!-- Delete Link -->
                             <div class="cart-item-delete">
-                                <a 
-                                    href="#" 
+                                <button
+                                    type="button"
                                     class="delete-link"
-                                    onclick={(e) => {
-                                        e.preventDefault();
+                                    onclick={() => {
                                         removeItem(item.id);
                                     }}
                                     title="Remove this item from cart"
                                 >
                                     delete
-                                </a>
+                                </button>
                             </div>
                         </div>
 
