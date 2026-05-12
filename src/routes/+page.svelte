@@ -4,25 +4,25 @@
 	const serviceCards = [
 		{
 			title: 'Executive Protection',
-			copy: 'Professional dignitary security and executive protection services for high-profile individuals, corporate executives, and VIPs with specialized training in threat assessment and risk mitigation.',
+			copy: 'Close protection for executives, VIPs, and high-profile personnel.',
 			href: '/services#executive-protection',
 			icon: 'fa-user-shield'
 		},
 		{
 			title: 'Executive Driver',
-			copy: 'Professionally trained security drivers combining defensive driving expertise with executive protection capabilities for secure transportation in any environment.',
+			copy: 'Secure transport with trained defensive drivers.',
 			href: '/services',
 			icon: 'fa-car'
 		},
 		{
 			title: 'Business Intelligence',
-			copy: 'Comprehensive corporate security and internet threat analysis services to identify, monitor, and neutralize potential threats to your organization and personnel.',
+			copy: 'Threat monitoring, due diligence, and actionable reporting.',
 			href: '/services#business-intelligence',
 			icon: 'fa-binoculars'
 		},
 		{
 			title: 'Estate Security',
-			copy: 'Customized security solutions for residential properties, including 24/7 protection, access control systems, and emergency response protocols tailored to high-value residences.',
+			copy: 'Residential protection, access control, and patrol support.',
 			href: '/services#estate-security',
 			icon: 'fa-house'
 		}
@@ -36,14 +36,12 @@
 	];
 
 	const trainingItems = [
-		'Crisis Medicine TC2 Tactical Casualty Care/ Stop the Bleed',
-		'Crowd Management & Critical Incident Response',
-		'Tennessee Armed Guard License Certification',
-		'Advanced Weapon Certifications',
-		'In-Custody Subject Management/ Protective Methodology',
-		'Emergency Communication & Site Control',
-		'Surveillance, Monitoring & Observation',
-		'SAPS Executive Protocol & Procedure'
+		'Tactical casualty care',
+		'Critical incident response',
+		'Armed guard certification',
+		'Protective methodology',
+		'Site control',
+		'Surveillance and observation'
 	];
 
 	const HERO_VIDEO_SRC = 'https://saps.simplesaasllc.com/herobackground.mp4';
@@ -91,15 +89,15 @@
 	const sectors = [
 		{
 			title: 'K9 Services',
-			copy: 'Specialized explosives detection and multi-purpose K9 units with highly trained handlers for venue security, events, and threat mitigation with professional detection capabilities.'
+			copy: 'Detection teams for venues, events, and threat sweeps.'
 		},
 		{
 			title: 'Event Security',
-			copy: 'Professional security staffing for entertainment tours, concerts, and special events with experienced personnel trained in crowd management and critical incident response.'
+			copy: 'Access control, crowd support, and incident response.'
 		},
 		{
 			title: 'Security Training',
-			copy: 'Our security immersion training programs are taught on site at our Nashville, Tennessee campus and we can schedule training at your location anywhere in the world.'
+			copy: 'Field-focused courses in Nashville or at your site.'
 		}
 	];
 </script>
@@ -151,7 +149,7 @@
 				<div class="pl-0.5 sm:pl-0">
 					<div class="mb-4 flex items-center gap-4">
 						<span class="bg-brand-red h-0.5 w-12 shrink-0" aria-hidden="true"></span>
-						<p class="eyebrow m-0 text-sm text-white/90">Built Strong. Priced Right.</p>
+						<p class="eyebrow m-0 text-sm text-white/90">Licensed. Insured. Bonded. in Florida, Tennessee, and Alabama</p>
 					</div>
 					<!-- homeNorthFaceHero: stacked store-window headline -->
 					<h1
@@ -164,8 +162,7 @@
 						{/each}
 					</h1>
 					<p class="mt-6 max-w-md text-pretty text-base leading-relaxed text-stone-200/95 md:max-w-xl md:text-lg">
-						Licensed, insured, and ready—specialized security and training built for how you work
-						today.
+						Site Security, Event Security, Training, and Personal Protection Services
 					</p>
 					<div class="mt-8 flex flex-wrap items-center gap-3 md:mt-10">
 						<a href="/services" class="btn-primary">Discover our services</a>
@@ -190,8 +187,7 @@
 					</div>
 					<div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 md:px-6">
 						<p class="text-sm leading-6 text-stone-200">
-							Primary provider of single-source security management and advanced response. All SAPS
-							personnel are trained and licensed well above common industry baselines.
+							Single-source security management, advanced response, and field-tested training.
 						</p>
 						<p class="font-display text-xs font-bold tracking-[0.14em] text-stone-400 uppercase">
 							Capability highlights
@@ -291,16 +287,11 @@
 		<div class="section-card-light p-6 md:p-8">
 			<p class="eyebrow">Professional Security Training</p>
 			<h2 class="section-heading mt-3">
-				Enhance your security capabilities with our specialized training programs
+				Field-focused security training
 			</h2>
 			<div class="mt-5 space-y-4 text-base leading-8 text-slate-700">
 				<p>
-					Our security immersion training programs are taught on site at our Nashville, Tennessee
-					campus and we can schedule training at your location anywhere in the world.
-				</p>
-				<p>
-					The SAPS Mobile Training Team (MTT) is staffed with subject matter experts in protection,
-					K9 services, special operations, EOD, law enforcement, and intelligence operations.
+					Train at our Nashville campus or bring a SAPS mobile training team to your location.
 				</p>
 			</div>
 			<div class="mt-7 flex flex-wrap gap-3">
@@ -339,7 +330,7 @@
 					Ready for Professional Security Solutions?
 				</h2>
 				<p class="mt-4 max-w-2xl text-base leading-7 text-stone-300">
-					Contact SAPS today to discuss your security requirements and training needs
+					Get the right coverage, staffing, or training plan.
 				</p>
 			</div>
 			<div class="flex flex-wrap gap-3">

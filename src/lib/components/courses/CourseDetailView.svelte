@@ -62,7 +62,7 @@
                 </div>
                 <div class="rounded-2xl border border-stone-900/10 bg-white/70 p-4">
                     <p class="font-display text-xl font-bold uppercase tracking-[0.05em] text-stone-900">Format</p>
-                    <p class="mt-1 text-sm text-stone-600">{course.class_type === 'in-person' ? 'Hands-on classroom training' : 'Remote live instruction'}</p>
+                    <p class="mt-1 text-sm text-stone-600">{course.class_type === 'in-person' ? 'Classroom training' : 'Remote live instruction'}</p>
                 </div>
             </div>
 
@@ -151,7 +151,7 @@
                     <div>
                         <p class="font-display text-3xl font-bold uppercase tracking-[0.04em] text-white">{course.instructor.name}</p>
                         <p class="mt-2 text-sm leading-7 text-stone-300">
-                            Experienced security professional delivering operationally focused instruction for licensing, readiness, and incident response.
+                            Operational instruction for licensing, readiness, and response.
                         </p>
                     </div>
                 </div>

@@ -48,8 +48,8 @@
 
 <PageHero
     eyebrow="Training"
-    title="Security courses with operational focus"
-    copy="Browse current class offerings, review upcoming sessions, and enroll directly from the catalog."
+    title="Operational security courses"
+    copy="Browse classes, pick a session, and enroll."
     stats={[
         { value: 'Live', label: 'Upcoming class sessions' },
         { value: 'Licensed', label: 'State-focused training tracks' },

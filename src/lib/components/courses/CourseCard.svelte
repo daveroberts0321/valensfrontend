@@ -54,7 +54,7 @@
             </div>
 
             <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-[0.04em] text-stone-900">{course.title}</h2>
-            <p class="text-sm leading-7 text-stone-600">{course.short_description}</p>
+            <p class="line-clamp-2 text-sm leading-6 text-stone-600">{course.short_description}</p>
         </div>
 
         <div class="grid gap-3 md:grid-cols-2">
@@ -82,7 +82,7 @@
         {:else}
             <div class="rounded-2xl border border-stone-900/10 bg-white/70 p-4">
                 <p class="font-display text-xl font-bold uppercase tracking-[0.05em] text-stone-900">Availability</p>
-                <p class="mt-1 text-sm text-stone-600">Join on demand and start training immediately.</p>
+                <p class="mt-1 text-sm text-stone-600">Start training immediately.</p>
             </div>
         {/if}
 

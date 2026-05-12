@@ -59,7 +59,7 @@
 <PageHero
     eyebrow="Contact"
     title="Request a security consultation"
-    copy="Use the form below to tell us what you need. SAPS supports executive, estate, event, and training inquiries with a direct response path."
+    copy="Tell us what you need. We will route the request to the right team."
     stats={[
         { value: '24/7', label: 'Emergency line availability' },
         { value: 'Nashville', label: 'Headquarters location' },
@@ -84,11 +84,11 @@
                 </div>
                 <div class="rounded-[1.25rem] border border-white/10 bg-white/[0.03] p-5">
                     <p class="font-display text-2xl font-bold uppercase tracking-[0.05em] text-white">Coverage</p>
-                    <p class="mt-2 text-base text-stone-300">Nashville headquarters serving Tennessee, Alabama, and Florida.</p>
+                    <p class="mt-2 text-base text-stone-300">TN, AL, and FL coverage.</p>
                 </div>
                 <div class="rounded-[1.25rem] border border-white/10 bg-rc-red/15 p-5">
                     <p class="font-display text-2xl font-bold uppercase tracking-[0.05em] text-white">Emergency Services</p>
-                    <p class="mt-2 text-base text-stone-200">For urgent coverage requests, call the main line immediately and note the time-sensitive nature of the assignment.</p>
+                    <p class="mt-2 text-base text-stone-200">For urgent coverage, call now.</p>
                 </div>
             </div>
         </aside>
@@ -97,7 +97,7 @@
             <p class="eyebrow">Request a Quote</p>
             <h2 class="mt-3 text-5xl font-bold uppercase leading-none tracking-[0.04em] text-stone-900 md:text-6xl">Tell us about the assignment</h2>
             <p class="mt-4 max-w-2xl text-base leading-8 text-stone-700">
-                Include your timeline, location, service type, and any known concerns so we can respond with the right posture and staffing recommendation.
+                Include timeline, location, service type, and key concerns.
             </p>
 
             {#if formStatus.message}

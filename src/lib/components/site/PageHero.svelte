@@ -17,7 +17,7 @@
         <div class="overflow-hidden rounded-[1.75rem] border border-white/10 bg-[linear-gradient(110deg,rgba(8,8,8,0.94),rgba(24,25,27,0.82),rgba(8,8,8,0.94))] p-8 shadow-[0_18px_45px_rgba(0,0,0,0.2)] md:p-12">
             <p class="eyebrow">{eyebrow}</p>
             <h1 class="mt-4 max-w-[13ch] text-5xl leading-none md:text-7xl">{title}</h1>
-            <p class="mt-5 max-w-3xl text-base leading-7 text-stone-300 md:text-lg">{copy}</p>
+            <p class="mt-5 max-w-2xl text-base leading-7 text-stone-300">{copy}</p>
         </div>
 
         {#if stats.length > 0}
