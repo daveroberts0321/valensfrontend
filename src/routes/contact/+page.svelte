@@ -86,7 +86,7 @@
                     <p class="font-display text-2xl font-bold uppercase tracking-[0.05em] text-white">Coverage</p>
                     <p class="mt-2 text-base text-stone-300">TN, AL, and FL coverage.</p>
                 </div>
-                <div class="rounded-[1.25rem] border border-white/10 bg-rc-red/15 p-5">
+                <div class="rounded-[1.25rem] border border-white/10 bg-brand-red/15 p-5">
                     <p class="font-display text-2xl font-bold uppercase tracking-[0.05em] text-white">Emergency Services</p>
                     <p class="mt-2 text-base text-stone-200">For urgent coverage, call now.</p>
                 </div>
@@ -115,28 +115,28 @@
 
             <form class="mt-6 grid gap-4 md:grid-cols-2" onsubmit={handleSubmit}>
                 <div class="grid gap-2">
-                    <label for="name" class="text-xs font-semibold uppercase tracking-[0.14em] text-stone-700">Full Name <span class="text-rc-red">*</span></label>
-                    <input id="name" type="text" bind:value={formData.name} required class="rounded-2xl border-stone-300/80 bg-white px-4 py-3 text-stone-900 focus:border-rc-red focus:ring-rc-red/20" />
+                    <label for="name" class="text-xs font-semibold uppercase tracking-[0.14em] text-stone-700">Full Name <span class="text-brand-red">*</span></label>
+                    <input id="name" type="text" bind:value={formData.name} required class="rounded-2xl border-stone-300/80 bg-white px-4 py-3 text-stone-900 focus:border-brand-red focus:ring-brand-red/20" />
                 </div>
 
                 <div class="grid gap-2">
-                    <label for="email" class="text-xs font-semibold uppercase tracking-[0.14em] text-stone-700">Email Address <span class="text-rc-red">*</span></label>
-                    <input id="email" type="email" bind:value={formData.email} required class="rounded-2xl border-stone-300/80 bg-white px-4 py-3 text-stone-900 focus:border-rc-red focus:ring-rc-red/20" />
+                    <label for="email" class="text-xs font-semibold uppercase tracking-[0.14em] text-stone-700">Email Address <span class="text-brand-red">*</span></label>
+                    <input id="email" type="email" bind:value={formData.email} required class="rounded-2xl border-stone-300/80 bg-white px-4 py-3 text-stone-900 focus:border-brand-red focus:ring-brand-red/20" />
                 </div>
 
                 <div class="grid gap-2">
                     <label for="phone" class="text-xs font-semibold uppercase tracking-[0.14em] text-stone-700">Phone Number</label>
-                    <input id="phone" type="tel" bind:value={formData.phone} class="rounded-2xl border-stone-300/80 bg-white px-4 py-3 text-stone-900 focus:border-rc-red focus:ring-rc-red/20" />
+                    <input id="phone" type="tel" bind:value={formData.phone} class="rounded-2xl border-stone-300/80 bg-white px-4 py-3 text-stone-900 focus:border-brand-red focus:ring-brand-red/20" />
                 </div>
 
                 <div class="grid gap-2">
                     <label for="company" class="text-xs font-semibold uppercase tracking-[0.14em] text-stone-700">Company or Organization</label>
-                    <input id="company" type="text" bind:value={formData.company} class="rounded-2xl border-stone-300/80 bg-white px-4 py-3 text-stone-900 focus:border-rc-red focus:ring-rc-red/20" />
+                    <input id="company" type="text" bind:value={formData.company} class="rounded-2xl border-stone-300/80 bg-white px-4 py-3 text-stone-900 focus:border-brand-red focus:ring-brand-red/20" />
                 </div>
 
                 <div class="grid gap-2 md:col-span-2">
                     <label for="serviceType" class="text-xs font-semibold uppercase tracking-[0.14em] text-stone-700">Service Interest</label>
-                    <select id="serviceType" bind:value={formData.serviceType} class="rounded-2xl border-stone-300/80 bg-white px-4 py-3 text-stone-900 focus:border-rc-red focus:ring-rc-red/20">
+                    <select id="serviceType" bind:value={formData.serviceType} class="rounded-2xl border-stone-300/80 bg-white px-4 py-3 text-stone-900 focus:border-brand-red focus:ring-brand-red/20">
                         <option value="">Select a service...</option>
                         <option value="executive-protection">Executive Protection</option>
                         <option value="business-intelligence">Business Intelligence</option>
@@ -150,8 +150,8 @@
                 </div>
 
                 <div class="grid gap-2 md:col-span-2">
-                    <label for="message" class="text-xs font-semibold uppercase tracking-[0.14em] text-stone-700">Message <span class="text-rc-red">*</span></label>
-                    <textarea id="message" bind:value={formData.message} required class="min-h-48 rounded-[1.25rem] border-stone-300/80 bg-white px-4 py-3 text-stone-900 focus:border-rc-red focus:ring-rc-red/20"></textarea>
+                    <label for="message" class="text-xs font-semibold uppercase tracking-[0.14em] text-stone-700">Message <span class="text-brand-red">*</span></label>
+                    <textarea id="message" bind:value={formData.message} required class="min-h-48 rounded-[1.25rem] border-stone-300/80 bg-white px-4 py-3 text-stone-900 focus:border-brand-red focus:ring-brand-red/20"></textarea>
                 </div>
 
                 <div class="md:col-span-2">

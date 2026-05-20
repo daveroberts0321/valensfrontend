@@ -47,7 +47,7 @@
             <p class="mt-4 text-lg leading-8 text-stone-600">{course.short_description}</p>
 
             <div class="mt-6 flex items-end gap-3">
-                <span class="font-display text-6xl font-bold uppercase leading-none tracking-[0.04em] text-rc-red">${course.price.toFixed(2)}</span>
+                <span class="font-display text-6xl font-bold uppercase leading-none tracking-[0.04em] text-brand-red">${course.price.toFixed(2)}</span>
                 <span class="pb-1 text-sm uppercase tracking-[0.14em] text-stone-500">Per course</span>
             </div>
 
@@ -75,7 +75,7 @@
                                 type="button"
                                 class={`rounded-[1rem] border p-4 text-left transition ${
                                     selectedSchedule?.id === schedule.id
-                                        ? 'border-rc-red-bright bg-rc-red/15'
+                                        ? 'border-brand-red-bright bg-brand-red/15'
                                         : 'border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.06]'
                                 }`}
                                 onclick={() => onSelectSchedule(schedule)}
@@ -90,7 +90,7 @@
                     </div>
 
                     {#if course.class_schedules.length > 3}
-                        <button type="button" class="mt-4 text-sm font-semibold uppercase tracking-[0.14em] text-rc-red-bright" onclick={onToggleAllSchedules}>
+                        <button type="button" class="mt-4 text-sm font-semibold uppercase tracking-[0.14em] text-brand-red-bright" onclick={onToggleAllSchedules}>
                             {showAllSchedules ? 'Show Fewer Sessions' : `Show All ${course.class_schedules.length} Sessions`}
                         </button>
                     {/if}

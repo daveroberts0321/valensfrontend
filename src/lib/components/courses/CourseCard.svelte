@@ -74,7 +74,7 @@
                 <div class="rounded-2xl border border-stone-900/10 bg-white/70 p-4">
                     <p class="font-display text-xl font-bold uppercase tracking-[0.05em] text-stone-900">Next Session</p>
                     <p class="mt-1 text-sm text-stone-600">{courseApi.formatDate(nextSchedule.start_date)} at {courseApi.formatTime(nextSchedule.start_date)}</p>
-                    <p class="mt-1 text-sm font-semibold uppercase tracking-[0.08em] text-rc-red">
+                    <p class="mt-1 text-sm font-semibold uppercase tracking-[0.08em] text-brand-red">
                         {nextSchedule.unlimited_seats ? 'Unlimited seats' : `${nextSchedule.available_seats} seats available`}
                     </p>
                 </div>

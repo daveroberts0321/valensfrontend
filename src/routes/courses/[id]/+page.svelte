@@ -63,7 +63,7 @@
     <section class="pt-16">
         <div class="site-wrap">
             <div class="section-card p-12 text-center">
-                <div class="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-white/10 border-t-rc-red-bright"></div>
+                <div class="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-white/10 border-t-brand-red-bright"></div>
                 <p class="mt-5 text-sm uppercase tracking-[0.16em] text-stone-400">Loading course details</p>
             </div>
         </div>

@@ -11,12 +11,20 @@
     ];
 
     const training = [
-        'Tactical casualty care',
-        'Critical incident response',
-        'Defensive driving',
-        'Surveillance and observation',
-        'Threat assessment',
-        'Security procedure'
+        'Crisis Medicine TC2 / Stop the Bleed',
+        'Crowd Management & Critical Incident Response',
+        'Tennessee Armed Guard License Certification',
+        'Advanced Weapon Certifications',
+        'In-Custody Subject Management / Protective Methodology',
+        'Emergency Communication & Site Control',
+        'Surveillance, Monitoring & Observation',
+        'SAPS Executive Protocol & Procedure'
+    ];
+
+    const teamPhotos = [
+        { label: 'Command Staff' },
+        { label: 'K9 Unit' },
+        { label: 'Training Operations' }
     ];
 </script>
 
@@ -41,10 +49,24 @@
         <article class="section-card-light p-8 md:p-10">
             <p class="eyebrow">Who We Are</p>
             <h2 class="mt-3 text-5xl font-bold uppercase leading-none tracking-[0.04em] text-stone-900 md:text-6xl">Protection, planning, and response</h2>
-            <div class="mt-6 text-base leading-8 text-stone-700">
+            <div class="mt-6 space-y-4 text-base leading-8 text-stone-700">
                 <p>
-                    SAPS supports organizations, estates, events, and principals that need more than basic guard coverage. We match personnel, planning, and response posture to the assignment.
+                    SAPS is the primary provider of one-source security management and advanced response. We support organizations, estates, events, and principals that need more than basic guard coverage.
                 </p>
+                <p>
+                    We match personnel, planning, and response posture to the assignment — drawing on expertise in protection, K9 services, special operations, EOD, law enforcement, and intelligence operations.
+                </p>
+            </div>
+            <!-- Team photo placeholders -->
+            <div class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {#each teamPhotos as photo}
+                    <div class="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg border border-stone-200 bg-stone-100">
+                        <div class="text-center text-stone-400">
+                            <i class="fas fa-image block text-3xl"></i>
+                            <p class="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.12em]">{photo.label}</p>
+                        </div>
+                    </div>
+                {/each}
             </div>
         </article>
 
@@ -102,7 +124,7 @@
             <ul class="mt-6 grid gap-3">
                 {#each training as item}
                     <li class="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm leading-7 text-stone-200">
-                        <i class="fas fa-check-circle mt-1 text-rc-red-bright"></i>
+                        <i class="fas fa-check-circle mt-1 text-brand-red-bright"></i>
                         <span>{item}</span>
                     </li>
                 {/each}
@@ -111,9 +133,9 @@
 
         <div class="section-card-light p-8 md:p-10">
             <p class="eyebrow">Mission</p>
-            <h3 class="mt-3 text-5xl font-bold uppercase leading-none tracking-[0.04em] text-stone-900">Make the world safer through specialized guarding and technology</h3>
+            <h3 class="mt-3 text-5xl font-bold uppercase leading-none tracking-[0.04em] text-stone-900">We help make the world a safer place</h3>
             <p class="mt-5 text-base leading-8 text-stone-700">
-                Professional, adaptable security with a higher operational standard.
+                By combining specialized guarding services with world-class technology, SAPS delivers professional, adaptable security at a higher operational standard.
             </p>
             <div class="mt-8 flex flex-wrap gap-3">
                 <a href="/contact" class="btn-primary">Contact SAPS</a>

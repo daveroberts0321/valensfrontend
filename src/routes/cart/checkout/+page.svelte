@@ -1,913 +1,803 @@
-<!-- Course Checkout Page with Fortis Payment Integration -->
+<!-- Course Checkout Page — Fortis Payment Integration -->
 <script lang="ts">
-    import { onMount } from 'svelte';
-    import { goto } from '$app/navigation';
-    import { cartItems, cartTotal, clearCart, removeItem } from '$lib/stores/cartStore';
-    import { enhance } from '$app/forms';
-    import { PUBLIC_BACKEND_API } from '$env/static/public';
+	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { cartItems, cartTotal, clearCart, removeItem } from '$lib/stores/cartStore';
+	import { enhance } from '$app/forms';
+	import { PUBLIC_BACKEND_API } from '$env/static/public';
 
-    // Export data from server load function
-    export let data;
-    export let form; // Form action result
-    
-    // Simplified variables
-    let classId = ''; // Class ID from cart
-    let ticketId = ''; // Ticket ID from Fortis after payment completion
-    let customerId = ''; // Customer email (used as ID)
-    let classTotal = 0; // Class total amount
-    let salesTax = 0.00; // Sales tax (placeholder, 0 cents for now)
-    
-    // State variables
-    let isProcessing = false;
-    let isSubmitting = false;
-    let error = '';
-    let success = '';
-    let tosAgreed = false;
-    
-    // Handle form errors from server
-    $: if (form?.error) {
-        error = form.error;
-        isSubmitting = false;
-        isProcessing = false;
-    }
-    
-    // Fortis payment variables
-    let client_token = data.props?.clientToken;
-    const fortisEnv = data.props?.fortisEnv;
-    let transactionData = ''; // Complete transaction data from Fortis Elements
-    let paymentFormLoading = true;
-    let paymentFormError = '';
-    let paymentAuthorized = false;
-    let fortisElements: any = null;
-    
-    // Form data
-    let studentInfo = {
-        firstName: '',
-        lastName: '',
-        email: '',
-        phone: '',
-        address: '',
-        city: '',
-        state: '',
-        zipCode: '',
-        driversLicenseNumber: '',
-        driversLicenseState: '',
-        driversLicenseExp: ''
-    };
+	export let data;
+	export let form;
 
-    // Function to create Fortis transaction intention with cart total
-    async function createTransactionIntentionWithAmount(amount: number): Promise<string | null> {
-        try {
-            const apiUrl = `${PUBLIC_BACKEND_API || 'http://127.0.0.1:3000'}/api/v1/fortis/client-token?amount=${amount}`;
+	let classId = '';
+	let ticketId = '';
+	let customerId = '';
+	let classTotal = 0;
+	let salesTax = 0.0;
 
-            const response = await fetch(apiUrl, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            });
+	let isProcessing = false;
+	let isSubmitting = false;
+	let error = '';
+	let success = '';
+	let tosAgreed = false;
 
-            if (!response.ok) {
-                return null;
-            }
+	$: if (form?.error) {
+		error = form.error;
+		isSubmitting = false;
+		isProcessing = false;
+	}
 
-            const tokenData = await response.json();
-            return tokenData.clientToken;
-        } catch {
-            return null;
-        }
-    }
+	let client_token = data.props?.clientToken;
+	const fortisEnv = data.props?.fortisEnv;
+	let transactionData = '';
+	let paymentFormLoading = true;
+	let paymentFormError = '';
+	let paymentAuthorized = false;
+	let fortisElements: any = null;
 
-    // onMount: Initialize Fortis payment form
-    onMount(async () => {
-        // Redirect if cart is empty
-        if ($cartItems.length === 0) {
-            goto('/courses');
-            return;
-        }
+	let studentInfo = {
+		firstName: '',
+		lastName: '',
+		email: '',
+		phone: '',
+		address: '',
+		city: '',
+		state: '',
+		zipCode: '',
+		driversLicenseNumber: '',
+		driversLicenseState: '',
+		driversLicenseExp: ''
+	};
 
-        // Set simplified variables from cart
-        if ($cartItems.length > 0) {
-            const firstItem = $cartItems[0];
-            classId = firstItem.course.id;
-            customerId = ''; // Will be set from form email
-            classTotal = $cartTotal;
-            salesTax = 0.00; // Placeholder for sales tax
-        }
+	const usStates = [
+		{ value: 'AL', label: 'Alabama' },
+		{ value: 'AK', label: 'Alaska' },
+		{ value: 'AZ', label: 'Arizona' },
+		{ value: 'AR', label: 'Arkansas' },
+		{ value: 'CA', label: 'California' },
+		{ value: 'CO', label: 'Colorado' },
+		{ value: 'CT', label: 'Connecticut' },
+		{ value: 'DE', label: 'Delaware' },
+		{ value: 'FL', label: 'Florida' },
+		{ value: 'GA', label: 'Georgia' },
+		{ value: 'HI', label: 'Hawaii' },
+		{ value: 'ID', label: 'Idaho' },
+		{ value: 'IL', label: 'Illinois' },
+		{ value: 'IN', label: 'Indiana' },
+		{ value: 'IA', label: 'Iowa' },
+		{ value: 'KS', label: 'Kansas' },
+		{ value: 'KY', label: 'Kentucky' },
+		{ value: 'LA', label: 'Louisiana' },
+		{ value: 'ME', label: 'Maine' },
+		{ value: 'MD', label: 'Maryland' },
+		{ value: 'MA', label: 'Massachusetts' },
+		{ value: 'MI', label: 'Michigan' },
+		{ value: 'MN', label: 'Minnesota' },
+		{ value: 'MS', label: 'Mississippi' },
+		{ value: 'MO', label: 'Missouri' },
+		{ value: 'MT', label: 'Montana' },
+		{ value: 'NE', label: 'Nebraska' },
+		{ value: 'NV', label: 'Nevada' },
+		{ value: 'NH', label: 'New Hampshire' },
+		{ value: 'NJ', label: 'New Jersey' },
+		{ value: 'NM', label: 'New Mexico' },
+		{ value: 'NY', label: 'New York' },
+		{ value: 'NC', label: 'North Carolina' },
+		{ value: 'ND', label: 'North Dakota' },
+		{ value: 'OH', label: 'Ohio' },
+		{ value: 'OK', label: 'Oklahoma' },
+		{ value: 'OR', label: 'Oregon' },
+		{ value: 'PA', label: 'Pennsylvania' },
+		{ value: 'RI', label: 'Rhode Island' },
+		{ value: 'SC', label: 'South Carolina' },
+		{ value: 'SD', label: 'South Dakota' },
+		{ value: 'TN', label: 'Tennessee' },
+		{ value: 'TX', label: 'Texas' },
+		{ value: 'UT', label: 'Utah' },
+		{ value: 'VT', label: 'Vermont' },
+		{ value: 'VA', label: 'Virginia' },
+		{ value: 'WA', label: 'Washington' },
+		{ value: 'WV', label: 'West Virginia' },
+		{ value: 'WI', label: 'Wisconsin' },
+		{ value: 'WY', label: 'Wyoming' }
+	];
 
-        // Create transaction intention with cart total amount
-        const cartTotalAmount = $cartTotal;
-        let tokenToUse = client_token;
+	async function createTransactionIntentionWithAmount(amount: number): Promise<string | null> {
+		try {
+			const apiUrl = `${PUBLIC_BACKEND_API || 'http://127.0.0.1:3000'}/api/v1/fortis/client-token?amount=${amount}`;
+			const response = await fetch(apiUrl, {
+				method: 'GET',
+				headers: { 'Content-Type': 'application/json' }
+			});
+			if (!response.ok) return null;
+			const tokenData = await response.json();
+			return tokenData.clientToken;
+		} catch {
+			return null;
+		}
+	}
 
-        if (cartTotalAmount > 0) {
-            const newToken = await createTransactionIntentionWithAmount(cartTotalAmount);
-            if (newToken) {
-                tokenToUse = newToken;
-                client_token = newToken;
-            }
-        }
+	onMount(async () => {
+		if ($cartItems.length === 0) {
+			goto('/courses');
+			return;
+		}
 
-        // Load and initialize Fortis CommerceJS
-        const script = document.createElement('script');
-        script.src = 'https://js.fortis.tech/commercejs-v1.0.0.min.js';
-        script.onload = () => {
-            if (tokenToUse && (window as any).Commerce) {
-                try {
-                    const elements = new (window as any).Commerce.elements(tokenToUse);
-                    fortisElements = elements;
-                    
-                    elements.create({
-                        container: '#payment',
-                        appearance: {
-                            colorButtonSelectedBackground: '#0d6efd',
-                            colorButtonSelectedText: '#ffffff',
-                            colorButtonActionBackground: '#0d6efd',
-                            colorButtonActionText: '#ffffff',
-                            colorButtonBackground: '#ffffff',
-                        },
-                        theme: 'default',
-                        showReceipt: false,
-                        environment: fortisEnv,
-                        view: 'card-single-field',
-                        language: 'en-us',
-                        defaultCountry: 'US',
-                    });
+		if ($cartItems.length > 0) {
+			const firstItem = $cartItems[0];
+			classId = firstItem.course.id;
+			customerId = '';
+			classTotal = $cartTotal;
+			salesTax = 0.0;
+		}
 
-                    // Fortis event listeners
-                    elements.on('ready', () => {
-                        paymentFormLoading = false;
-                    });
+		const cartTotalAmount = $cartTotal;
+		let tokenToUse = client_token;
 
-                    elements.on('submitted', () => {
-                        // Payment submitted to Fortis
-                    });
+		if (cartTotalAmount > 0) {
+			const newToken = await createTransactionIntentionWithAmount(cartTotalAmount);
+			if (newToken) {
+				tokenToUse = newToken;
+				client_token = newToken;
+			}
+		}
 
-                    elements.on('validationError', () => {
-                        error = 'Please check your payment information and try again';
-                        isProcessing = false;
-                    });
+		const script = document.createElement('script');
+		script.src = 'https://js.fortis.tech/commercejs-v1.0.0.min.js';
+		script.onload = () => {
+			if (tokenToUse && (window as any).Commerce) {
+				try {
+					const elements = new (window as any).Commerce.elements(tokenToUse);
+					fortisElements = elements;
 
-                    elements.on('done', (event: any) => {
-                        // Set ticket ID from Fortis response
-                        ticketId = event.data.id;
-                        transactionData = JSON.stringify(event.data);
-                        paymentAuthorized = true;
+					elements.create({
+						container: '#payment',
+						appearance: {
+							colorButtonSelectedBackground: '#c70705',
+							colorButtonSelectedText: '#ffffff',
+							colorButtonActionBackground: '#c70705',
+							colorButtonActionText: '#ffffff',
+							colorButtonBackground: '#ffffff'
+						},
+						theme: 'default',
+						showReceipt: false,
+						environment: fortisEnv,
+						view: 'card-single-field',
+						language: 'en-us',
+						defaultCountry: 'US'
+					});
 
-                        // Update customer ID from email
-                        customerId = studentInfo.email;
+					elements.on('ready', () => {
+						paymentFormLoading = false;
+					});
+					elements.on('submitted', () => {});
+					elements.on('validationError', () => {
+						error = 'Please check your payment information and try again';
+						isProcessing = false;
+					});
+					elements.on('done', (event: any) => {
+						ticketId = event.data.id;
+						transactionData = JSON.stringify(event.data);
+						paymentAuthorized = true;
+						customerId = studentInfo.email;
+						success = 'Payment authorized successfully! You can now complete your enrollment.';
+					});
+					elements.on('error', () => {
+						error = 'Payment processing error. Please check your information and try again.';
+						isProcessing = false;
+					});
+					elements.on('tokenExpired', () => {
+						error = 'Your payment token has expired. Please refresh the page and try again.';
+						isProcessing = false;
+					});
+				} catch {
+					paymentFormLoading = false;
+					paymentFormError = 'Failed to initialize payment form. Please refresh the page.';
+					error = paymentFormError;
+				}
+			} else {
+				paymentFormLoading = false;
+				paymentFormError = !client_token
+					? 'Payment system initialization failed — missing token. Please refresh the page.'
+					: 'Payment system initialization failed — Commerce SDK not loaded. Please refresh the page.';
+				error = paymentFormError;
+			}
+		};
 
-                        success = 'Payment authorized successfully! You can now complete your enrollment.';
-                    });
+		script.onerror = () => {
+			paymentFormLoading = false;
+			paymentFormError = 'Failed to load payment system. Please check your connection and refresh.';
+			error = paymentFormError;
+		};
 
-                    elements.on('error', () => {
-                        error = 'Payment processing error. Please check your information and try again.';
-                        isProcessing = false;
-                    });
+		document.head.appendChild(script);
+	});
 
-                    elements.on('tokenExpired', () => {
-                        error = 'Your payment token has expired. Please refresh the page and try again.';
-                        isProcessing = false;
-                    });
-                } catch {
-                    paymentFormLoading = false;
-                    paymentFormError = 'Failed to initialize payment form. Please refresh the page.';
-                    error = paymentFormError;
-                }
-            } else {
-                paymentFormLoading = false;
-                if (!client_token) {
-                    paymentFormError = 'Payment system initialization failed - missing token. Please refresh the page.';
-                } else {
-                    paymentFormError = 'Payment system initialization failed - Commerce SDK not loaded. Please refresh the page.';
-                }
-                error = paymentFormError;
-            }
-        };
-        
-        script.onerror = () => {
-            paymentFormLoading = false;
-            paymentFormError = 'Failed to load payment system. Please check your internet connection and refresh.';
-            error = paymentFormError;
-        };
-        
-        document.head.appendChild(script);
-    });
+	async function handleSubmit() {
+		if (isSubmitting) return false;
 
-    // Handle form submission
-    async function handleSubmit() {
-        // Prevent double submission
-        if (isSubmitting) {
-            return false;
-        }
-        
-        error = '';
-        success = '';
-        
-        // Validate cart
-        if ($cartItems.length === 0) {
-            error = 'Your cart is empty. Please add some courses first.';
-            return false;
-        }
+		error = '';
+		success = '';
 
-        // Validate form fields
-        if (!studentInfo.firstName || !studentInfo.lastName || !studentInfo.email || 
-            !studentInfo.phone || !studentInfo.address || !studentInfo.city || 
-            !studentInfo.state || !studentInfo.zipCode || !studentInfo.driversLicenseNumber || 
-            !studentInfo.driversLicenseState || !studentInfo.driversLicenseExp) {
-            error = 'Please fill in all required fields.';
-            return false;
-        }
+		if ($cartItems.length === 0) {
+			error = 'Your cart is empty. Please add some courses first.';
+			return false;
+		}
 
-        // Validate Terms of Service agreement
-        if (!tosAgreed) {
-            error = 'You must agree to the Terms of Service and Privacy Policy before completing your enrollment.';
-            return false;
-        }
+		if (
+			!studentInfo.firstName ||
+			!studentInfo.lastName ||
+			!studentInfo.email ||
+			!studentInfo.phone ||
+			!studentInfo.address ||
+			!studentInfo.city ||
+			!studentInfo.state ||
+			!studentInfo.zipCode ||
+			!studentInfo.driversLicenseNumber ||
+			!studentInfo.driversLicenseState ||
+			!studentInfo.driversLicenseExp
+		) {
+			error = 'Please fill in all required fields.';
+			return false;
+		}
 
-        // Validate payment token
-        if (!ticketId || ticketId === '' || !transactionData) {
-            error = 'Payment information is not ready. Please complete payment details and try again.';
-            return false;
-        }
+		if (!tosAgreed) {
+			error =
+				'You must agree to the Terms of Service and Privacy Policy before completing your enrollment.';
+			return false;
+		}
 
-        // Update customer ID from email
-        customerId = studentInfo.email;
+		if (!ticketId || ticketId === '' || !transactionData) {
+			error = 'Payment information is not ready. Please complete payment details and try again.';
+			return false;
+		}
 
-        isSubmitting = true;
-        isProcessing = true;
-    }
+		customerId = studentInfo.email;
+		isSubmitting = true;
+		isProcessing = true;
+	}
 
-    // Format price for display
-    function formatPrice(price: number): string {
-        return `$${price.toFixed(2)}`;
-    }
+	function formatPrice(price: number): string {
+		return `$${price.toFixed(2)}`;
+	}
 
-    // Generate cart JSON for submission
-    // Backend expects: id, scheduleId, title, price, startDate
-    function getCartJson(): string {
-        return JSON.stringify($cartItems.map(item => ({
-            id: item.id || item.course.id,
-            scheduleId: item.selectedSchedule?.id || null,
-            title: item.course.title,
-            price: item.price,
-            startDate: item.selectedSchedule?.start_date || null
-        })));
-    }
+	function getCartJson(): string {
+		return JSON.stringify(
+			$cartItems.map((item) => ({
+				id: item.id || item.course.id,
+				scheduleId: item.selectedSchedule?.id || null,
+				title: item.course.title,
+				price: item.price,
+				startDate: item.selectedSchedule?.start_date || null
+			}))
+		);
+	}
 </script>
 
 <svelte:head>
-    <title>Checkout - SAPS Firearms Training</title>
-    <meta name="description" content="Complete your course enrollment and payment." />
+	<title>Checkout — SAPS Security Training</title>
+	<meta name="description" content="Complete your course enrollment and payment." />
 </svelte:head>
 
-<!-- Main Content -->
-<div class="container-fluid py-5">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-lg-10">
-                <!-- Page Header -->
-                <div class="text-center mb-5">
-                    <h1 class="display-4 fw-bold mb-3" style="color: var(--primary-color);">Course Checkout</h1>
-                    <p class="lead text-muted">Complete your course enrollment and payment.</p>
-                </div>
-
-                {#if $cartItems.length === 0}
-                    <!-- Empty Cart State -->
-                    <div class="text-center py-5">
-                        <i class="fas fa-shopping-cart fa-5x text-muted mb-3"></i>
-                        <h3 class="text-muted">Your cart is empty</h3>
-                        <p class="text-muted">Add some courses to get started!</p>
-                        <a href="/courses" class="btn btn-primary">Browse Courses</a>
-                    </div>
-                {:else}
-                    <form
-                        method="POST"
-                        autocomplete="off"
-                        use:enhance={({ cancel }) => {
-                            // Pre-submission validation
-                            if (!handleSubmit()) {
-                                cancel();
-                                return;
-                            }
-
-                            return async ({ result, update }) => {
-                                if (result.type === 'success') {
-                                    clearCart();
-                                } else if (result.type === 'failure') {
-                                    const errorMsg = result.data && typeof result.data === 'object' && 'error' in result.data
-                                        ? String(result.data.error)
-                                        : 'Enrollment failed. Please try again.';
-                                    error = errorMsg;
-                                } else if (result.type === 'error') {
-                                    error = 'A server error occurred. Please try again.';
-                                }
-
-                                await update();
-                                isSubmitting = false;
-                                isProcessing = false;
-                            };
-                        }}
-                    >
-                        <div class="row">
-                            <!-- Checkout Form -->
-                            <div class="col-lg-8">
-                                <!-- Student Information -->
-                                <div class="card mb-4">
-                                    <div class="card-header">
-                                        <h5 class="mb-0">
-                                            <i class="fas fa-user me-2"></i>
-                                            Student Information
-                                        </h5>
-                                    </div>
-                                    <div class="card-body">
-                                        <div class="row">
-                                            <div class="col-md-6 mb-3">
-                                                <label for="firstName" class="form-label">First Name *</label>
-                                                <input 
-                                                    type="text" 
-                                                    class="form-control" 
-                                                    id="firstName"
-                                                    bind:value={studentInfo.firstName}
-                                                    required
-                                                />
-                                            </div>
-                                            <div class="col-md-6 mb-3">
-                                                <label for="lastName" class="form-label">Last Name *</label>
-                                                <input 
-                                                    type="text" 
-                                                    class="form-control" 
-                                                    id="lastName"
-                                                    bind:value={studentInfo.lastName}
-                                                    required
-                                                />
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-md-6 mb-3">
-                                                <label for="email" class="form-label">Email Address *</label>
-                                                <input 
-                                                    type="email" 
-                                                    class="form-control" 
-                                                    id="email"
-                                                    bind:value={studentInfo.email}
-                                                    required
-                                                />
-                                            </div>
-                                            <div class="col-md-6 mb-3">
-                                                <label for="phone" class="form-label">Phone Number</label>
-                                                <input 
-                                                    type="tel" 
-                                                    class="form-control" 
-                                                    id="phone"
-                                                    bind:value={studentInfo.phone}
-                                                />
-                                            </div>
-                                        </div>
-                                        
-                                        <!-- Address Information -->
-                                        <hr class="my-4">
-                                        <h6 class="text-muted mb-3">Address Information</h6>
-                                        
-                                        <div class="mb-3">
-                                            <label for="address" class="form-label">Street Address *</label>
-                                            <input 
-                                                type="text" 
-                                                class="form-control" 
-                                                id="address"
-                                                bind:value={studentInfo.address}
-                                                placeholder="123 Main Street"
-                                                required
-                                            />
-                                        </div>
-                                        
-                                        <div class="row">
-                                            <div class="col-md-4 mb-3">
-                                                <label for="city" class="form-label">City *</label>
-                                                <input 
-                                                    type="text" 
-                                                    class="form-control" 
-                                                    id="city"
-                                                    bind:value={studentInfo.city}
-                                                    required
-                                                />
-                                            </div>
-                                            <div class="col-md-4 mb-3">
-                                                <label for="state" class="form-label">State *</label>
-                                                <select 
-                                                    class="form-select" 
-                                                    id="state"
-                                                    bind:value={studentInfo.state}
-                                                    required
-                                                >
-                                                    <option value="">Select State</option>
-                                                    <option value="AL">Alabama</option>
-                                                    <option value="AK">Alaska</option>
-                                                    <option value="AZ">Arizona</option>
-                                                    <option value="AR">Arkansas</option>
-                                                    <option value="CA">California</option>
-                                                    <option value="CO">Colorado</option>
-                                                    <option value="CT">Connecticut</option>
-                                                    <option value="DE">Delaware</option>
-                                                    <option value="FL">Florida</option>
-                                                    <option value="GA">Georgia</option>
-                                                    <option value="HI">Hawaii</option>
-                                                    <option value="ID">Idaho</option>
-                                                    <option value="IL">Illinois</option>
-                                                    <option value="IN">Indiana</option>
-                                                    <option value="IA">Iowa</option>
-                                                    <option value="KS">Kansas</option>
-                                                    <option value="KY">Kentucky</option>
-                                                    <option value="LA">Louisiana</option>
-                                                    <option value="ME">Maine</option>
-                                                    <option value="MD">Maryland</option>
-                                                    <option value="MA">Massachusetts</option>
-                                                    <option value="MI">Michigan</option>
-                                                    <option value="MN">Minnesota</option>
-                                                    <option value="MS">Mississippi</option>
-                                                    <option value="MO">Missouri</option>
-                                                    <option value="MT">Montana</option>
-                                                    <option value="NE">Nebraska</option>
-                                                    <option value="NV">Nevada</option>
-                                                    <option value="NH">New Hampshire</option>
-                                                    <option value="NJ">New Jersey</option>
-                                                    <option value="NM">New Mexico</option>
-                                                    <option value="NY">New York</option>
-                                                    <option value="NC">North Carolina</option>
-                                                    <option value="ND">North Dakota</option>
-                                                    <option value="OH">Ohio</option>
-                                                    <option value="OK">Oklahoma</option>
-                                                    <option value="OR">Oregon</option>
-                                                    <option value="PA">Pennsylvania</option>
-                                                    <option value="RI">Rhode Island</option>
-                                                    <option value="SC">South Carolina</option>
-                                                    <option value="SD">South Dakota</option>
-                                                    <option value="TN">Tennessee</option>
-                                                    <option value="TX">Texas</option>
-                                                    <option value="UT">Utah</option>
-                                                    <option value="VT">Vermont</option>
-                                                    <option value="VA">Virginia</option>
-                                                    <option value="WA">Washington</option>
-                                                    <option value="WV">West Virginia</option>
-                                                    <option value="WI">Wisconsin</option>
-                                                    <option value="WY">Wyoming</option>
-                                                </select>
-                                            </div>
-                                            <div class="col-md-4 mb-3">
-                                                <label for="zipCode" class="form-label">ZIP Code *</label>
-                                                <input 
-                                                    type="text" 
-                                                    class="form-control" 
-                                                    id="zipCode"
-                                                    bind:value={studentInfo.zipCode}
-                                                    placeholder="12345"
-                                                    required
-                                                />
-                                            </div>
-                                        </div>
-                                        
-                                        <!-- Driver's License Information -->
-                                        <hr class="my-4">
-                                        <h6 class="text-muted mb-3">Driver's License Information</h6>
-                                        
-                                        <div class="row">
-                                            <div class="col-md-6 mb-3">
-                                                <label for="driversLicenseNumber" class="form-label">Driver's License Number *</label>
-                                                <input 
-                                                    type="text" 
-                                                    class="form-control" 
-                                                    id="driversLicenseNumber"
-                                                    bind:value={studentInfo.driversLicenseNumber}
-                                                    placeholder="D123456789"
-                                                    required
-                                                />
-                                            </div>
-                                            <div class="col-md-3 mb-3">
-                                                <label for="driversLicenseState" class="form-label">State *</label>
-                                                <select 
-                                                    class="form-select" 
-                                                    id="driversLicenseState"
-                                                    bind:value={studentInfo.driversLicenseState}
-                                                    required
-                                                >
-                                                    <option value="">Select State</option>
-                                                    <option value="AL">Alabama</option>
-                                                    <option value="AK">Alaska</option>
-                                                    <option value="AZ">Arizona</option>
-                                                    <option value="AR">Arkansas</option>
-                                                    <option value="CA">California</option>
-                                                    <option value="CO">Colorado</option>
-                                                    <option value="CT">Connecticut</option>
-                                                    <option value="DE">Delaware</option>
-                                                    <option value="FL">Florida</option>
-                                                    <option value="GA">Georgia</option>
-                                                    <option value="HI">Hawaii</option>
-                                                    <option value="ID">Idaho</option>
-                                                    <option value="IL">Illinois</option>
-                                                    <option value="IN">Indiana</option>
-                                                    <option value="IA">Iowa</option>
-                                                    <option value="KS">Kansas</option>
-                                                    <option value="KY">Kentucky</option>
-                                                    <option value="LA">Louisiana</option>
-                                                    <option value="ME">Maine</option>
-                                                    <option value="MD">Maryland</option>
-                                                    <option value="MA">Massachusetts</option>
-                                                    <option value="MI">Michigan</option>
-                                                    <option value="MN">Minnesota</option>
-                                                    <option value="MS">Mississippi</option>
-                                                    <option value="MO">Missouri</option>
-                                                    <option value="MT">Montana</option>
-                                                    <option value="NE">Nebraska</option>
-                                                    <option value="NV">Nevada</option>
-                                                    <option value="NH">New Hampshire</option>
-                                                    <option value="NJ">New Jersey</option>
-                                                    <option value="NM">New Mexico</option>
-                                                    <option value="NY">New York</option>
-                                                    <option value="NC">North Carolina</option>
-                                                    <option value="ND">North Dakota</option>
-                                                    <option value="OH">Ohio</option>
-                                                    <option value="OK">Oklahoma</option>
-                                                    <option value="OR">Oregon</option>
-                                                    <option value="PA">Pennsylvania</option>
-                                                    <option value="RI">Rhode Island</option>
-                                                    <option value="SC">South Carolina</option>
-                                                    <option value="SD">South Dakota</option>
-                                                    <option value="TN">Tennessee</option>
-                                                    <option value="TX">Texas</option>
-                                                    <option value="UT">Utah</option>
-                                                    <option value="VT">Vermont</option>
-                                                    <option value="VA">Virginia</option>
-                                                    <option value="WA">Washington</option>
-                                                    <option value="WV">West Virginia</option>
-                                                    <option value="WI">Wisconsin</option>
-                                                    <option value="WY">Wyoming</option>
-                                                </select>
-                                            </div>
-                                            <div class="col-md-3 mb-3">
-                                                <label for="driversLicenseExp" class="form-label">Expiration Date *</label>
-                                                <input 
-                                                    type="date" 
-                                                    class="form-control" 
-                                                    id="driversLicenseExp"
-                                                    bind:value={studentInfo.driversLicenseExp}
-                                                    required
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Payment Information -->
-                                <div class="card mb-4">
-                                    <div class="card-header">
-                                        <h5 class="mb-0">
-                                            <i class="fas fa-credit-card me-2"></i>
-                                            Payment Information
-                                        </h5>
-                                    </div>
-                                    <div class="card-body">
-                                        <!-- Hidden fields for form data -->
-                                        <input type="hidden" name="firstName" value={studentInfo.firstName} />
-                                        <input type="hidden" name="lastName" value={studentInfo.lastName} />
-                                        <input type="hidden" name="email" value={studentInfo.email} />
-                                        <input type="hidden" name="phone" value={studentInfo.phone} />
-                                        <input type="hidden" name="address" value={studentInfo.address} />
-                                        <input type="hidden" name="city" value={studentInfo.city} />
-                                        <input type="hidden" name="state" value={studentInfo.state} />
-                                        <input type="hidden" name="zipCode" value={studentInfo.zipCode} />
-                                        <input type="hidden" name="driversLicenseNumber" value={studentInfo.driversLicenseNumber} />
-                                        <input type="hidden" name="driversLicenseState" value={studentInfo.driversLicenseState} />
-                                        <input type="hidden" name="driversLicenseExp" value={studentInfo.driversLicenseExp} />
-                                        <input type="hidden" name="totalAmount" value={classTotal} />
-                                        <input type="hidden" name="cartItems" value={getCartJson()} />
-                                        <input type="hidden" name="ticketId" value={ticketId} />
-                                        <input type="hidden" name="transactionData" value={transactionData} />
-                                        <input 
-                                            id="tokenvalue"
-                                            type="hidden" 
-                                            name="token"
-                                            bind:value={client_token}
-                                        />
-
-                                        {#if ticketId === ''}
-                                            <!-- Fortis Payment Form Container -->
-                                            <div class="mb-3">
-                                                <label for="payment" class="form-label fw-bold">Payment Details</label>
-                                                <p class="text-muted small mb-3">
-                                                    <i class="fas fa-lock me-1"></i>
-                                                    Your payment information is secure and encrypted
-                                                </p>
-                                                
-                                                {#if paymentFormLoading}
-                                                    <div class="alert alert-info" role="alert">
-                                                        <div class="d-flex align-items-center">
-                                                            <div class="spinner-border spinner-border-sm me-2" role="status">
-                                                                <span class="visually-hidden">Loading...</span>
-                                                            </div>
-                                                            <span>Loading secure payment form...</span>
-                                                        </div>
-                                                    </div>
-                                                {/if}
-                                                
-                                                {#if paymentFormError}
-                                                    <div class="alert alert-danger" role="alert">
-                                                        <i class="fas fa-exclamation-triangle me-2"></i>
-                                                        {paymentFormError}
-                                                    </div>
-                                                {/if}
-                                                
-                                                <div id="payment" class="fortis-payment-container" class:d-none={paymentFormLoading}>
-                                                    <!-- Fortis Elements will mount here -->
-                                                </div>
-                                            </div>
-
-                                            <!-- Environment Badge -->
-                                            {#if fortisEnv === "sandbox" || fortisEnv === "development"}
-                                                <div class="alert alert-warning" role="alert">
-                                                    <i class="fas fa-exclamation-triangle me-2"></i>
-                                                    <strong>Test Mode:</strong> This is a sandbox environment. Use test card numbers only.
-                                                </div>
-                                            {/if}
-                                        {:else}
-                                            <div class="alert alert-success" role="alert">
-                                                <i class="fas fa-check-circle me-2"></i>
-                                                Payment information verified. Click "Complete Enrollment" to finish.
-                                            </div>
-                                        {/if}
-
-                                        <!-- Security Notice -->
-                                        <p class="text-muted small mb-0">
-                                            <i class="fas fa-shield-alt me-1"></i>
-                                            We do not store your payment information
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <!-- Error/Success Messages -->
-                                {#if error}
-                                    <div class="alert alert-danger" role="alert">
-                                        <i class="fas fa-exclamation-triangle me-2"></i>
-                                        {error}
-                                    </div>
-                                {/if}
-
-                                {#if success}
-                                    <div class="alert alert-success" role="alert">
-                                        <i class="fas fa-check-circle me-2"></i>
-                                        {success}
-                                    </div>
-                                {/if}
-
-                                <!-- Terms of Service Agreement -->
-                                <div class="card mb-4">
-                                    <div class="card-body">
-                                        <div class="form-check">
-                                            <input
-                                                class="form-check-input"
-                                                type="checkbox"
-                                                id="tosAgreement"
-                                                bind:checked={tosAgreed}
-                                                required
-                                            />
-                                            <label class="form-check-label" for="tosAgreement">
-                                                I agree to the <a href="/terms-of-service" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>. <span class="text-danger">*</span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Submit Button -->
-                                {#if ticketId !== ''}
-                                    <div class="d-grid">
-                                        <button 
-                                            type="submit" 
-                                            class="btn btn-primary btn-lg"
-                                            disabled={isProcessing || isSubmitting}
-                                        >
-                                            {#if isProcessing || isSubmitting}
-                                                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
-                                                Processing Enrollment...
-                                            {:else}
-                                                <i class="fas fa-graduation-cap me-2"></i>
-                                                Complete Enrollment
-                                            {/if}
-                                        </button>
-                                    </div>
-                                {:else}
-                                    <div class="alert alert-info" role="alert">
-                                        <i class="fas fa-info-circle me-2"></i>
-                                        Please complete payment information above to continue
-                                    </div>
-                                {/if}
-                            </div>
-
-                            <!-- Order Summary -->
-                            <div class="col-lg-4">
-                                <div class="card">
-                                    <div class="card-header">
-                                        <h5 class="mb-0">
-                                            <i class="fas fa-shopping-cart me-2"></i>
-                                            Order Summary
-                                        </h5>
-                                    </div>
-                                    <div class="card-body">
-                                        <!-- Cart Items -->
-                                        <div class="order-items">
-                                            {#each $cartItems as item (item.id)}
-                                                <div class="order-item">
-                                                    <div class="item-info">
-                                                        <h6 class="item-title">{item.course.title}</h6>
-                                                        {#if item.selectedSchedule}
-                                                            <small class="text-muted">
-                                                                {item.selectedSchedule.start_date} - {item.selectedSchedule.end_date}
-                                                            </small>
-                                                        {:else}
-                                                            <small class="text-info">Online Course</small>
-                                                        {/if}
-                                                        <div class="instructor-info">
-                                                            <small class="text-muted">
-                                                                <i class="fas fa-user me-1"></i>
-                                                                {item.course.instructor.name}
-                                                            </small>
-                                                        </div>
-                                                    </div>
-                                                    <div class="item-price">
-                                                        <span class="quantity">Qty: {item.quantity}</span>
-                                                        <span class="price">{formatPrice(item.totalPrice)}</span>
-                                                        <div class="item-delete">
-                                                            <button 
-                                                                type="button"
-                                                                class="delete-link"
-                                                                onclick={(e) => {
-                                                                    e.preventDefault();
-                                                                    removeItem(item.id);
-                                                                }}
-                                                                title="Remove this item from cart"
-                                                            >
-                                                                delete
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            {/each}
-                                        </div>
-
-                                        <!-- Order Total -->
-                                        <hr>
-                                        <div class="order-total">
-                                            <div class="total-row">
-                                                <span class="total-label">Subtotal:</span>
-                                                <span class="total-value">{formatPrice(classTotal)}</span>
-                                            </div>
-                                            <div class="total-row">
-                                                <span class="total-label">Sales Tax:</span>
-                                                <span class="total-value">{formatPrice(salesTax)}</span>
-                                            </div>
-                                            <div class="total-row final-total">
-                                                <span class="total-label">Total:</span>
-                                                <span class="total-value">{formatPrice(classTotal + salesTax)}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                {/if}
-            </div>
-        </div>
-    </div>
+<div class="bg-brand-sand border-b border-slate-200">
+	<div class="site-wrap py-10 md:py-14">
+		<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end">
+			<div>
+				<p class="eyebrow">Course Enrollment</p>
+				<h1 class="section-heading mt-2">Secure Checkout</h1>
+				<p class="mt-3 max-w-2xl text-sm leading-6 text-slate-600 md:text-base">
+					Confirm student details, authorize payment, and complete enrollment in one pass.
+				</p>
+			</div>
+			<div
+				class="bg-brand-black rounded-lg border border-black p-5 text-white shadow-[0_18px_40px_rgba(17,18,20,0.16)]"
+			>
+				<p class="font-display text-brand-red-bright text-xs font-bold tracking-[0.16em] uppercase">
+					Checkout Status
+				</p>
+				<div class="mt-4 grid grid-cols-3 gap-2 text-center">
+					<div class="rounded-md bg-white px-2 py-3 text-black">
+						<p class="font-display text-lg leading-none font-extrabold">1</p>
+						<p class="mt-1 text-[10px] font-bold tracking-[0.1em] uppercase">Details</p>
+					</div>
+					<div
+						class="rounded-md {paymentAuthorized
+							? 'bg-white text-black'
+							: 'bg-white/10 text-stone-300'} px-2 py-3"
+					>
+						<p class="font-display text-lg leading-none font-extrabold">2</p>
+						<p class="mt-1 text-[10px] font-bold tracking-[0.1em] uppercase">Payment</p>
+					</div>
+					<div
+						class="rounded-md {ticketId
+							? 'bg-brand-red text-white'
+							: 'bg-white/10 text-stone-300'} px-2 py-3"
+					>
+						<p class="font-display text-lg leading-none font-extrabold">3</p>
+						<p class="mt-1 text-[10px] font-bold tracking-[0.1em] uppercase">Enroll</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
 </div>
 
-<style>
-    /* Fortis Payment Container */
-    .fortis-payment-container {
-        min-height: 150px;
-        padding: 1rem;
-        border: 1px solid #dee2e6;
-        border-radius: 0.375rem;
-        background-color: #f8f9fa;
-    }
+<div class="site-wrap py-8 md:py-10">
+	{#if $cartItems.length === 0}
+		<div class="section-card-light p-12 text-center">
+			<i class="fas fa-shopping-cart text-5xl text-stone-300"></i>
+			<p class="font-display mt-5 text-4xl leading-none font-bold text-stone-900 uppercase">
+				Cart is empty
+			</p>
+			<p class="mt-3 text-sm leading-7 text-stone-600">Add some courses to get started.</p>
+			<a href="/courses" class="btn-primary mt-7">Browse Courses</a>
+		</div>
+	{:else}
+		<form
+			method="POST"
+			autocomplete="off"
+			use:enhance={({ cancel }) => {
+				if (!handleSubmit()) {
+					cancel();
+					return;
+				}
+				return async ({ result, update }) => {
+					if (result.type === 'success') {
+						clearCart();
+					} else if (result.type === 'failure') {
+						const errorMsg =
+							result.data && typeof result.data === 'object' && 'error' in result.data
+								? String(result.data.error)
+								: 'Enrollment failed. Please try again.';
+						error = errorMsg;
+					} else if (result.type === 'error') {
+						error = 'A server error occurred. Please try again.';
+					}
+					await update();
+					isSubmitting = false;
+					isProcessing = false;
+				};
+			}}
+		>
+			<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_25rem] lg:items-start">
+				<!-- ── LEFT: Form ──────────────────────────────── -->
+				<div class="space-y-5">
+					<!-- Student Information -->
+					<div class="section-card bg-white">
+						<div class="border-b border-slate-200 bg-white px-6 py-5 md:px-8">
+							<p class="eyebrow">
+								<i class="fas fa-user mr-2"></i>Step 1
+							</p>
+							<h2
+								class="mt-2 text-4xl leading-none font-bold tracking-[0.04em] text-stone-900 uppercase"
+							>
+								Student Details
+							</h2>
+						</div>
+						<div class="p-6 md:p-8">
+							<!-- Name row -->
+							<div class="grid gap-4 sm:grid-cols-2">
+								<div class="grid gap-2">
+									<label for="firstName" class="field-label">
+										First Name <span class="text-brand-red">*</span>
+									</label>
+									<input
+										type="text"
+										id="firstName"
+										bind:value={studentInfo.firstName}
+										required
+										class="field-input"
+									/>
+								</div>
+								<div class="grid gap-2">
+									<label for="lastName" class="field-label">
+										Last Name <span class="text-brand-red">*</span>
+									</label>
+									<input
+										type="text"
+										id="lastName"
+										bind:value={studentInfo.lastName}
+										required
+										class="field-input"
+									/>
+								</div>
+							</div>
 
-    /* Order Items */
-    .order-items {
-        max-height: 400px;
-        overflow-y: auto;
-    }
+							<!-- Contact row -->
+							<div class="mt-4 grid gap-4 sm:grid-cols-2">
+								<div class="grid gap-2">
+									<label for="email" class="field-label">
+										Email Address <span class="text-brand-red">*</span>
+									</label>
+									<input
+										type="email"
+										id="email"
+										bind:value={studentInfo.email}
+										required
+										class="field-input"
+									/>
+								</div>
+								<div class="grid gap-2">
+									<label for="phone" class="field-label">
+										Phone Number <span class="text-brand-red">*</span>
+									</label>
+									<input
+										type="tel"
+										id="phone"
+										bind:value={studentInfo.phone}
+										required
+										class="field-input"
+									/>
+								</div>
+							</div>
 
-    .order-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        padding: 0.75rem 0;
-        border-bottom: 1px solid #e9ecef;
-    }
+							<!-- Address divider -->
+							<div class="my-6 border-t border-stone-200"></div>
+							<p class="field-label text-slate-500">Address Information</p>
 
-    .order-item:last-child {
-        border-bottom: none;
-    }
+							<div class="mt-4 grid gap-4">
+								<div class="grid gap-2">
+									<label for="address" class="field-label">
+										Street Address <span class="text-brand-red">*</span>
+									</label>
+									<input
+										type="text"
+										id="address"
+										bind:value={studentInfo.address}
+										placeholder="123 Main Street"
+										required
+										class="field-input"
+									/>
+								</div>
+								<div class="grid gap-4 sm:grid-cols-3">
+									<div class="grid gap-2 sm:col-span-1">
+										<label for="city" class="field-label">
+											City <span class="text-brand-red">*</span>
+										</label>
+										<input
+											type="text"
+											id="city"
+											bind:value={studentInfo.city}
+											required
+											class="field-input"
+										/>
+									</div>
+									<div class="grid gap-2">
+										<label for="state" class="field-label">
+											State <span class="text-brand-red">*</span>
+										</label>
+										<select id="state" bind:value={studentInfo.state} required class="field-input">
+											<option value="">Select…</option>
+											{#each usStates as s}
+												<option value={s.value}>{s.label}</option>
+											{/each}
+										</select>
+									</div>
+									<div class="grid gap-2">
+										<label for="zipCode" class="field-label">
+											ZIP <span class="text-brand-red">*</span>
+										</label>
+										<input
+											type="text"
+											id="zipCode"
+											bind:value={studentInfo.zipCode}
+											placeholder="12345"
+											required
+											class="field-input"
+										/>
+									</div>
+								</div>
+							</div>
 
-    .item-info {
-        flex: 1;
-        margin-right: 1rem;
-    }
+							<!-- Driver's License divider -->
+							<div class="my-6 border-t border-stone-200"></div>
+							<p class="field-label text-slate-500">Driver's License Information</p>
 
-    .item-title {
-        font-size: 0.9rem;
-        font-weight: 600;
-        margin: 0 0 0.25rem 0;
-        color: var(--text-color);
-    }
+							<div class="mt-4 grid gap-4 sm:grid-cols-3">
+								<div class="grid gap-2 sm:col-span-1">
+									<label for="driversLicenseNumber" class="field-label">
+										License Number <span class="text-brand-red">*</span>
+									</label>
+									<input
+										type="text"
+										id="driversLicenseNumber"
+										bind:value={studentInfo.driversLicenseNumber}
+										placeholder="D123456789"
+										required
+										class="field-input"
+									/>
+								</div>
+								<div class="grid gap-2">
+									<label for="driversLicenseState" class="field-label">
+										Issuing State <span class="text-brand-red">*</span>
+									</label>
+									<select
+										id="driversLicenseState"
+										bind:value={studentInfo.driversLicenseState}
+										required
+										class="field-input"
+									>
+										<option value="">Select…</option>
+										{#each usStates as s}
+											<option value={s.value}>{s.label}</option>
+										{/each}
+									</select>
+								</div>
+								<div class="grid gap-2">
+									<label for="driversLicenseExp" class="field-label">
+										Expiration <span class="text-brand-red">*</span>
+									</label>
+									<input
+										type="date"
+										id="driversLicenseExp"
+										bind:value={studentInfo.driversLicenseExp}
+										required
+										class="field-input"
+									/>
+								</div>
+							</div>
+						</div>
+					</div>
 
-    .instructor-info {
-        margin-top: 0.25rem;
-    }
+					<!-- Payment Information -->
+					<div class="section-card bg-white">
+						<div class="border-b border-slate-200 bg-white px-6 py-5 md:px-8">
+							<p class="eyebrow">
+								<i class="fas fa-credit-card mr-2"></i>Step 2
+							</p>
+							<h2
+								class="mt-2 text-4xl leading-none font-bold tracking-[0.04em] text-stone-900 uppercase"
+							>
+								Secure Payment
+							</h2>
+						</div>
+						<div class="p-6 md:p-8">
+							<!-- Hidden fields — form data passed to server -->
+							<input type="hidden" name="firstName" value={studentInfo.firstName} />
+							<input type="hidden" name="lastName" value={studentInfo.lastName} />
+							<input type="hidden" name="email" value={studentInfo.email} />
+							<input type="hidden" name="phone" value={studentInfo.phone} />
+							<input type="hidden" name="address" value={studentInfo.address} />
+							<input type="hidden" name="city" value={studentInfo.city} />
+							<input type="hidden" name="state" value={studentInfo.state} />
+							<input type="hidden" name="zipCode" value={studentInfo.zipCode} />
+							<input
+								type="hidden"
+								name="driversLicenseNumber"
+								value={studentInfo.driversLicenseNumber}
+							/>
+							<input
+								type="hidden"
+								name="driversLicenseState"
+								value={studentInfo.driversLicenseState}
+							/>
+							<input type="hidden" name="driversLicenseExp" value={studentInfo.driversLicenseExp} />
+							<input type="hidden" name="totalAmount" value={classTotal} />
+							<input type="hidden" name="cartItems" value={getCartJson()} />
+							<input type="hidden" name="ticketId" value={ticketId} />
+							<input type="hidden" name="transactionData" value={transactionData} />
+							<input id="tokenvalue" type="hidden" name="token" bind:value={client_token} />
 
-    .item-price {
-        text-align: right;
-        white-space: nowrap;
-    }
+							{#if ticketId === ''}
+								<div class="mt-6">
+									<p class="text-sm font-semibold text-stone-700">Payment Details</p>
+									<p class="mt-1 flex items-center gap-1.5 text-xs text-stone-500">
+										<i class="fas fa-lock"></i>
+										Your payment information is secure and encrypted
+									</p>
 
-    .quantity {
-        display: block;
-        font-size: 0.8rem;
-        color: #6c757d;
-        margin-bottom: 0.25rem;
-    }
+									{#if paymentFormLoading}
+										<div
+											class="mt-4 flex items-center gap-3 rounded-md border border-stone-200 bg-slate-50 px-4 py-4 text-sm text-stone-600"
+										>
+											<div
+												class="border-t-brand-red h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-stone-200"
+											></div>
+											Loading secure payment form…
+										</div>
+									{/if}
 
-    .price {
-        font-weight: 600;
-        color: var(--secondary-color);
-    }
+									{#if paymentFormError}
+										<div
+											class="mt-4 flex items-start gap-3 rounded-md border border-red-300/60 bg-red-50 px-4 py-3 text-sm text-red-700"
+										>
+											<i class="fas fa-exclamation-triangle mt-0.5 shrink-0"></i>
+											{paymentFormError}
+										</div>
+									{/if}
 
-    /* Delete Link */
-    .item-delete {
-        margin-top: 0.25rem;
-    }
+									<!-- Fortis Elements mounts here -->
+									<div
+										id="payment"
+										class="mt-4 min-h-[150px] rounded-md border border-stone-200 bg-white p-4 shadow-inner"
+										class:hidden={paymentFormLoading}
+									></div>
+								</div>
 
-    .delete-link {
-        background: none;
-        border: none;
-        padding: 0;
-        color: #dc3545;
-        text-decoration: underline;
-        font-size: 0.75rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition: color 0.2s ease;
-    }
+								{#if fortisEnv === 'sandbox' || fortisEnv === 'development'}
+									<div
+										class="mt-4 flex items-start gap-3 rounded-md border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+									>
+										<i class="fas fa-exclamation-triangle mt-0.5 shrink-0"></i>
+										<span
+											><strong>Test Mode:</strong> This is a sandbox environment. Use test card numbers
+											only.</span
+										>
+									</div>
+								{/if}
+							{:else}
+								<div
+									class="mt-4 flex items-start gap-3 rounded-md border border-emerald-300/60 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
+								>
+									<i class="fas fa-check-circle mt-0.5 shrink-0"></i>
+									Payment information verified. Click "Complete Enrollment" to finish.
+								</div>
+							{/if}
 
-    .delete-link:hover {
-        color: #c82333;
-        text-decoration: none;
-    }
+							<p class="mt-4 flex items-center gap-1.5 text-xs text-stone-500">
+								<i class="fas fa-shield-alt"></i>
+								We do not store your payment information
+							</p>
+						</div>
+					</div>
 
-    /* Order Total */
-    .order-total {
-        margin-top: 1rem;
-    }
+					<!-- Error / success banners -->
+					{#if error}
+						<div
+							class="flex items-start gap-3 rounded-md border border-red-300/60 bg-red-50 px-4 py-4 text-sm text-red-700"
+						>
+							<i class="fas fa-exclamation-triangle mt-0.5 shrink-0"></i>
+							{error}
+						</div>
+					{/if}
 
-    .total-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 0.5rem;
-    }
+					{#if success}
+						<div
+							class="flex items-start gap-3 rounded-md border border-emerald-300/60 bg-emerald-50 px-4 py-4 text-sm text-emerald-700"
+						>
+							<i class="fas fa-check-circle mt-0.5 shrink-0"></i>
+							{success}
+						</div>
+					{/if}
 
-    .total-row:last-child {
-        margin-bottom: 0;
-    }
+					<!-- Terms of Service -->
+					<div class="section-card bg-white p-5 md:p-6">
+						<label class="flex cursor-pointer items-start gap-3">
+							<input
+								type="checkbox"
+								id="tosAgreement"
+								bind:checked={tosAgreed}
+								required
+								class="text-brand-red focus:ring-brand-red/20 mt-0.5 h-4 w-4 shrink-0 rounded border-stone-300"
+							/>
+							<span class="text-sm leading-6 text-stone-700">
+								I agree to the
+								<a
+									href="/terms-of-service"
+									target="_blank"
+									rel="noopener noreferrer"
+									class="text-brand-red hover:text-brand-red-bright underline">Terms of Service</a
+								>
+								and
+								<a
+									href="/privacy-policy"
+									target="_blank"
+									rel="noopener noreferrer"
+									class="text-brand-red hover:text-brand-red-bright underline">Privacy Policy</a
+								>.
+								<span class="text-brand-red">*</span>
+							</span>
+						</label>
+					</div>
 
-    .total-label {
-        font-weight: 500;
-        color: var(--text-color);
-    }
+					<!-- Submit -->
+					{#if ticketId !== ''}
+						<button
+							type="submit"
+							class="btn-primary w-full py-4 text-base"
+							disabled={isProcessing || isSubmitting}
+						>
+							{#if isProcessing || isSubmitting}
+								<div
+									class="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white"
+								></div>
+								Processing Enrollment…
+							{:else}
+								<i class="fas fa-graduation-cap"></i>
+								Complete Enrollment
+							{/if}
+						</button>
+					{:else}
+						<div
+							class="flex items-center gap-3 rounded-md border border-sky-300/60 bg-sky-50 px-4 py-4 text-sm text-sky-700"
+						>
+							<i class="fas fa-info-circle shrink-0"></i>
+							Please complete payment information above to continue
+						</div>
+					{/if}
+				</div>
 
-    .total-value {
-        font-weight: 600;
-        color: var(--text-color);
-    }
+				<!-- ── RIGHT: Order Summary ─────────────────────── -->
+				<div class="lg:sticky lg:top-32">
+					<div
+						class="bg-brand-black overflow-hidden rounded-lg border border-black text-white shadow-[0_18px_40px_rgba(17,18,20,0.18)]"
+					>
+						<!-- Header -->
+						<div class="bg-brand-panel border-b border-white/10 px-6 py-5">
+							<p class="eyebrow">
+								<i class="fas fa-shopping-cart mr-2"></i>Order Summary
+							</p>
+							<h2 class="mt-2 text-3xl leading-none font-extrabold text-white">Enrollment Cart</h2>
+						</div>
 
-    .final-total {
-        border-top: 1px solid #dee2e6;
-        padding-top: 0.5rem;
-        margin-top: 0.5rem;
-        font-size: 1.1rem;
-    }
+						<!-- Items -->
+						<div class="bg-brand-black max-h-[400px] divide-y divide-white/10 overflow-y-auto px-6">
+							{#each $cartItems as item (item.id)}
+								<div class="flex gap-3 py-4">
+									<div
+										class="text-brand-red-bright mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white/10"
+									>
+										<i class="fas fa-shield-halved"></i>
+									</div>
+									<div class="min-w-0 flex-1">
+										<p class="text-sm leading-5 font-bold text-white">{item.course.title}</p>
+										{#if item.selectedSchedule}
+											<p class="mt-1 text-xs text-stone-400">
+												{item.selectedSchedule.start_date} &ndash; {item.selectedSchedule.end_date}
+											</p>
+										{:else}
+											<p class="mt-1 text-xs text-sky-400">Online Course</p>
+										{/if}
+										<p class="mt-0.5 text-xs text-stone-500">
+											<i class="fas fa-user mr-1"></i>{item.course.instructor.name}
+										</p>
+										<p class="mt-0.5 text-xs text-stone-500">Qty: {item.quantity}</p>
+									</div>
+									<div class="flex shrink-0 flex-col items-end gap-1">
+										<span class="font-display font-bold text-white">
+											{formatPrice(item.totalPrice)}
+										</span>
+										<button
+											type="button"
+											onclick={(e) => {
+												e.preventDefault();
+												removeItem(item.id);
+											}}
+											class="font-display rounded-sm px-1 text-[11px] font-bold tracking-[0.1em] text-red-300 uppercase hover:bg-white/10 hover:text-white"
+										>
+											Remove
+										</button>
+									</div>
+								</div>
+							{/each}
+						</div>
 
-    .final-total .total-value {
-        color: var(--secondary-color);
-        font-size: 1.2rem;
-    }
-
-    /* Responsive Design */
-    @media (max-width: 768px) {
-        .order-item {
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        .item-price {
-            text-align: left;
-        }
-    }
-</style>
+						<!-- Totals -->
+						<div class="bg-brand-panel border-t border-white/10 px-6 py-5">
+							<div class="flex items-center justify-between text-sm">
+								<span class="text-stone-400">Subtotal</span>
+								<span class="font-semibold text-white">{formatPrice(classTotal)}</span>
+							</div>
+							<div class="mt-2 flex items-center justify-between text-sm">
+								<span class="text-stone-400">Sales Tax</span>
+								<span class="font-semibold text-white">{formatPrice(salesTax)}</span>
+							</div>
+							<div class="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
+								<span class="font-display text-base font-bold text-white uppercase">Total</span>
+								<span class="font-display text-brand-red-bright text-2xl font-extrabold">
+									{formatPrice(classTotal + salesTax)}
+								</span>
+							</div>
+							<div
+								class="mt-5 rounded-md border border-white/10 bg-white/5 px-4 py-3 text-xs leading-5 text-stone-300"
+							>
+								<i class="fas fa-lock text-brand-red-bright mr-1"></i>
+								Secure payment authorization is required before final enrollment submission.
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</form>
+	{/if}
+</div>
