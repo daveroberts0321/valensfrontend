@@ -29,13 +29,13 @@
 	];
 
 	const metrics = [
-		{ value: '13702', label: 'Tennessee license' },
-		{ value: '00531', label: 'Alabama license' },
-		{ value: 'B3400481', label: 'Florida class "B"' },
-		{ value: 'Insured', label: 'Operational status' }
+		{ value: '13702', label: 'TN Security license' },
+		{ value: '00531', label: 'Al Security license' },
+		{ value: 'B3400481', label: 'Florida Class "B"' },
+		{ value: 'Security Training', label: 'State Licensed Training' }
 	];
 
-	const trainingItems = [
+	const trainingItems = [ // TODO: Update this with the actual training items from /courses
 		'Crisis Medicine TC2 / Stop the Bleed',
 		'Crowd Management & Critical Incident Response',
 		'Tennessee Armed Guard License Certification',
@@ -46,9 +46,35 @@
 		'SAPS Executive Protocol & Procedure'
 	];
 
-	const HERO_VIDEO_SRC = 'https://pub-71bcfe7a98d14f6a8549dff811efa64c.r2.dev/ScreenRecording_02-19-2025%2011-19-19_1.mp4';
+	const HERO_VIDEO_SRC = 'https://saps.simplesaasllc.com/SAPS%20Reel.mp4';
 
-	const heroTitleLines = ['Security', 'services provider', 'Professional', 'Dependable Experienced'];
+	/** Operations & Training gallery — swap each URL when final photos are uploaded */
+	const GALLERY_PHOTOS = {
+		fieldOperations: 'https://saps.simplesaasllc.com/signal-2024-03-18-192503_029%202.jpeg',
+		k9Unit: 'https://saps.simplesaasllc.com/Photo%203.jpg',
+		eventSecurity: 'https://saps.simplesaasllc.com/IMG_5806.JPG',
+		trainingExercise: 'https://saps.simplesaasllc.com/Doggo%20copy.jpeg',
+		executiveProtection: 'https://saps.simplesaasllc.com/IMG_5805.JPG',
+		siteAssessment: 'https://saps.simplesaasllc.com/Photo%205.jpeg'
+	};
+
+	/** Operations Showcase — swap each URL when final videos are uploaded */
+	const SHOWCASE_VIDEOS = {
+		operations: 'https://saps.simplesaasllc.com/SAPS%20Reel.mp4',
+	};
+
+	const showcaseVideos = [
+		{ label: 'Operations Video', src: SHOWCASE_VIDEOS.operations },
+	];
+
+	/** Track showcase clips that fail browser decode (common with iOS HEVC screen recordings) */
+	let showcaseVideoErrors = $state<Record<string, boolean>>({});
+
+	function handleShowcaseVideoError(label: string) {
+		showcaseVideoErrors[label] = true;
+	}
+
+	const heroTitleLines = ['Security', 'Services Provider', 'Professional', 'Dependable Experienced'];
 
 	let heroVideo: HTMLVideoElement | null = null;
 
@@ -102,14 +128,46 @@
 		}
 	];
 
-	/** Named gallery slots — swap src in when photos are ready */
 	const gallerySlots = [
-		{ label: 'Field Operations', featured: true },
-		{ label: 'K9 Unit', featured: false },
-		{ label: 'Event Security', featured: false },
-		{ label: 'Training Exercise', featured: false },
-		{ label: 'Executive Protection', featured: false }
+		{
+			label: 'Field Operations',
+			featured: true,
+			layout: 'featured',
+			src: GALLERY_PHOTOS.fieldOperations
+		},
+		{
+			label: 'K9 Unit',
+			layout: 'default',
+			src: GALLERY_PHOTOS.k9Unit
+		},
+		{
+			label: 'Event Security',
+			layout: 'default',
+			src: GALLERY_PHOTOS.eventSecurity
+		},
+		{
+			label: 'Training Exercise',
+			layout: 'default',
+			src: GALLERY_PHOTOS.trainingExercise
+		},
+		{
+			label: 'Executive Protection',
+			layout: 'default',
+			src: GALLERY_PHOTOS.executiveProtection
+		},
+		{
+			label: 'Site Assessment',
+			layout: 'wide-mobile',
+			src: GALLERY_PHOTOS.siteAssessment
+		}
 	];
+
+	const galleryLayoutClasses: Record<string, string> = {
+		featured:
+			'col-span-2 aspect-video lg:col-span-2 lg:row-span-2 lg:aspect-auto lg:min-h-[28rem]',
+		default: 'aspect-[4/3]',
+		'wide-mobile': 'col-span-2 aspect-[4/3] sm:col-span-1 lg:col-span-1'
+	};
 </script>
 
 <svelte:head>
@@ -317,105 +375,36 @@
 
 		<!-- Mobile: 2-col grid · lg: featured left + 2 right + 2 bottom -->
 		<div class="grid grid-cols-2 gap-3 lg:grid-cols-3">
-			<!-- Featured: full width on mobile, spans 2 cols on lg -->
-			<div
-				class="group relative col-span-2 flex aspect-video items-end overflow-hidden rounded-xl border border-white/8 bg-brand-panel lg:col-span-2 lg:row-span-2 lg:aspect-auto lg:min-h-[28rem]"
-			>
-				<div class="absolute inset-0 flex items-center justify-center text-stone-700">
-					<i class="fas fa-camera text-6xl opacity-40"></i>
-				</div>
-				<!-- Gradient overlay -->
+			{#each gallerySlots as slot (slot.label)}
 				<div
-					class="absolute inset-0 bg-gradient-to-t from-[rgba(8,8,8,0.75)] via-transparent to-transparent"
-				></div>
-				<div class="relative z-10 w-full px-6 py-5">
-					<span
-						class="font-display inline-block border border-brand-red/60 bg-brand-red/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-brand-red-bright"
-					>
-						Featured
-					</span>
-					<p class="font-display mt-2 text-3xl font-extrabold uppercase text-white">
-						Field Operations
-					</p>
-					<p class="mt-1 text-sm text-stone-400">Photo coming soon</p>
+					class={`group relative flex items-end overflow-hidden rounded-xl border border-white/8 bg-brand-panel ${galleryLayoutClasses[slot.layout]}`}
+				>
+					<!-- gallerySlots: photo background from CDN -->
+					<div
+						class="absolute inset-0 bg-cover bg-center transition duration-500 group-hover:scale-105"
+						style={`background-image: url('${slot.src}')`}
+						role="img"
+						aria-label={slot.label}
+					></div>
+					<div
+						class={`absolute inset-0 bg-gradient-to-t ${slot.featured ? 'from-[rgba(8,8,8,0.75)]' : 'from-[rgba(8,8,8,0.7)]'} via-transparent to-transparent`}
+					></div>
+					<div class={`relative z-10 w-full ${slot.featured ? 'px-6 py-5' : 'px-4 py-4'}`}>
+						{#if slot.featured}
+							<span
+								class="font-display inline-block border border-brand-red/60 bg-brand-red/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-brand-red-bright"
+							>
+								Featured
+							</span>
+						{/if}
+						<p
+							class={`font-display font-extrabold uppercase text-white ${slot.featured ? 'mt-2 text-3xl' : 'text-xl'}`}
+						>
+							{slot.label}
+						</p>
+					</div>
 				</div>
-			</div>
-
-			<!-- Right column: K9 Unit -->
-			<div
-				class="group relative flex aspect-[4/3] items-end overflow-hidden rounded-xl border border-white/8 bg-brand-panel"
-			>
-				<div class="absolute inset-0 flex items-center justify-center text-stone-700">
-					<i class="fas fa-camera text-4xl opacity-40"></i>
-				</div>
-				<div
-					class="absolute inset-0 bg-gradient-to-t from-[rgba(8,8,8,0.7)] via-transparent to-transparent"
-				></div>
-				<div class="relative z-10 w-full px-4 py-4">
-					<p class="font-display text-xl font-bold uppercase text-white">K9 Unit</p>
-					<p class="text-[11px] uppercase tracking-[0.12em] text-stone-500">Photo coming soon</p>
-				</div>
-			</div>
-
-			<!-- Right column: Event Security -->
-			<div
-				class="group relative flex aspect-[4/3] items-end overflow-hidden rounded-xl border border-white/8 bg-brand-panel"
-			>
-				<div class="absolute inset-0 flex items-center justify-center text-stone-700">
-					<i class="fas fa-camera text-4xl opacity-40"></i>
-				</div>
-				<div
-					class="absolute inset-0 bg-gradient-to-t from-[rgba(8,8,8,0.7)] via-transparent to-transparent"
-				></div>
-				<div class="relative z-10 w-full px-4 py-4">
-					<p class="font-display text-xl font-bold uppercase text-white">Event Security</p>
-					<p class="text-[11px] uppercase tracking-[0.12em] text-stone-500">Photo coming soon</p>
-				</div>
-			</div>
-
-			<!-- Bottom row: 3 across on lg -->
-			<div
-				class="group relative flex aspect-[4/3] items-end overflow-hidden rounded-xl border border-white/8 bg-brand-panel"
-			>
-				<div class="absolute inset-0 flex items-center justify-center text-stone-700">
-					<i class="fas fa-camera text-4xl opacity-40"></i>
-				</div>
-				<div
-					class="absolute inset-0 bg-gradient-to-t from-[rgba(8,8,8,0.7)] via-transparent to-transparent"
-				></div>
-				<div class="relative z-10 w-full px-4 py-4">
-					<p class="font-display text-xl font-bold uppercase text-white">Training Exercise</p>
-					<p class="text-[11px] uppercase tracking-[0.12em] text-stone-500">Photo coming soon</p>
-				</div>
-			</div>
-			<div
-				class="group relative flex aspect-[4/3] items-end overflow-hidden rounded-xl border border-white/8 bg-brand-panel"
-			>
-				<div class="absolute inset-0 flex items-center justify-center text-stone-700">
-					<i class="fas fa-camera text-4xl opacity-40"></i>
-				</div>
-				<div
-					class="absolute inset-0 bg-gradient-to-t from-[rgba(8,8,8,0.7)] via-transparent to-transparent"
-				></div>
-				<div class="relative z-10 w-full px-4 py-4">
-					<p class="font-display text-xl font-bold uppercase text-white">Executive Protection</p>
-					<p class="text-[11px] uppercase tracking-[0.12em] text-stone-500">Photo coming soon</p>
-				</div>
-			</div>
-			<div
-				class="group relative col-span-2 flex aspect-[4/3] items-end overflow-hidden rounded-xl border border-white/8 bg-brand-panel sm:col-span-1 lg:col-span-1"
-			>
-				<div class="absolute inset-0 flex items-center justify-center text-stone-700">
-					<i class="fas fa-camera text-4xl opacity-40"></i>
-				</div>
-				<div
-					class="absolute inset-0 bg-gradient-to-t from-[rgba(8,8,8,0.7)] via-transparent to-transparent"
-				></div>
-				<div class="relative z-10 w-full px-4 py-4">
-					<p class="font-display text-xl font-bold uppercase text-white">Site Assessment</p>
-					<p class="text-[11px] uppercase tracking-[0.12em] text-stone-500">Photo coming soon</p>
-				</div>
-			</div>
+			{/each}
 		</div>
 	</div>
 </section>
@@ -519,36 +508,47 @@
 			</ul>
 		</div>
 
-		<!-- Video placeholders: mobile stacked, lg side-by-side -->
+		<!-- showcaseVideos: CDN-hosted showcase clips (H.264 required for Chrome/Firefox) -->
 		<div class="grid gap-3">
-			<!-- Primary video -->
-			<div
-				class="group relative flex aspect-video cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-brand-panel"
-			>
-				<div
-					class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-white/20 bg-white/10 transition group-hover:border-brand-red group-hover:bg-brand-red/20"
-				>
-					<i class="fas fa-play text-white text-xl pl-1"></i>
-				</div>
-				<div class="absolute bottom-0 left-0 right-0 border-t border-white/10 bg-[rgba(8,8,8,0.6)] px-5 py-4 backdrop-blur-sm">
-					<p class="font-display text-base font-bold uppercase text-white">Operations Video</p>
-					<p class="text-[11px] uppercase tracking-[0.12em] text-stone-500">Video coming soon</p>
-				</div>
-			</div>
-			<!-- Secondary video -->
-			<div
-				class="group relative flex aspect-video cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-brand-panel"
-			>
-				<div
-					class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-white/20 bg-white/10 transition group-hover:border-brand-red group-hover:bg-brand-red/20"
-				>
-					<i class="fas fa-play text-white text-xl pl-1"></i>
-				</div>
-				<div class="absolute bottom-0 left-0 right-0 border-t border-white/10 bg-[rgba(8,8,8,0.6)] px-5 py-4 backdrop-blur-sm">
-					<p class="font-display text-base font-bold uppercase text-white">Training Showcase</p>
-					<p class="text-[11px] uppercase tracking-[0.12em] text-stone-500">Video coming soon</p>
-				</div>
-			</div>
+			{#each showcaseVideos as video (video.label)}
+				<figure class="overflow-hidden rounded-xl border border-white/10 bg-brand-panel">
+					{#if showcaseVideoErrors[video.label]}
+						<div
+							class="flex aspect-video flex-col items-center justify-center gap-3 bg-brand-panel px-6 text-center"
+						>
+							<i class="fas fa-video-slash text-3xl text-stone-500"></i>
+							<p class="text-sm text-stone-400">
+								This clip uses a format your browser cannot play. Re-upload as H.264 MP4 (like the
+								hero reel) for universal playback.
+							</p>
+							<a
+								href={video.src}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="font-display text-brand-red-bright text-sm font-bold uppercase tracking-wider hover:text-white"
+							>
+								Open video file
+							</a>
+						</div>
+					{:else}
+						<!-- svelte-ignore a11y_media_has_caption -->
+						<video
+							class="aspect-video w-full bg-black"
+							src={video.src}
+							controls
+							playsinline
+							preload="auto"
+							title={video.label}
+							onerror={() => handleShowcaseVideoError(video.label)}
+						></video>
+					{/if}
+					<figcaption
+						class="border-t border-white/10 bg-[rgba(8,8,8,0.6)] px-5 py-4 backdrop-blur-sm"
+					>
+						<p class="font-display text-base font-bold uppercase text-white">{video.label}</p>
+					</figcaption>
+				</figure>
+			{/each}
 		</div>
 	</div>
 </section>
