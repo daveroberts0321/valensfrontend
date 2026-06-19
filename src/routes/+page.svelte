@@ -46,7 +46,7 @@
 		'SAPS Executive Protocol & Procedure'
 	];
 
-	const HERO_VIDEO_SRC = 'https://saps.simplesaasllc.com/herobackground.mp4';
+	const HERO_VIDEO_SRC = 'https://pub-71bcfe7a98d14f6a8549dff811efa64c.r2.dev/ScreenRecording_02-19-2025%2011-19-19_1.mp4';
 
 	const heroTitleLines = ['Security', 'services provider', 'Professional', 'Dependable Experienced'];
 
