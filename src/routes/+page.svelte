@@ -6,25 +6,29 @@
 			title: 'Executive Protection',
 			copy: 'Professional dignitary security and executive protection services for high-profile individuals.',
 			href: '/services#executive-protection',
-			icon: 'fa-user-shield'
+			icon: 'fa-user-shield',
+			image: 'https://saps.simplesaasllc.com/IMG_9695.JPG'
 		},
 		{
 			title: 'Executive Driver',
 			copy: 'Defensive driving combined with protection capabilities for secure transportation.',
 			href: '/services',
-			icon: 'fa-car'
+			icon: 'fa-car',
+			image: 'https://saps.simplesaasllc.com/IMG_5805.JPG'
 		},
 		{
 			title: 'Business Intelligence',
 			copy: 'Comprehensive corporate security and internet threat analysis services.',
 			href: '/services#business-intelligence',
-			icon: 'fa-binoculars'
+			icon: 'fa-binoculars',
+			image: 'https://saps.simplesaasllc.com/Photo%207.jpeg'
 		},
 		{
 			title: 'Estate Security',
 			copy: '24/7 protection, access control, and emergency response for high-value residences.',
 			href: '/services#estate-security',
-			icon: 'fa-house'
+			icon: 'fa-house',
+			image: 'https://saps.simplesaasllc.com/IMG_5806.JPG'
 		}
 	];
 
@@ -35,7 +39,8 @@
 		{ value: 'Security Training', label: 'State Licensed Training' }
 	];
 
-	const trainingItems = [ // TODO: Update this with the actual training items from /courses
+	const trainingItems = [
+		// TODO: Update this with the actual training items from /courses
 		'Crisis Medicine TC2 / Stop the Bleed',
 		'Crowd Management & Critical Incident Response',
 		'Tennessee Armed Guard License Certification',
@@ -46,11 +51,10 @@
 		'SAPS Executive Protocol & Procedure'
 	];
 
-	const HERO_VIDEO_SRC = 'https://saps.simplesaasllc.com/SAPS%20Reel.mp4';
+	const HERO_VIDEO_SRC = 'https://saps.simplesaasllc.com/herobackground.mp4';
 
-	/** Operations & Training gallery — swap each URL when final photos are uploaded */
 	const GALLERY_PHOTOS = {
-		fieldOperations: 'https://saps.simplesaasllc.com/signal-2024-03-18-192503_029%202.jpeg',
+		fieldOperations: 'https://saps.simplesaasllc.com/Photo%207.jpeg',
 		k9Unit: 'https://saps.simplesaasllc.com/Photo%203.jpg',
 		eventSecurity: 'https://saps.simplesaasllc.com/IMG_5806.JPG',
 		trainingExercise: 'https://saps.simplesaasllc.com/Doggo%20copy.jpeg',
@@ -58,14 +62,11 @@
 		siteAssessment: 'https://saps.simplesaasllc.com/Photo%205.jpeg'
 	};
 
-	/** Operations Showcase — swap each URL when final videos are uploaded */
 	const SHOWCASE_VIDEOS = {
-		operations: 'https://saps.simplesaasllc.com/SAPS%20Reel.mp4',
+		operations: 'https://saps.simplesaasllc.com/SAPS%20Reel.mp4'
 	};
 
-	const showcaseVideos = [
-		{ label: 'Operations Video', src: SHOWCASE_VIDEOS.operations },
-	];
+	const showcaseVideos = [{ label: 'Operations Video', src: SHOWCASE_VIDEOS.operations }];
 
 	/** Track showcase clips that fail browser decode (common with iOS HEVC screen recordings) */
 	let showcaseVideoErrors = $state<Record<string, boolean>>({});
@@ -74,7 +75,12 @@
 		showcaseVideoErrors[label] = true;
 	}
 
-	const heroTitleLines = ['Security', 'Services Provider', 'Professional', 'Dependable Experienced'];
+	const heroTitleLines = [
+		'Security',
+		'Services Provider',
+		'Professional',
+		'Dependable Experienced'
+	];
 
 	let heroVideo: HTMLVideoElement | null = null;
 
@@ -163,8 +169,7 @@
 	];
 
 	const galleryLayoutClasses: Record<string, string> = {
-		featured:
-			'col-span-2 aspect-video lg:col-span-2 lg:row-span-2 lg:aspect-auto lg:min-h-[28rem]',
+		featured: 'col-span-2 aspect-video lg:col-span-2 lg:row-span-2 lg:aspect-auto lg:min-h-[28rem]',
 		default: 'aspect-[4/3]',
 		'wide-mobile': 'col-span-2 aspect-[4/3] sm:col-span-1 lg:col-span-1'
 	};
@@ -203,7 +208,7 @@
 		></div>
 
 		<div
-			class="relative z-10 mx-auto flex w-[min(100%-1rem,82rem)] flex-col justify-between pt-40 pb-0 sm:pt-44 md:pt-48 lg:pt-[12.5rem] md:pb-0"
+			class="relative z-10 mx-auto flex w-[min(100%-1rem,82rem)] flex-col justify-between pt-40 pb-0 sm:pt-44 md:pt-48 md:pb-0 lg:pt-[12.5rem]"
 		>
 			<div class="mb-4 w-full border-t border-white/25 sm:mb-5 md:mb-6" aria-hidden="true"></div>
 			<div
@@ -226,9 +231,10 @@
 						{/each}
 					</h1>
 					<p
-						class="mt-6 max-w-md text-pretty text-base leading-relaxed text-stone-200/95 md:max-w-xl md:text-lg"
+						class="mt-6 max-w-md text-base leading-relaxed text-pretty text-stone-200/95 md:max-w-xl md:text-lg"
 					>
-						Providing Site Security, Executive Protection, K9, and Security Training. Decades of Industry Experience.
+						Providing Site Security, Executive Protection, K9, and Security Training. Decades of
+						Industry Experience.
 					</p>
 					<div class="mt-8 flex flex-wrap items-center gap-3 md:mt-10">
 						<a href="/services" class="btn-primary">Discover Our Services</a>
@@ -330,13 +336,22 @@
 			{#each serviceCards as service}
 				<a href={service.href} class="group section-card flex h-full flex-col bg-white">
 					<div
-						class="flex min-h-40 items-end justify-between bg-[linear-gradient(135deg,#191b1f,#2a2e35)] p-5 text-white"
+						class="bg-brand-black relative flex min-h-40 items-end justify-between overflow-hidden p-5 text-white"
 					>
-						<p class="font-display max-w-[9ch] text-3xl leading-none font-bold uppercase">
+						<img
+							src={service.image}
+							alt=""
+							class="absolute inset-0 h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-105 group-hover:opacity-85"
+							loading="lazy"
+						/>
+						<div
+							class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/10"
+						></div>
+						<p class="font-display relative max-w-[9ch] text-3xl leading-none font-bold uppercase">
 							{service.title}
 						</p>
 						<i
-							class={`fas ${service.icon} text-brand-red-bright text-3xl transition group-hover:scale-105`}
+							class={`fas ${service.icon} text-brand-red-bright relative text-3xl transition group-hover:scale-105`}
 						></i>
 					</div>
 					<div class="flex flex-1 flex-col px-5 py-5">
@@ -377,7 +392,7 @@
 		<div class="grid grid-cols-2 gap-3 lg:grid-cols-3">
 			{#each gallerySlots as slot (slot.label)}
 				<div
-					class={`group relative flex items-end overflow-hidden rounded-xl border border-white/8 bg-brand-panel ${galleryLayoutClasses[slot.layout]}`}
+					class={`group bg-brand-panel relative flex items-end overflow-hidden rounded-xl border border-white/8 ${galleryLayoutClasses[slot.layout]}`}
 				>
 					<!-- gallerySlots: photo background from CDN -->
 					<div
@@ -392,13 +407,13 @@
 					<div class={`relative z-10 w-full ${slot.featured ? 'px-6 py-5' : 'px-4 py-4'}`}>
 						{#if slot.featured}
 							<span
-								class="font-display inline-block border border-brand-red/60 bg-brand-red/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-brand-red-bright"
+								class="font-display border-brand-red/60 bg-brand-red/15 text-brand-red-bright inline-block border px-2.5 py-1 text-[10px] font-bold tracking-[0.18em] uppercase"
 							>
 								Featured
 							</span>
 						{/if}
 						<p
-							class={`font-display font-extrabold uppercase text-white ${slot.featured ? 'mt-2 text-3xl' : 'text-xl'}`}
+							class={`font-display font-extrabold text-white uppercase ${slot.featured ? 'mt-2 text-3xl' : 'text-xl'}`}
 						>
 							{slot.label}
 						</p>
@@ -429,9 +444,7 @@
 				class="mt-6 overflow-hidden rounded-xl border border-dashed border-stone-300 bg-white/70"
 			>
 				<div class="border-b border-stone-200 bg-white/50 px-5 py-3">
-					<p
-						class="font-display text-xs font-bold uppercase tracking-[0.16em] text-stone-500"
-					>
+					<p class="font-display text-xs font-bold tracking-[0.16em] text-stone-500 uppercase">
 						Upcoming courses
 					</p>
 				</div>
@@ -443,7 +456,7 @@
 							<i class="fas fa-graduation-cap text-brand-red shrink-0"></i>
 							<p class="text-sm font-medium text-stone-800">{item}</p>
 							<span
-								class="ml-auto rounded-full bg-stone-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-stone-400"
+								class="ml-auto rounded-full bg-stone-100 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.1em] text-stone-400 uppercase"
 								>Coming soon</span
 							>
 						</div>
@@ -452,7 +465,7 @@
 						class="flex items-center justify-center gap-2 rounded-lg border border-dashed border-stone-200 px-4 py-4 text-stone-400"
 					>
 						<i class="fas fa-rotate text-sm"></i>
-						<p class="text-xs font-semibold uppercase tracking-[0.12em]">
+						<p class="text-xs font-semibold tracking-[0.12em] uppercase">
 							Course catalog — dynamically loaded
 						</p>
 					</div>
@@ -483,9 +496,7 @@
 
 <!-- ─── Video Showcase ─────────────────────────────────────────── -->
 <section class="bg-brand-black py-14">
-	<div
-		class="site-wrap grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center"
-	>
+	<div class="site-wrap grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
 		<!-- Copy -->
 		<div>
 			<p class="eyebrow">See Us in Action</p>
@@ -511,10 +522,10 @@
 		<!-- showcaseVideos: CDN-hosted showcase clips (H.264 required for Chrome/Firefox) -->
 		<div class="grid gap-3">
 			{#each showcaseVideos as video (video.label)}
-				<figure class="overflow-hidden rounded-xl border border-white/10 bg-brand-panel">
+				<figure class="bg-brand-panel overflow-hidden rounded-xl border border-white/10">
 					{#if showcaseVideoErrors[video.label]}
 						<div
-							class="flex aspect-video flex-col items-center justify-center gap-3 bg-brand-panel px-6 text-center"
+							class="bg-brand-panel flex aspect-video flex-col items-center justify-center gap-3 px-6 text-center"
 						>
 							<i class="fas fa-video-slash text-3xl text-stone-500"></i>
 							<p class="text-sm text-stone-400">
@@ -525,7 +536,7 @@
 								href={video.src}
 								target="_blank"
 								rel="noopener noreferrer"
-								class="font-display text-brand-red-bright text-sm font-bold uppercase tracking-wider hover:text-white"
+								class="font-display text-brand-red-bright text-sm font-bold tracking-wider uppercase hover:text-white"
 							>
 								Open video file
 							</a>
@@ -545,7 +556,7 @@
 					<figcaption
 						class="border-t border-white/10 bg-[rgba(8,8,8,0.6)] px-5 py-4 backdrop-blur-sm"
 					>
-						<p class="font-display text-base font-bold uppercase text-white">{video.label}</p>
+						<p class="font-display text-base font-bold text-white uppercase">{video.label}</p>
 					</figcaption>
 				</figure>
 			{/each}
@@ -559,7 +570,7 @@
 		class="site-wrap overflow-hidden rounded-lg bg-[linear-gradient(135deg,#111214,#1c1f24)] text-white shadow-[0_18px_45px_rgba(15,23,42,0.18)]"
 	>
 		<!-- Red accent line -->
-		<div class="h-1 w-full bg-gradient-to-r from-brand-red via-brand-red-bright to-brand-red"></div>
+		<div class="from-brand-red via-brand-red-bright to-brand-red h-1 w-full bg-gradient-to-r"></div>
 		<div
 			class="grid gap-6 px-6 py-8 md:px-10 md:py-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end"
 		>
