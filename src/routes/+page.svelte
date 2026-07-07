@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { courseApi, type Course } from '$lib/api/course';
 
 	const serviceCards = [
 		{
@@ -39,18 +40,6 @@
 		{ value: 'Security Training', label: 'State Licensed Training' }
 	];
 
-	const trainingItems = [
-		// TODO: Update this with the actual training items from /courses
-		'Crisis Medicine TC2 / Stop the Bleed',
-		'Crowd Management & Critical Incident Response',
-		'Tennessee Armed Guard License Certification',
-		'Advanced Weapon Certifications',
-		'In-Custody Subject Management / Protective Methodology',
-		'Emergency Communication & Site Control',
-		'Surveillance, Monitoring & Observation',
-		'SAPS Executive Protocol & Procedure'
-	];
-
 	const HERO_VIDEO_SRC = 'https://saps.simplesaasllc.com/SAPS%20Reel.mp4';
 
 	const GALLERY_PHOTOS = {
@@ -70,9 +59,49 @@
 
 	/** Track showcase clips that fail browser decode (common with iOS HEVC screen recordings) */
 	let showcaseVideoErrors = $state<Record<string, boolean>>({});
+	let trainingCourses = $state<Course[]>([]);
+	let trainingCoursesLoading = $state(true);
+	let trainingCoursesError = $state('');
 
 	function handleShowcaseVideoError(label: string) {
 		showcaseVideoErrors[label] = true;
+	}
+
+	async function loadTrainingCourses() {
+		try {
+			trainingCourses = await courseApi.getCourses();
+			trainingCoursesError = '';
+		} catch (err) {
+			trainingCoursesError =
+				err instanceof Error ? err.message : 'Unable to load upcoming courses.';
+		} finally {
+			trainingCoursesLoading = false;
+		}
+	}
+
+	function getHomepageCourses(limit: number) {
+		return [...trainingCourses]
+			.sort((a, b) => {
+				const aSchedule = courseApi.getNextSchedule(a);
+				const bSchedule = courseApi.getNextSchedule(b);
+				const aTime = aSchedule
+					? new Date(aSchedule.start_date).getTime()
+					: Number.MAX_SAFE_INTEGER;
+				const bTime = bSchedule
+					? new Date(bSchedule.start_date).getTime()
+					: Number.MAX_SAFE_INTEGER;
+				return aTime - bTime;
+			})
+			.slice(0, limit);
+	}
+
+	function getCourseMeta(course: Course) {
+		const nextSchedule = courseApi.getNextSchedule(course);
+		if (nextSchedule) {
+			return `${courseApi.formatDate(nextSchedule.start_date)} · ${course.location || 'Location TBA'}`;
+		}
+
+		return course.location || 'Schedule TBA';
 	}
 
 	const heroTitleLines = [
@@ -85,6 +114,8 @@
 	let heroVideo: HTMLVideoElement | null = null;
 
 	onMount(() => {
+		void loadTrainingCourses();
+
 		if (!heroVideo) return;
 
 		let cancelled = false;
@@ -266,17 +297,44 @@
 							Upcoming Training Courses
 						</p>
 						<ul class="grid gap-2">
-							{#each trainingItems.slice(0, 4) as item (item)}
+							{#if trainingCoursesLoading}
+								{#each Array.from({ length: 3 }) as _, i (i)}
+									<li
+										class="flex items-start gap-2.5 rounded-lg border border-white/8 bg-white/[0.04] px-3 py-2.5 text-sm leading-snug text-stone-300"
+									>
+										<i
+											class="fas fa-circle-notch text-brand-red-bright mt-0.5 shrink-0 animate-spin text-xs"
+										></i>
+										<span>Loading course catalog</span>
+									</li>
+								{/each}
+							{:else if trainingCoursesError}
 								<li
-									class="flex items-start gap-2.5 rounded-lg border border-white/8 bg-white/[0.04] px-3 py-2.5 text-sm leading-snug text-stone-200"
+									class="flex items-start gap-2.5 rounded-lg border border-red-400/25 bg-red-500/10 px-3 py-2.5 text-sm leading-snug text-red-100"
 								>
-									<i class="fas fa-check text-brand-red-bright mt-0.5 shrink-0 text-xs"></i>
-									<span>{item}</span>
+									<i class="fas fa-triangle-exclamation mt-0.5 shrink-0 text-xs"></i>
+									<span>Course catalog is unavailable. Open the full list to retry.</span>
 								</li>
-							{/each}
+							{:else if trainingCourses.length === 0}
+								<li
+									class="flex items-start gap-2.5 rounded-lg border border-white/8 bg-white/[0.04] px-3 py-2.5 text-sm leading-snug text-stone-300"
+								>
+									<i class="fas fa-calendar text-brand-red-bright mt-0.5 shrink-0 text-xs"></i>
+									<span>No courses are currently listed.</span>
+								</li>
+							{:else}
+								{#each getHomepageCourses(4) as course (course.id)}
+									<li
+										class="flex items-start gap-2.5 rounded-lg border border-white/8 bg-white/[0.04] px-3 py-2.5 text-sm leading-snug text-stone-200"
+									>
+										<i class="fas fa-check text-brand-red-bright mt-0.5 shrink-0 text-xs"></i>
+										<span>{course.title}</span>
+									</li>
+								{/each}
+							{/if}
 						</ul>
 						<a
-							href="/training"
+							href="/courses"
 							class="font-display text-brand-red-bright inline-flex items-center gap-2 text-sm font-bold tracking-wider uppercase hover:text-white"
 						>
 							Full Course list
@@ -427,7 +485,6 @@
 <!-- ─── Training + Additional Services ────────────────────────── -->
 <section class="py-10">
 	<div class="site-wrap grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(300px,0.8fr)]">
-		<!-- Training: placeholder for dynamic content -->
 		<div class="section-card-light p-6 md:p-8">
 			<p class="eyebrow">Professional Security Training</p>
 			<h2 class="section-heading mt-3">Field-focused security training</h2>
@@ -439,36 +496,59 @@
 				</p>
 			</div>
 
-			<!-- Dynamic training course placeholder -->
-			<div
-				class="mt-6 overflow-hidden rounded-xl border border-dashed border-stone-300 bg-white/70"
-			>
+			<div class="mt-6 overflow-hidden rounded-xl border border-stone-300 bg-white">
 				<div class="border-b border-stone-200 bg-white/50 px-5 py-3">
 					<p class="font-display text-xs font-bold tracking-[0.16em] text-stone-500 uppercase">
 						Upcoming courses
 					</p>
 				</div>
 				<div class="grid gap-2 p-4">
-					{#each trainingItems.slice(0, 3) as item (item)}
-						<div
-							class="flex items-center gap-3 rounded-lg border border-stone-100 bg-white px-4 py-3 opacity-40"
-						>
-							<i class="fas fa-graduation-cap text-brand-red shrink-0"></i>
-							<p class="text-sm font-medium text-stone-800">{item}</p>
-							<span
-								class="ml-auto rounded-full bg-stone-100 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.1em] text-stone-400 uppercase"
-								>Coming soon</span
+					{#if trainingCoursesLoading}
+						{#each Array.from({ length: 3 }) as _, i (i)}
+							<div
+								class="flex items-center gap-3 rounded-lg border border-stone-100 bg-white px-4 py-3"
 							>
+								<i class="fas fa-circle-notch text-brand-red shrink-0 animate-spin"></i>
+								<p class="text-sm font-medium text-stone-700">Loading course catalog</p>
+							</div>
+						{/each}
+					{:else if trainingCoursesError}
+						<div
+							class="flex items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3"
+						>
+							<i class="fas fa-triangle-exclamation shrink-0 text-red-600"></i>
+							<p class="text-sm font-medium text-red-700">{trainingCoursesError}</p>
 						</div>
-					{/each}
-					<div
-						class="flex items-center justify-center gap-2 rounded-lg border border-dashed border-stone-200 px-4 py-4 text-stone-400"
-					>
-						<i class="fas fa-rotate text-sm"></i>
-						<p class="text-xs font-semibold tracking-[0.12em] uppercase">
-							Course catalog — dynamically loaded
-						</p>
-					</div>
+					{:else if trainingCourses.length === 0}
+						<div
+							class="flex items-center gap-3 rounded-lg border border-stone-100 bg-white px-4 py-3"
+						>
+							<i class="fas fa-calendar text-brand-red shrink-0"></i>
+							<p class="text-sm font-medium text-stone-800">No courses are currently listed.</p>
+						</div>
+					{:else}
+						{#each getHomepageCourses(3) as course (course.id)}
+							<a
+								href={`/courses/${course.id}`}
+								class="group flex items-start gap-3 rounded-lg border border-stone-100 bg-white px-4 py-3 hover:border-stone-300 hover:shadow-sm"
+							>
+								<i class="fas fa-graduation-cap text-brand-red mt-0.5 shrink-0"></i>
+								<span class="min-w-0 flex-1">
+									<span
+										class="group-hover:text-brand-red block text-sm font-semibold text-stone-900"
+									>
+										{course.title}
+									</span>
+									<span
+										class="mt-1 block text-xs font-medium tracking-[0.08em] text-stone-500 uppercase"
+									>
+										{getCourseMeta(course)}
+									</span>
+								</span>
+								<i class="fas fa-arrow-right mt-1 shrink-0 text-xs text-stone-400"></i>
+							</a>
+						{/each}
+					{/if}
 				</div>
 			</div>
 
