@@ -51,7 +51,7 @@
 		'SAPS Executive Protocol & Procedure'
 	];
 
-	const HERO_VIDEO_SRC = 'https://saps.simplesaasllc.com/herobackground.mp4';
+	const HERO_VIDEO_SRC = 'https://saps.simplesaasllc.com/SAPS%20Reel.mp4';
 
 	const GALLERY_PHOTOS = {
 		fieldOperations: 'https://saps.simplesaasllc.com/Photo%207.jpeg',
