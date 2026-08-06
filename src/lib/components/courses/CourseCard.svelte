@@ -68,7 +68,12 @@
             </div>
         </div>
 
-        {#if courseApi.hasLimitedEnrollment(course)}
+        {#if (course.class_schedules ?? []).length === 0}
+            <div class="rounded-2xl border border-stone-900/10 bg-white/70 p-4">
+                <p class="font-display text-xl font-bold uppercase tracking-[0.05em] text-stone-900">Availability</p>
+                <p class="mt-1 text-sm text-stone-600">No Classes Scheduled</p>
+            </div>
+        {:else if courseApi.hasLimitedEnrollment(course)}
             {@const nextSchedule = courseApi.getNextSchedule(course)}
             {#if nextSchedule}
                 <div class="rounded-2xl border border-stone-900/10 bg-white/70 p-4">

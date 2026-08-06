@@ -17,6 +17,8 @@
         onToggleAllSchedules: () => void;
         onAddToCart: () => void;
     } = $props();
+
+    const schedules = $derived(course.class_schedules ?? []);
 </script>
 
 <section class="pt-10 md:pt-14">
@@ -68,9 +70,9 @@
 
             <div class="mt-8 rounded-[1.25rem] border border-stone-900/10 bg-stone-950 p-6 text-white">
                 <p class="eyebrow">Select Session</p>
-                {#if course.class_schedules && course.class_schedules.length > 0}
+                {#if schedules.length > 0}
                     <div class="mt-4 grid gap-3">
-                        {#each course.class_schedules.slice(0, showAllSchedules ? course.class_schedules.length : 3) as schedule}
+                        {#each schedules.slice(0, showAllSchedules ? schedules.length : 3) as schedule}
                             <button
                                 type="button"
                                 class={`rounded-[1rem] border p-4 text-left transition ${
@@ -89,11 +91,13 @@
                         {/each}
                     </div>
 
-                    {#if course.class_schedules.length > 3}
+                    {#if schedules.length > 3}
                         <button type="button" class="mt-4 text-sm font-semibold uppercase tracking-[0.14em] text-brand-red-bright" onclick={onToggleAllSchedules}>
-                            {showAllSchedules ? 'Show Fewer Sessions' : `Show All ${course.class_schedules.length} Sessions`}
+                            {showAllSchedules ? 'Show Fewer Sessions' : `Show All ${schedules.length} Sessions`}
                         </button>
                     {/if}
+                {:else}
+                    <p class="mt-4 text-sm text-stone-300">No Classes Scheduled</p>
                 {/if}
 
                 <div class="mt-6 rounded-[1rem] border border-white/10 bg-white/[0.04] p-4">
@@ -128,7 +132,7 @@
             <div class="section-card p-6">
                 <p class="eyebrow">Schedule Overview</p>
                 <div class="mt-4 grid gap-3">
-                    {#each course.class_schedules as schedule}
+                    {#each schedules as schedule}
                         <div class="rounded-[1rem] border border-white/10 bg-white/[0.03] p-4">
                             <p class="font-display text-2xl font-bold uppercase tracking-[0.04em] text-white">
                                 {formatDateRange(schedule.start_date, schedule.end_date)}
@@ -138,6 +142,8 @@
                                 {schedule.unlimited_seats ? 'Unlimited enrollment' : `${schedule.available_seats} seats available`}
                             </p>
                         </div>
+                    {:else}
+                        <p class="text-sm text-stone-300">No Classes Scheduled</p>
                     {/each}
                 </div>
             </div>

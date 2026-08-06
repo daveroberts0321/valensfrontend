@@ -1,0 +1,14 @@
+# robots.txt for tnsaps.com (SvelteKit)
+User-agent: *
+Allow: /
+
+# Authenticated / utility surfaces
+Disallow: /auth/
+Disallow: /studentdashboard
+Disallow: /student/
+Disallow: /stream/
+Disallow: /cart/
+Disallow: /enrollment/
+Disallow: /courses/singlepagelist
+
+Sitemap: https://tnsaps.com/sitemap.xml

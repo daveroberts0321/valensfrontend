@@ -20,7 +20,13 @@ export const load: PageServerLoad = async ({ fetch }) => {
 
 	const coursesData = (await response.json()) as CoursesResponse;
 
+	// Normalize null schedules from backend so the page never crashes on missing arrays
+	const courses = (coursesData.classes ?? []).map((course) => ({
+		...course,
+		class_schedules: course.class_schedules ?? []
+	}));
+
 	return {
-		courses: coursesData.classes
+		courses
 	};
 };

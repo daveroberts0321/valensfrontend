@@ -58,8 +58,8 @@
 		},
 		{
 			state: 'Florida',
-			type: 'Class "B" Security Agency',
-			license: 'License #B3400481'
+			type: 'Class DS Security Agency',
+			license: 'Class DS License DS3600003'
 		},
 		{
 			state: 'Insurance',

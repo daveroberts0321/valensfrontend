@@ -62,7 +62,11 @@ export class CourseApiService {
         }
 
         const data: ApiResponse = await response.json();
-        return data.classes;
+        // Normalize null schedules from backend (Go nil slice → JSON null)
+        return (data.classes ?? []).map((course) => ({
+            ...course,
+            class_schedules: course.class_schedules ?? []
+        }));
     }
 
     /**
@@ -78,7 +82,12 @@ export class CourseApiService {
             throw new Error(`Failed to fetch course: ${response.status}`);
         }
         
-        return await response.json();
+        const course: Course = await response.json();
+        // Normalize null schedules from backend (Go nil slice → JSON null)
+        return {
+            ...course,
+            class_schedules: course.class_schedules ?? []
+        };
     }
 
     /**
@@ -87,7 +96,7 @@ export class CourseApiService {
      * @returns boolean - True if course has limited enrollment
      */
     hasLimitedEnrollment(course: Course): boolean {
-        return course.class_schedules.some(schedule => !schedule.unlimited_seats);
+        return (course.class_schedules ?? []).some(schedule => !schedule.unlimited_seats);
     }
 
     /**
@@ -97,7 +106,7 @@ export class CourseApiService {
      */
     getNextSchedule(course: Course): ClassSchedule | null {
         const now = new Date();
-        const futureSchedules = course.class_schedules
+        const futureSchedules = (course.class_schedules ?? [])
             .filter(schedule => new Date(schedule.start_date) > now)
             .sort((a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime());
         

@@ -12,7 +12,7 @@
 			<div class="grid gap-1 text-sm tracking-[0.12em] text-stone-300 uppercase">
 				<p>Tennessee License: 13702</p>
 				<p>Alabama License: 00531</p>
-				<p>Florida License: B3400481</p>
+				<p>Florida License: Class DS License DS3600003</p>
 			</div>
 			<a href="/contact" class="btn-primary">Request Consultation</a>
 		</div>

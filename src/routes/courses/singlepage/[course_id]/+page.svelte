@@ -8,7 +8,8 @@
 	let { data, form } = $props();
 
 	const course: Course = data.course;
-	const scheduleRequired = course.class_schedules.length > 0;
+	const schedules = course.class_schedules ?? [];
+	const scheduleRequired = schedules.length > 0;
 	const metaDescription = (
 		course.short_description ||
 		`${course.title} security training from SAPS. Register online with secure checkout.`
@@ -16,7 +17,7 @@
 		.replace(/<[^>]*>/g, '')
 		.slice(0, 155);
 
-	let selectedSchedule = $state<ClassSchedule | null>(course.class_schedules[0] ?? null);
+	let selectedSchedule = $state<ClassSchedule | null>(schedules[0] ?? null);
 	let showAllSchedules = $state(false);
 	let ticketId = $state('');
 	let transactionData = $state('');
@@ -332,20 +333,46 @@
 
 <section class="bg-brand-sand border-b border-slate-200">
 	<div class="site-wrap grid gap-6 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,0.48fr)]">
-		<div class="section-card bg-white p-6 md:p-8">
-			<p class="eyebrow">Course Brief</p>
+		<div class="space-y-6">
+			<!-- singlepage: course thumbnail -->
 			<div
-				class="prose prose-stone mt-4 max-w-none prose-headings:font-display prose-headings:uppercase prose-headings:tracking-[0.04em] prose-p:leading-7"
+				class="section-card relative aspect-[16/10] overflow-hidden bg-[linear-gradient(135deg,rgba(199,7,5,0.8),rgba(16,16,16,0.95))]"
 			>
-				{@html course.long_description || course.short_description}
+				{#if course.thumbnail_url}
+					<img
+						src={course.thumbnail_url}
+						alt={course.title}
+						class="h-full w-full object-cover object-center"
+						onerror={(e) => {
+							const target = e.currentTarget as HTMLImageElement;
+							const fallback = target.nextElementSibling as HTMLElement;
+							target.style.display = 'none';
+							if (fallback) fallback.style.display = 'flex';
+						}}
+					/>
+				{/if}
+				<div
+					class={`absolute inset-0 items-center justify-center ${course.thumbnail_url ? 'hidden' : 'flex'}`}
+				>
+					<i class="fas fa-graduation-cap text-6xl text-white"></i>
+				</div>
+			</div>
+
+			<div class="section-card bg-white p-6 md:p-8">
+				<p class="eyebrow">Course Brief</p>
+				<div
+					class="prose prose-stone mt-4 max-w-none prose-headings:font-display prose-headings:uppercase prose-headings:tracking-[0.04em] prose-p:leading-7"
+				>
+					{@html course.long_description || course.short_description}
+				</div>
 			</div>
 		</div>
 
 		<div class="section-card bg-white p-6 md:p-8">
 			<p class="eyebrow">Select Class</p>
-			{#if course.class_schedules.length > 0}
+			{#if schedules.length > 0}
 				<div class="mt-4 grid gap-3">
-					{#each course.class_schedules.slice(0, showAllSchedules ? course.class_schedules.length : 4) as schedule}
+					{#each schedules.slice(0, showAllSchedules ? schedules.length : 4) as schedule}
 						<button
 							type="button"
 							class={`rounded-md border p-4 text-left transition ${
@@ -367,18 +394,18 @@
 						</button>
 					{/each}
 				</div>
-				{#if course.class_schedules.length > 4}
+				{#if schedules.length > 4}
 					<button
 						type="button"
 						class="font-display text-brand-red hover:text-brand-red-bright mt-4 text-sm font-bold tracking-[0.14em] uppercase"
 						onclick={() => (showAllSchedules = !showAllSchedules)}
 					>
-						{showAllSchedules ? 'Show Fewer Sessions' : `Show All ${course.class_schedules.length} Sessions`}
+						{showAllSchedules ? 'Show Fewer Sessions' : `Show All ${schedules.length} Sessions`}
 					</button>
 				{/if}
 			{:else}
 				<div class="mt-4 rounded-md border border-brand-border bg-slate-50 p-4 text-sm leading-6 text-stone-600">
-					This course is available for online enrollment without selecting a scheduled classroom session.
+					No Classes Scheduled
 				</div>
 			{/if}
 		</div>
