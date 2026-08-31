@@ -1,218 +1,152 @@
-<!-- StreamLoginPage: Student streaming login interface (Email/Password or Magic Link) -->
+<!-- StreamLoginPage: Student streaming login interface -->
 <script lang="ts">
-  import type { PageData } from './$types';
-  import { login } from '$lib/api/auth';
-  import { goto } from '$app/navigation';
+	import type { PageData } from './$types';
+	import { login } from '$lib/api/auth';
+	import { goto } from '$app/navigation';
 
-  // StreamLoginPage: Props from server load
-  let { data } = $props<{ data: PageData }>();
+	let { data } = $props<{ data: PageData }>();
 
-  // StreamLoginPage: Form state
-  let email = $state('');
-  let password = $state('');
-  let sessionId = $state(data.sessionId);
-  let loading = $state(false);
-  let error = $state(data.error || '');
+	let email = $state('');
+	let password = $state('');
+	let sessionId = $state(data.sessionId);
+	let loading = $state(false);
+	let error = $state(data.error || '');
 
-  // StreamLoginPage: Clear error when user starts typing
-  function clearError() {
-    if (error) {
-      error = '';
-    }
-  }
+	function clearError() {
+		if (error) error = '';
+	}
 
-  // StreamLoginPage: Handle email/password login
-  async function handleLogin() {
-    if (!email.trim()) {
-      error = 'Please enter your email address';
-      return;
-    }
+	async function handleLogin() {
+		if (!email.trim()) {
+			error = 'Please enter your email address';
+			return;
+		}
 
-    if (!password.trim()) {
-      error = 'Please enter your password';
-      return;
-    }
+		if (!password.trim()) {
+			error = 'Please enter your password';
+			return;
+		}
 
-    // StreamLoginPage: Validate email format
-    const emailRegex = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-    if (!emailRegex.test(email)) {
-      error = 'Please enter a valid email address';
-      return;
-    }
+		if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+			error = 'Please enter a valid email address';
+			return;
+		}
 
-    // StreamLoginPage: Validate sessionId is present
-    if (!sessionId || !sessionId.trim()) {
-      error = 'Session ID is missing. Please access this page through a valid class link.';
-      return;
-    }
+		if (!sessionId?.trim()) {
+			error = 'Session ID is missing. Please access this page through a valid class link.';
+			return;
+		}
 
-    loading = true;
-    error = '';
+		loading = true;
+		error = '';
 
-    try {
-      await login({
-        email: email.trim(),
-        password: password,
-        auth_type: 'json'
-      });
+		try {
+			await login({
+				email: email.trim(),
+				password,
+				auth_type: 'json'
+			});
 
-      // StreamLoginPage: Redirect to classroom after successful login
-      goto(`/stream/classroom/${sessionId}`);
-    } catch (err) {
-      error = err instanceof Error ? err.message : 'Login failed. Please check your credentials.';
-    } finally {
-      loading = false;
-    }
-  }
+			goto(`/stream/classroom/${sessionId}`);
+		} catch (err) {
+			error = err instanceof Error ? err.message : 'Login failed. Please check your credentials.';
+		} finally {
+			loading = false;
+		}
+	}
 </script>
 
 <svelte:head>
-  <title>{data.title}</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+	<title>{data.title}</title>
 </svelte:head>
 
-<!-- StreamLoginPage: Main login container -->
-<div class="container mt-5">
-  <div class="row justify-content-center">
-    <div class="col-12 col-md-6 col-lg-4">
-      <!-- StreamLoginPage: Login card -->
-      <div class="card shadow">
-        <div class="card-header bg-primary text-white text-center">
-          <h4 class="mb-0">
-            <i class="bi bi-person-circle me-2"></i>
-            Student Login
-          </h4>
-          <p class="mb-0 mt-2">Login to join your class session</p>
-        </div>
+<section class="border-b border-slate-200 bg-brand-sand">
+	<div class="site-wrap grid gap-6 py-10 md:py-14 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-end">
+		<div>
+			<p class="eyebrow">Student Access</p>
+			<h1 class="section-heading mt-2">Class Login</h1>
+			<p class="mt-3 max-w-2xl text-sm leading-6 text-slate-600 md:text-base">
+				Log in with the student account connected to your enrollment to unlock the live stream and slides.
+			</p>
+		</div>
+		<aside class="rounded-lg border border-black bg-brand-black p-5 text-white shadow-[0_18px_40px_rgba(17,18,20,0.16)]">
+			<p class="font-display text-xs font-bold tracking-[0.16em] text-brand-red-bright uppercase">
+				Session
+			</p>
+			<p class="mt-3 break-all font-mono text-xs leading-5 text-stone-300">{sessionId}</p>
+		</aside>
+	</div>
+</section>
 
-        <div class="card-body p-4">
-            <!-- StreamLoginPage: Error display -->
-            {#if error}
-              <div class="alert alert-danger" role="alert">
-                <i class="bi bi-exclamation-triangle me-2"></i>
-                {error}
-              </div>
-            {/if}
+<section class="site-wrap py-8 md:py-10">
+	<div class="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+		<div class="section-card">
+			<div class="border-b border-slate-200 bg-white px-6 py-5 md:px-8">
+				<p class="eyebrow">Credentials</p>
+				<h2 class="mt-2 text-4xl leading-none font-extrabold">Join Classroom</h2>
+			</div>
+			<div class="p-6 md:p-8">
+				{#if error}
+					<div class="status-panel mb-5 border-red-300 bg-red-50 text-red-800" role="alert">
+						{error}
+					</div>
+				{/if}
 
-            <!-- StreamLoginPage: Email/Password Login Form -->
-            <form onsubmit={(e) => { e.preventDefault(); handleLogin(); }}>
-              <!-- StreamLoginPage: Email input -->
-              <div class="mb-3">
-                <label for="email" class="form-label">
-                  <i class="bi bi-envelope me-1"></i>
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  class="form-control form-control-lg"
-                  bind:value={email}
-                  oninput={clearError}
-                  placeholder="Enter your email address"
-                  autocomplete="email"
-                  disabled={loading}
-                  required
-                />
-              </div>
+				<form class="grid gap-5" onsubmit={(event) => { event.preventDefault(); handleLogin(); }}>
+					<div class="grid gap-2">
+						<label for="email" class="field-label">Email Address</label>
+						<input
+							type="email"
+							id="email"
+							class="field-input"
+							bind:value={email}
+							oninput={clearError}
+							placeholder="you@example.com"
+							autocomplete="email"
+							disabled={loading}
+							required
+						/>
+					</div>
 
-              <!-- StreamLoginPage: Password input -->
-              <div class="mb-4">
-                <label for="password" class="form-label">
-                  <i class="bi bi-lock me-1"></i>
-                  Password
-                </label>
-                <input
-                  type="password"
-                  id="password"
-                  class="form-control form-control-lg"
-                  bind:value={password}
-                  oninput={clearError}
-                  onkeydown={(e) => e.key === 'Enter' && handleLogin()}
-                  placeholder="Enter your password"
-                  autocomplete="current-password"
-                  disabled={loading}
-                  required
-                />
-              </div>
+					<div class="grid gap-2">
+						<label for="password" class="field-label">Password</label>
+						<input
+							type="password"
+							id="password"
+							class="field-input"
+							bind:value={password}
+							oninput={clearError}
+							onkeydown={(event) => event.key === 'Enter' && handleLogin()}
+							placeholder="Enter password"
+							autocomplete="current-password"
+							disabled={loading}
+							required
+						/>
+					</div>
 
-              <!-- StreamLoginPage: Submit button -->
-              <button
-                type="submit"
-                class="btn btn-primary btn-lg w-100"
-                disabled={loading || !email.trim() || !password.trim()}
-              >
-                {#if loading}
-                  <span class="spinner-border spinner-border-sm me-2" role="status"></span>
-                  Logging in...
-                {:else}
-                  <i class="bi bi-box-arrow-in-right me-2"></i>
-                  Login
-                {/if}
-              </button>
-            </form>
-        </div>
+					<button type="submit" class="btn-primary min-h-12 w-full" disabled={loading || !email.trim() || !password.trim()}>
+						{#if loading}
+							<span class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" role="status"></span>
+							Logging In...
+						{:else}
+							<i class="fas fa-right-to-bracket"></i>
+							Login
+						{/if}
+					</button>
+				</form>
+			</div>
+		</div>
 
-        <!-- StreamLoginPage: Footer with help -->
-        <div class="card-footer text-center text-muted">
-          <small>
-            <i class="bi bi-question-circle me-1"></i>
-            Need help? Contact your instructor or administrator
-          </small>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<style>
-  /* StreamLoginPage: Custom styles */
-  .card {
-    border: none;
-    border-radius: 12px;
-  }
-
-  .card-header {
-    border-radius: 12px 12px 0 0 !important;
-    border: none;
-  }
-
-  .form-control:focus {
-    border-color: #0d6efd;
-    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
-  }
-
-  .form-control-lg {
-    padding: 0.75rem 1rem;
-    font-size: 1.1rem;
-  }
-
-  .btn-primary {
-    border-radius: 8px;
-    font-weight: 500;
-  }
-
-  .btn-lg {
-    padding: 0.85rem 1.5rem;
-  }
-
-  .btn-primary:disabled {
-    opacity: 0.6;
-  }
-
-  .alert {
-    border-radius: 8px;
-    border: none;
-  }
-
-  /* StreamLoginPage: Mobile optimizations */
-  @media (max-width: 768px) {
-    .container {
-      padding: 1rem;
-    }
-
-    .card-body {
-      padding: 1.5rem;
-    }
-  }
-</style>
+		<aside class="section-card-light p-5 md:p-6">
+			<p class="eyebrow">Access Support</p>
+			<h2 class="mt-2 text-3xl leading-none font-extrabold">Enrollment Check</h2>
+			<p class="mt-3 text-sm leading-6 text-slate-600">
+				The classroom opens only for the student account connected to the course purchase or enrollment record.
+			</p>
+			<div class="mt-5 grid gap-3">
+				<a href="/auth/forgot-password" class="btn-secondary w-full text-sm"><i class="fas fa-key"></i>Reset Password</a>
+				<a href="/contact" class="btn-secondary w-full text-sm"><i class="fas fa-envelope"></i>Contact Support</a>
+			</div>
+		</aside>
+	</div>
+</section>

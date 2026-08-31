@@ -88,9 +88,9 @@ export const load: PageServerLoad = async ({ cookies, request, fetch }) => {
             // Sessions endpoint not available
         }
 
-        // StudentDashboardServer: Fetch certifications
-        // Note: This endpoint may need to be created in the backend
-        let certifications = [];
+		// StudentDashboardServer: Fetch certifications
+		// Note: This endpoint may need to be created in the backend
+		let certifications = [];
         try {
             const certsResponse = await fetch(`${BACKEND_URL}/backendapi/student/certifications`, {
                 headers: {
@@ -102,17 +102,34 @@ export const load: PageServerLoad = async ({ cookies, request, fetch }) => {
                 const certsData = await certsResponse.json();
                 certifications = certsData.certifications || certsData || [];
             }
-        } catch {
-            // Certifications endpoint not available
-        }
+		} catch {
+			// Certifications endpoint not available
+		}
 
-        return {
-            user: authData.user,
-            enrollments,
-            activeSessions,
-            certifications,
-            title: 'Student Dashboard - SAPS'
-        };
+		let messages = [];
+		try {
+			const messagesResponse = await fetch(`${BACKEND_URL}/backendapi/student/messages`, {
+				headers: {
+					'Cookie': `${AUTH_COOKIE_NAME}=${authToken}`,
+					'Content-Type': 'application/json'
+				}
+			});
+			if (messagesResponse.ok) {
+				const messagesData = await messagesResponse.json();
+				messages = messagesData.messages || messagesData || [];
+			}
+		} catch {
+			// Messages endpoint not available
+		}
+
+		return {
+			user: authData.user,
+			enrollments,
+			activeSessions,
+			certifications,
+			messages,
+			title: 'Student Dashboard - SAPS'
+		};
     } catch (error) {
         // StudentDashboardServer: If it's a redirect, re-throw it
         if (error && typeof error === 'object' && 'status' in error) {

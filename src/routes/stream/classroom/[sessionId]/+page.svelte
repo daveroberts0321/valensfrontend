@@ -30,6 +30,7 @@
   let currentSlide = $state(0);
   let totalSlides = $state(0);
   let slideImageUrl = $state('');
+  let hlsPlayer: any = null;
   
   // ClassroomPage: Chat state (placeholder - WebSocket not yet implemented)
   let chatMessage = $state('');
@@ -45,6 +46,50 @@
   
   // ClassroomPage: Track if classroom has been initialized (prevent re-initialization loops)
   let initialized = $state(false);
+
+  function resolveMediaUrl(url: string | null | undefined): string {
+    if (!url) return '';
+    if (/^(https?:)?\/\//i.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return url;
+
+    const apiUrl = PUBLIC_BACKEND_API || 'http://127.0.0.1:3000';
+    return new URL(url, apiUrl.endsWith('/') ? apiUrl : `${apiUrl}/`).toString();
+  }
+
+  function getSessionPlaybackUrl(): string {
+    const session = sessionData?.session || {};
+    return resolveMediaUrl(
+      session.playback_url ||
+      session.playbackURL ||
+      session.PlaybackURL ||
+      session.stream_url ||
+      session.streamUrl ||
+      session.StreamURL
+    );
+  }
+
+  function getSlideUrl(slide: any): string {
+    return resolveMediaUrl(
+      slide?.image_url ||
+      slide?.imageUrl ||
+      slide?.ImageURL ||
+      slide?.url ||
+      slide?.URL
+    );
+  }
+
+  function normalizeSlideIndex(value: unknown): number {
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric) || numeric < 0) return 0;
+
+    const slideArray = sessionData?.slides?.slides || sessionData?.slideSession?.slides || [];
+    const hasZeroBasedSlide = slideArray.some((slide: any) => Number(slide?.slide_number ?? slide?.slideNumber) === 0);
+
+    if (!hasZeroBasedSlide && numeric > 0) {
+      return numeric - 1;
+    }
+
+    return numeric;
+  }
   
   // ClassroomPage: Initialize classroom when data loads (run once)
   $effect(() => {
@@ -62,23 +107,27 @@
     
     // ClassroomPage: Set up slide data from session response
     if (sessionData.slideSession) {
-      currentSlide = sessionData.slideSession.current_slide || 0;
+      currentSlide = normalizeSlideIndex(sessionData.slideSession.current_slide ?? sessionData.slideSession.currentSlide);
       totalSlides = sessionData.slideSession.total_slides || 0;
     }
     
     // Also check slides object from session data
     if (sessionData.slides) {
       if (sessionData.slides.current_slide !== undefined) {
-        currentSlide = sessionData.slides.current_slide;
+        currentSlide = normalizeSlideIndex(sessionData.slides.current_slide);
+      } else if (sessionData.slides.currentSlide !== undefined) {
+        currentSlide = normalizeSlideIndex(sessionData.slides.currentSlide);
       }
       if (sessionData.slides.total_slides !== undefined) {
         totalSlides = sessionData.slides.total_slides;
+      } else if (sessionData.slides.totalSlides !== undefined) {
+        totalSlides = sessionData.slides.totalSlides;
       }
       // Set up slides array
       if (sessionData.slides.slides && sessionData.slides.slides.length > 0) {
         const slideArray = sessionData.slides.slides;
         if (slideArray[currentSlide]) {
-          slideImageUrl = slideArray[currentSlide].image_url || slideArray[currentSlide].ImageURL || '';
+          slideImageUrl = getSlideUrl(slideArray[currentSlide]);
         }
       }
     }
@@ -122,20 +171,20 @@
         
         // Handle initial slide state
         if (message.type === 'slideState') {
-          currentSlide = message.slideNumber || 0;
+          currentSlide = normalizeSlideIndex(message.slide_number ?? message.slideNumber);
           totalSlides = message.totalSlides || 0;
           if (message.slide_url) {
-            slideImageUrl = message.slide_url;
+            slideImageUrl = resolveMediaUrl(message.slide_url);
           } else {
             updateSlideImage();
           }
         }
         // Handle slide change from instructor
         else if (message.type === 'slideChange' || message.type === 'slide_change') {
-          currentSlide = message.slide_number || message.slideNumber || 0;
+          currentSlide = normalizeSlideIndex(message.slide_number ?? message.slideNumber);
           totalSlides = message.total_slides || message.totalSlides || 0;
           if (message.slide_url) {
-            slideImageUrl = message.slide_url;
+            slideImageUrl = resolveMediaUrl(message.slide_url);
           } else {
             updateSlideImage();
           }
@@ -163,7 +212,7 @@
   // ClassroomPage: Update video stream
   function updateVideoStream(message: any) {
     if (videoEl && message.stream_url) {
-      videoEl.src = message.stream_url;
+      videoEl.src = resolveMediaUrl(message.stream_url);
     }
   }
   
@@ -172,7 +221,7 @@
     // Check slides array from sessionData.slides.slides
     if (sessionData?.slides?.slides && sessionData.slides.slides[currentSlide]) {
       const slide = sessionData.slides.slides[currentSlide];
-      slideImageUrl = slide.image_url || slide.ImageURL || '';
+      slideImageUrl = getSlideUrl(slide);
     }
   }
   
@@ -240,10 +289,14 @@
 
   // ClassroomPage: Initialize video player when videoEl and playback URL are ready
   $effect(() => {
-    const playbackUrl = sessionData?.session?.playback_url;
+    const playbackUrl = getSessionPlaybackUrl();
     
     if (videoEl && playbackUrl && !videoInitialized) {
       videoInitialized = true;
+      if (hlsPlayer) {
+        hlsPlayer.destroy();
+        hlsPlayer = null;
+      }
       
       // ClassroomPage: Set up HLS video player
       // Safari/iOS can play HLS natively
@@ -254,6 +307,7 @@
       // Other browsers need HLS.js
       else if (typeof Hls !== 'undefined' && Hls.isSupported()) {
         const hls = new Hls();
+        hlsPlayer = hls;
         hls.loadSource(playbackUrl);
         hls.attachMedia(videoEl);
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
@@ -274,68 +328,66 @@
   // ClassroomPage: Cleanup on component destroy
   onDestroy(() => {
     if (slideSocket) slideSocket.close();
+    if (hlsPlayer) hlsPlayer.destroy();
   });
 </script>
 
 <svelte:head>
   <title>{data.title}</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
 </svelte:head>
 
 <!-- ClassroomPage: Error state -->
 {#if error}
-  <div class="container mt-5">
-    <div class="row justify-content-center">
-      <div class="col-12 col-md-6">
-        <div class="alert alert-danger text-center">
-          <i class="bi bi-exclamation-triangle" style="font-size: 2rem;"></i>
-          <h4 class="mt-3">Unable to Load Classroom</h4>
-          <p class="mb-3">{error}</p>
-          <a href="/stream" class="btn btn-primary">Return to Stream</a>
-        </div>
+  <section class="site-wrap py-8 md:py-10">
+    <div class="mx-auto max-w-xl section-card p-6 text-center md:p-10">
+      <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-md bg-red-50 text-2xl text-brand-red">
+        <i class="fas fa-triangle-exclamation"></i>
       </div>
+      <h1 class="mt-5 text-4xl leading-none font-extrabold">Unable To Load Classroom</h1>
+      <p class="mt-3 text-sm leading-6 text-slate-600">{error}</p>
+      <a href="/stream" class="btn-primary mt-6 w-full sm:w-auto">Return To Stream</a>
     </div>
-  </div>
+  </section>
 {:else if !sessionData}
   <!-- ClassroomPage: Loading state -->
-  <div class="container mt-5">
-    <div class="row justify-content-center">
-      <div class="col-12 col-md-6 text-center">
-        <div class="spinner-border text-primary mb-3" role="status"></div>
-        <h4>Loading Classroom...</h4>
-        <p class="text-muted">Please wait while we prepare your session</p>
-      </div>
+  <section class="site-wrap py-8 md:py-10">
+    <div class="mx-auto max-w-xl section-card p-6 text-center md:p-10">
+      <div class="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-slate-200 border-t-brand-red" role="status"></div>
+      <h1 class="mt-5 text-4xl leading-none font-extrabold">Loading Classroom</h1>
+      <p class="mt-3 text-sm leading-6 text-slate-600">Please wait while we prepare your session.</p>
     </div>
-  </div>
+  </section>
 {:else}
   <!-- ClassroomPage: Main classroom interface -->
-  <div class="classroom-container">
+  <div class="site-wrap py-4 md:py-6">
     <!-- ClassroomPage: Connection status indicator -->
     <div class="connection-status" class:status-connected={isConnected} class:status-disconnected={!isConnected}>
       {isConnected ? 'Connected' : 'Disconnected'}
     </div>
 
     <!-- ClassroomPage: Session header -->
-    <div class="session-header mb-4">
-      <h2 class="mb-1">{sessionData.session?.title || 'Classroom'}</h2>
-      <p class="text-muted mb-0">
-        {sessionData.session?.class_name} • Instructor: {sessionData.session?.instructor}
+    <div class="mb-4 rounded-lg border border-black bg-brand-black p-4 text-white shadow-[0_18px_40px_rgba(17,18,20,0.16)] md:p-5">
+      <p class="font-display text-xs font-bold tracking-[0.16em] text-brand-red-bright uppercase">
+        Live Classroom
+      </p>
+      <h1 class="mt-2 text-3xl leading-none font-extrabold text-white md:text-5xl">{sessionData.session?.title || 'Classroom'}</h1>
+      <p class="mt-2 text-sm leading-6 text-stone-300">
+        {sessionData.session?.class_name} <span class="text-stone-500">/</span> Instructor: {sessionData.session?.instructor}
         {#if data.isDev}
-          <span class="badge bg-warning ms-2">Development Mode</span>
+          <span class="ml-2 rounded-sm bg-brand-red px-2 py-1 text-xs font-bold tracking-[0.1em] text-white uppercase">Development Mode</span>
         {/if}
       </p>
     </div>
 
 
     <!-- ClassroomPage: Top row - Video and Slides -->
-    <div class="row mb-3">
+    <div class="grid gap-4 lg:grid-cols-2">
       <!-- ClassroomPage: Video stream (top left) -->
-      <div class="col-12 col-lg-6 mb-3">
-        <h6 class="mb-2">
-          <i class="bi bi-camera-video me-2"></i>Instructor Video
-        </h6>
+      <section class="section-card">
+        <div class="border-b border-slate-200 bg-white px-4 py-3">
+          <h2 class="text-2xl leading-none font-extrabold"><i class="fas fa-video mr-2 text-brand-red"></i>Instructor Video</h2>
+        </div>
         <div class="video-container">
           <!-- svelte-ignore a11y_media_has_caption -->
           <video 
@@ -345,22 +397,20 @@
             controls
             class="w-100 h-100"
           ></video>
-          {#if !sessionData.session?.playback_url}
-            <div class="position-absolute top-50 start-50 translate-middle text-white">
-              <div class="text-center">
-                <div class="spinner-border mb-2" role="status"></div>
-                <div>Waiting for instructor video...</div>
-              </div>
+          {#if !getSessionPlaybackUrl()}
+            <div class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-white">
+              <div class="mb-3 h-9 w-9 animate-spin rounded-full border-4 border-white/20 border-t-brand-red-bright" role="status"></div>
+              <div class="text-sm font-semibold">Waiting for instructor video...</div>
             </div>
           {/if}
         </div>
-      </div>
+      </section>
       
       <!-- ClassroomPage: Slides display (top right) -->
-      <div class="col-12 col-lg-6 mb-3">
-        <h6 class="mb-2">
-          <i class="bi bi-file-slides me-2"></i>Training Slides
-        </h6>
+      <section class="section-card">
+        <div class="border-b border-slate-200 bg-white px-4 py-3">
+          <h2 class="text-2xl leading-none font-extrabold"><i class="fas fa-file-powerpoint mr-2 text-brand-red"></i>Training Slides</h2>
+        </div>
         <div class="slide-container">
           {#if slideImageUrl}
             <img src={slideImageUrl} alt="Training Slide {currentSlide + 1}" />
@@ -368,36 +418,36 @@
               {currentSlide + 1} / {totalSlides}
             </div>
           {:else}
-            <div class="text-muted text-center">
-              <i class="bi bi-file-slides" style="font-size: 2rem;"></i>
-              <div class="mt-2">Waiting for slides...</div>
+            <div class="text-center text-slate-500">
+              <i class="fas fa-file-powerpoint text-3xl"></i>
+              <div class="mt-2 text-sm font-semibold">Waiting for slides...</div>
             </div>
           {/if}
         </div>
-      </div>
+      </section>
     </div>
 
     <!-- ClassroomPage: Bottom row - Chat and Quiz -->
-    <div class="row">
+    <div class="mt-4 grid gap-4 lg:grid-cols-2">
       <!-- ClassroomPage: Chat functionality (bottom left) -->
-      <div class="col-12 col-lg-6 mb-3">
-        <h6 class="mb-2">
-          <i class="bi bi-chat-dots me-2"></i>Class Chat
-        </h6>
+      <section class="section-card">
+        <div class="border-b border-slate-200 bg-white px-4 py-3">
+          <h2 class="text-2xl leading-none font-extrabold"><i class="fas fa-comments mr-2 text-brand-red"></i>Class Chat</h2>
+        </div>
         <div class="chat-container">
           <!-- ClassroomPage: Chat messages display -->
           <div class="chat-messages" id="chat-messages">
             {#each chatMessages as message (message.id)}
               <div class="chat-message">
                 <strong>{message.user}:</strong> {message.message}
-                <small class="text-muted d-block">
+                <small class="mt-1 block text-xs text-slate-500">
                   {message.timestamp.toLocaleTimeString()}
                 </small>
               </div>
             {/each}
             
             {#if chatMessages.length === 0}
-              <div class="text-muted text-center mt-3">
+              <div class="mt-3 text-center text-sm text-slate-500">
                 No messages yet. Start the conversation!
               </div>
             {/if}
@@ -405,56 +455,56 @@
           
           <!-- ClassroomPage: Chat input area -->
           <div class="chat-input">
-            <div class="input-group">
+            <div class="flex gap-2">
               <input 
                 type="text" 
-                class="form-control" 
+                class="field-input min-h-11 flex-1 py-2" 
                 placeholder="Type a message..."
                 bind:value={chatMessage}
                 onkeypress={handleChatKeypress}
                 maxlength="500"
               />
               <button 
-                class="btn btn-outline-primary" 
+                class="btn-primary min-h-11 px-4" 
                 type="button"
                 onclick={sendChatMessage}
                 disabled={!chatMessage.trim()}
                 aria-label="Send message"
               >
-                <i class="bi bi-send"></i>
+                <i class="fas fa-paper-plane"></i>
               </button>
             </div>
           </div>
         </div>
-      </div>
+      </section>
       
       <!-- ClassroomPage: Quiz section (bottom right) -->
-      <div class="col-12 col-lg-6 mb-3">
-        <h6 class="mb-2">
-          <i class="bi bi-clipboard-check me-2"></i>Quiz & Activities
-        </h6>
+      <section class="section-card">
+        <div class="border-b border-slate-200 bg-white px-4 py-3">
+          <h2 class="text-2xl leading-none font-extrabold"><i class="fas fa-clipboard-check mr-2 text-brand-red"></i>Quiz & Activities</h2>
+        </div>
         <div class="quiz-container">
           {#if currentQuiz && !showQuizResults}
             <!-- ClassroomPage: Active quiz display -->
             <div class="quiz-active">
-              <h6 class="text-primary mb-3">{currentQuiz.title}</h6>
+              <h3 class="mb-3 text-2xl leading-none font-extrabold">{currentQuiz.title}</h3>
               
               {#each currentQuiz.questions as question, index}
                 <div class="mb-3">
-                  <p class="fw-semibold">{index + 1}. {question.text}</p>
+                  <p class="text-sm font-semibold text-slate-800">{index + 1}. {question.text}</p>
                   
                   {#if question.type === 'multiple-choice'}
                     {#each question.options as option, optIndex}
-                      <div class="form-check">
+                      <div class="mt-2 flex items-center gap-2">
                         <input 
-                          class="form-check-input" 
+                          class="text-brand-red focus:ring-brand-red/20 h-4 w-4 border-slate-300" 
                           type="radio" 
                           name="question_{question.id}"
                           id="option_{question.id}_{optIndex}"
                           value={option}
                           onchange={() => submitQuizAnswer(question.id, option)}
                         />
-                        <label class="form-check-label" for="option_{question.id}_{optIndex}">
+                        <label class="text-sm text-slate-700" for="option_{question.id}_{optIndex}">
                           {option}
                         </label>
                       </div>
@@ -464,7 +514,7 @@
               {/each}
               
               <button 
-                class="btn btn-success w-100 mt-3"
+                class="btn-primary mt-3 w-full"
                 onclick={submitQuiz}
                 disabled={Object.keys(quizAnswers).length < currentQuiz.questions.length}
               >
@@ -473,46 +523,28 @@
             </div>
           {:else if showQuizResults}
             <!-- ClassroomPage: Quiz results display -->
-            <div class="quiz-results text-center">
-              <div class="alert alert-success">
-                <i class="bi bi-check-circle" style="font-size: 2rem;"></i>
-                <h6 class="mt-2">Quiz Submitted!</h6>
-                <p class="mb-0">Your answers have been recorded.</p>
-              </div>
+            <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-5 text-center text-emerald-800">
+              <i class="fas fa-circle-check text-3xl"></i>
+              <h3 class="mt-3 text-2xl leading-none font-extrabold">Quiz Submitted</h3>
+              <p class="mt-2 text-sm">Your answers have been recorded.</p>
             </div>
           {:else}
             <!-- ClassroomPage: No active quiz -->
-            <div class="text-muted text-center">
-              <i class="bi bi-clipboard-check" style="font-size: 2rem;"></i>
-              <div class="mt-2">No quiz available</div>
-              <small>Quizzes will appear here during the session</small>
+            <div class="text-center text-slate-500">
+              <i class="fas fa-clipboard-check text-3xl"></i>
+              <div class="mt-2 text-sm font-semibold">No quiz available</div>
+              <small class="mt-1 block">Quizzes will appear here during the session</small>
             </div>
           {/if}
         </div>
-      </div>
+      </section>
     </div>
   </div>
 {/if}
 
 <style>
-  /* ClassroomPage: Custom CSS for mobile-first design */
-  .classroom-container {
-    padding: 1rem;
-    max-width: 100vw;
-    overflow-x: hidden;
-  }
-  
-  .session-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    padding: 1.5rem;
-    border-radius: 8px;
-    margin-bottom: 1rem;
-  }
-  
   .video-container {
     background: #000;
-    border-radius: 8px;
     overflow: hidden;
     position: relative;
     aspect-ratio: 16/9;
@@ -525,10 +557,8 @@
   }
   
   .slide-container {
-    background: #f8f9fa;
-    border: 2px solid #dee2e6;
-    border-radius: 8px;
-    min-height: 200px;
+    background: #f3f4f6;
+    min-height: 220px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -553,10 +583,8 @@
   }
   
   .chat-container {
-    border: 1px solid #dee2e6;
-    border-radius: 8px;
     background: #fff;
-    height: 300px;
+    height: 320px;
     display: flex;
     flex-direction: column;
   }
@@ -564,33 +592,32 @@
   .chat-messages {
     flex: 1;
     overflow-y: auto;
-    padding: 0.5rem;
-    background: #f8f9fa;
+    padding: 1rem;
+    background: #f3f4f6;
   }
   
   .chat-message {
-    margin-bottom: 0.5rem;
-    padding: 0.25rem 0.5rem;
-    background: #e9ecef;
-    border-radius: 4px;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem;
+    background: #fff;
+    border: 1px solid #d7dbe0;
+    border-radius: 6px;
     font-size: 0.875rem;
   }
   
   .chat-message strong {
-    color: #495057;
+    color: #111214;
   }
   
   .chat-input {
-    border-top: 1px solid #dee2e6;
-    padding: 0.5rem;
+    border-top: 1px solid #d7dbe0;
+    padding: 0.75rem;
   }
   
   .quiz-container {
-    border: 1px solid #dee2e6;
-    border-radius: 8px;
     background: #fff;
     padding: 1rem;
-    height: 300px;
+    height: 320px;
     overflow-y: auto;
   }
   
@@ -598,38 +625,31 @@
     position: fixed;
     top: 10px;
     right: 10px;
-    z-index: 1000;
+    z-index: 50;
     padding: 0.5rem 1rem;
-    border-radius: 20px;
-    font-size: 0.875rem;
-    font-weight: 500;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
   
   .status-connected {
-    background: #d4edda;
-    color: #155724;
-    border: 1px solid #c3e6cb;
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
   }
   
   .status-disconnected {
-    background: #f8d7da;
-    color: #721c24;
-    border: 1px solid #f5c6cb;
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
   }
   
-  /* ClassroomPage: Mobile-specific optimizations */
   @media (max-width: 768px) {
-    .classroom-container {
-      padding: 0.5rem;
-    }
-    
     .chat-container,
     .quiz-container {
-      height: 250px;
-    }
-    
-    .video-container {
-      aspect-ratio: 4/3;
+      height: 280px;
     }
   }
 </style>

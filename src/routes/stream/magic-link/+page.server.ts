@@ -46,8 +46,11 @@ export const load: PageServerLoad = async ({ url, cookies, fetch }) => {
         const response = await fetch(validateUrl, {
             method: 'GET',
             headers: {
+                'Cookie': `${AUTH_COOKIE_NAME}=${jwtToken}`,
+                'Authorization': `Bearer ${jwtToken}`,
                 'Content-Type': 'application/json'
-            }
+            },
+            credentials: 'include'
         });
         
         if (!response.ok) {

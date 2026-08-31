@@ -11,6 +11,9 @@ const BACKEND_URL = PUBLIC_BACKEND_API || 'http://127.0.0.1:3000';
 export const load: PageServerLoad = async ({ url, cookies }) => {
     const sessionId = url.searchParams.get('sessionId');
     const error = url.searchParams.get('error');
+    const errorMessage = error === 'access_denied'
+        ? 'You are not authorized to access this class session. Please log in with the enrolled student account.'
+        : error;
 
     // StreamLoginServer: Validate session ID format (basic UUID check)
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -25,9 +28,11 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
         try {
             const response = await fetch(`${BACKEND_URL}/api/streaming/session/${sessionId}`, {
                 headers: {
+                    'Cookie': `${AUTH_COOKIE_NAME}=${authToken}`,
                     'Authorization': `Bearer ${authToken}`,
                     'Content-Type': 'application/json'
-                }
+                },
+                credentials: 'include'
             });
 
             if (response.ok) {
@@ -45,7 +50,7 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
 
     return {
         sessionId,
-        error: error || null,
+        error: errorMessage || null,
         title: 'Student Login - SAPS Streaming'
     };
 };

@@ -1,63 +1,41 @@
 <!-- MagicLinkPage: Magic link validation and redirect -->
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import type { PageData } from './$types';
-  
-  // MagicLinkPage: Props from server load
-  export let data: PageData;
-  
-  // MagicLinkPage: Component state
-  let loading = true;
-  let error = data.error || '';
+	import type { PageData } from './$types';
+
+	export let data: PageData;
+
+	let error = data.error || '';
 </script>
 
 <svelte:head>
-  <title>Validating Magic Link - SAPS Streaming</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+	<title>Validating Magic Link - SAPS Streaming</title>
 </svelte:head>
 
-<!-- MagicLinkPage: Main container -->
-<div class="container mt-5">
-  <div class="row justify-content-center">
-    <div class="col-12 col-md-6 col-lg-4">
-      <div class="card shadow">
-        <div class="card-body text-center p-5">
-          {#if error}
-            <!-- MagicLinkPage: Error display -->
-            <div class="mb-4">
-              <i class="bi bi-x-circle text-danger" style="font-size: 3rem;"></i>
-            </div>
-            <h4 class="mb-3">Magic Link Invalid</h4>
-            <p class="text-muted mb-4">{error}</p>
-            <a href="/stream" class="btn btn-primary">
-              <i class="bi bi-arrow-left me-2"></i>
-              Back to Login
-            </a>
-          {:else}
-            <!-- MagicLinkPage: Loading state -->
-            <div class="mb-4">
-              <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
-                <span class="visually-hidden">Loading...</span>
-              </div>
-            </div>
-            <h4 class="mb-3">Validating Magic Link...</h4>
-            <p class="text-muted">Please wait while we verify your access.</p>
-          {/if}
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+<section class="border-b border-slate-200 bg-brand-sand">
+	<div class="site-wrap py-10 md:py-14">
+		<p class="eyebrow">Secure Access</p>
+		<h1 class="section-heading mt-2">Magic Link</h1>
+	</div>
+</section>
 
-<style>
-  /* MagicLinkPage: Custom styles */
-  .card {
-    border: none;
-    border-radius: 12px;
-  }
-  
-  .spinner-border {
-    border-width: 0.3rem;
-  }
-</style>
+<section class="site-wrap py-8 md:py-10">
+	<div class="mx-auto max-w-xl section-card">
+		<div class="p-6 text-center md:p-10">
+			{#if error}
+				<div class="mx-auto flex h-14 w-14 items-center justify-center rounded-md bg-red-50 text-2xl text-brand-red">
+					<i class="fas fa-circle-xmark"></i>
+				</div>
+				<h2 class="mt-5 text-4xl leading-none font-extrabold">Link Invalid</h2>
+				<p class="mt-3 text-sm leading-6 text-slate-600">{error}</p>
+				<a href="/stream" class="btn-primary mt-6 w-full sm:w-auto">
+					<i class="fas fa-arrow-left"></i>
+					Back to Class Access
+				</a>
+			{:else}
+				<div class="mx-auto h-14 w-14 animate-spin rounded-full border-4 border-slate-200 border-t-brand-red"></div>
+				<h2 class="mt-5 text-4xl leading-none font-extrabold">Validating Access</h2>
+				<p class="mt-3 text-sm leading-6 text-slate-600">Please wait while we verify your classroom access.</p>
+			{/if}
+		</div>
+	</div>
+</section>

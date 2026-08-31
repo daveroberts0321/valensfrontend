@@ -18,6 +18,8 @@ export const load: PageServerLoad = async ({ params, url, cookies, request, fetc
         throw redirect(302, '/stream?error=invalid_session');
     }
 
+    const isDev = url.searchParams.get('dev') === 'true';
+
     // ClassroomServer: Check for authentication token (match student dashboard pattern)
     let authToken = cookies.get(AUTH_COOKIE_NAME);
     
@@ -32,19 +34,37 @@ export const load: PageServerLoad = async ({ params, url, cookies, request, fetc
         }
     }
     
-    const isDev = url.searchParams.get('dev') === 'true';
+    if (!authToken && !isDev) {
+        throw redirect(302, `/stream/login?sessionId=${sessionId}`);
+    }
     
     try {
-        let sessionData;
-        
-        // ClassroomServer: Use dev endpoint (production would use authenticated endpoint)
-        const response = await fetch(`${BACKEND_URL}/api/streaming/dev/${sessionId}`);
+        const endpoint = isDev
+            ? `${BACKEND_URL}/api/streaming/dev/${sessionId}`
+            : `${BACKEND_URL}/api/streaming/session/${sessionId}`;
+
+        const headers: Record<string, string> = {
+            'Content-Type': 'application/json'
+        };
+
+        if (authToken) {
+            headers['Cookie'] = `${AUTH_COOKIE_NAME}=${authToken}`;
+            headers['Authorization'] = `Bearer ${authToken}`;
+        }
+
+        const response = await fetch(endpoint, {
+            headers,
+            credentials: 'include'
+        });
         
         if (!response.ok) {
+            if (!isDev && (response.status === 401 || response.status === 403)) {
+                throw redirect(302, `/stream/login?sessionId=${sessionId}&error=access_denied`);
+            }
             throw new Error(`Session endpoint failed: ${response.status}`);
         }
         
-        sessionData = await response.json();
+        const sessionData = await response.json();
 
         return {
             sessionId,
