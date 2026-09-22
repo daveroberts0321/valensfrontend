@@ -62,6 +62,11 @@
 			license: 'Class DS License DS3600003'
 		},
 		{
+			state: 'Florida',
+			type: 'Class B Security Agency',
+			license: 'License B3600280'
+		},
+		{
 			state: 'Insurance',
 			type: 'Fully insured operations',
 			license: 'DUNS 101595748'

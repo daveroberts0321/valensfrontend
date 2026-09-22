@@ -13,6 +13,7 @@
 				<p>Tennessee License: 13702</p>
 				<p>Alabama License: 00531</p>
 				<p>Florida License: Class DS License DS3600003</p>
+				<p>Florida License: B3600280</p>
 			</div>
 			<a href="/contact" class="btn-primary">Request Consultation</a>
 		</div>

@@ -30,6 +30,8 @@
   let currentSlide = $state(0);
   let totalSlides = $state(0);
   let slideImageUrl = $state('');
+  let prefersMobileSlides = $state(false);
+  let lastSlideMessage: any = $state(null);
   let hlsPlayer: any = null;
   
   // ClassroomPage: Chat state (placeholder - WebSocket not yet implemented)
@@ -67,14 +69,34 @@
     );
   }
 
-  function getSlideUrl(slide: any): string {
+  function getMobileSlideUrl(slide: any): string {
+    return resolveMediaUrl(
+      slide?.mobile_image_url ||
+      slide?.mobileImageUrl ||
+      slide?.MobileImageURL ||
+      slide?.mobile_slide_url ||
+      slide?.mobileSlideUrl ||
+      slide?.MobileSlideURL
+    );
+  }
+
+  function getDefaultSlideUrl(slide: any): string {
     return resolveMediaUrl(
       slide?.image_url ||
       slide?.imageUrl ||
       slide?.ImageURL ||
+      slide?.slide_url ||
+      slide?.slideUrl ||
+      slide?.SlideURL ||
       slide?.url ||
       slide?.URL
     );
+  }
+
+  function getSlideUrl(slide: any): string {
+    if (!slide) return '';
+    const mobileUrl = prefersMobileSlides ? getMobileSlideUrl(slide) : '';
+    return mobileUrl || getDefaultSlideUrl(slide);
   }
 
   function normalizeSlideIndex(value: unknown): number {
@@ -173,8 +195,10 @@
         if (message.type === 'slideState') {
           currentSlide = normalizeSlideIndex(message.slide_number ?? message.slideNumber);
           totalSlides = message.totalSlides || 0;
-          if (message.slide_url) {
-            slideImageUrl = resolveMediaUrl(message.slide_url);
+          lastSlideMessage = message;
+          const messageSlideUrl = getSlideUrl(message);
+          if (messageSlideUrl) {
+            slideImageUrl = messageSlideUrl;
           } else {
             updateSlideImage();
           }
@@ -183,8 +207,10 @@
         else if (message.type === 'slideChange' || message.type === 'slide_change') {
           currentSlide = normalizeSlideIndex(message.slide_number ?? message.slideNumber);
           totalSlides = message.total_slides || message.totalSlides || 0;
-          if (message.slide_url) {
-            slideImageUrl = resolveMediaUrl(message.slide_url);
+          lastSlideMessage = message;
+          const messageSlideUrl = getSlideUrl(message);
+          if (messageSlideUrl) {
+            slideImageUrl = messageSlideUrl;
           } else {
             updateSlideImage();
           }
@@ -222,8 +248,29 @@
     if (sessionData?.slides?.slides && sessionData.slides.slides[currentSlide]) {
       const slide = sessionData.slides.slides[currentSlide];
       slideImageUrl = getSlideUrl(slide);
+    } else if (lastSlideMessage) {
+      slideImageUrl = getSlideUrl(lastSlideMessage);
     }
   }
+
+  onMount(() => {
+    const mediaQuery = window.matchMedia('(max-width: 767px)');
+    const updateMobileSlidePreference = () => {
+      const nextPreference = mediaQuery.matches;
+      if (prefersMobileSlides !== nextPreference) {
+        prefersMobileSlides = nextPreference;
+        updateSlideImage();
+      }
+    };
+
+    prefersMobileSlides = mediaQuery.matches;
+    updateSlideImage();
+    mediaQuery.addEventListener('change', updateMobileSlidePreference);
+
+    return () => {
+      mediaQuery.removeEventListener('change', updateMobileSlidePreference);
+    };
+  });
   
   // ClassroomPage: Send chat message (placeholder - WebSocket not yet implemented)
   async function sendChatMessage() {

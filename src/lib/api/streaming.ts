@@ -39,6 +39,7 @@ export interface Slide {
   id: string;
   slide_number: number;
   image_url: string;
+  mobile_image_url?: string;
   notes: string;
 }
 

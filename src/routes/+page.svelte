@@ -36,7 +36,7 @@
 	const metrics = [
 		{ value: '13702', label: 'TN Security license' },
 		{ value: '00531', label: 'Al Security license' },
-		{ value: 'DS3600003', label: 'Florida Class DS License' },
+		{ value: 'DS3600003 / B3600280', label: 'Florida Class DS / B Licenses' },
 		{ value: 'Security Training', label: 'State Licensed Training' }
 	];
 
