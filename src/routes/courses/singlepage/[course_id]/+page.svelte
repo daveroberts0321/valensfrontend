@@ -291,7 +291,7 @@
 					{course.state_license}
 				</span>
 				<span class="rounded-sm border border-white/15 bg-white/10 px-3 py-1 text-xs font-bold tracking-[0.12em] uppercase">
-					{course.class_type === 'in-person' ? 'In Person' : 'Streaming'}
+					{course.class_type === 'in-person' ? 'In Person' : course.class_type === 'recorded' ? 'On Demand' : 'Streaming'}
 				</span>
 			</div>
 			<h1 class="mt-4 max-w-4xl text-5xl leading-none font-extrabold text-white md:text-7xl">

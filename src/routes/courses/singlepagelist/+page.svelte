@@ -83,7 +83,7 @@
 								<span
 									class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold tracking-[0.12em] text-stone-700 uppercase"
 								>
-									{course.class_type === 'in-person' ? 'In Person' : 'Streaming'}
+									{course.class_type === 'in-person' ? 'In Person' : course.class_type === 'recorded' ? 'On Demand' : 'Streaming'}
 								</span>
 								<span
 									class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold tracking-[0.12em] text-stone-700 uppercase"

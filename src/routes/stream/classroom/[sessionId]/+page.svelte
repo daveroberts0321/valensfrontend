@@ -34,9 +34,11 @@
   let lastSlideMessage: any = $state(null);
   let hlsPlayer: any = null;
   
-  // ClassroomPage: Chat state (placeholder - WebSocket not yet implemented)
+  // ClassroomPage: Chat state (Amazon IVS Chat room for this session)
   let chatMessage = $state('');
   let chatMessages = $state<Array<{id: string, user: string, message: string, timestamp: Date}>>([]);
+  let chatStatus = $state<'unavailable' | 'connecting' | 'connected' | 'disconnected'>('unavailable');
+  let chatRoom: any = null;
   
   // ClassroomPage: Quiz state
   let currentQuiz = $state<any>(null);
@@ -169,10 +171,48 @@
     // Video is handled via HLS in the effect, no additional setup needed
   }
   
-  // ClassroomPage: Connect to chat
-  // Note: Chat WebSocket not yet implemented in backend
-  function connectToChat() {
-    // TODO: Implement AWS IVS Chat or custom chat WebSocket
+  // ClassroomPage: Connect to the session's Amazon IVS Chat room
+  // Tokens come from the chat-token server route so the auth cookie never reaches client JS
+  async function connectToChat() {
+    // Chat is only enabled for sessions with their own IVS Chat room
+    const chatEndpoint = sessionData?.chat?.endpoint;
+    if (!sessionData?.chat?.enabled || !chatEndpoint || data.isDev) return;
+
+    try {
+      // Load the SDK in the browser only (it opens a WebSocket)
+      const { ChatRoom } = await import('amazon-ivs-chat-messaging');
+
+      // tokenProvider is called on every connect/reconnect so expired tokens are replaced
+      chatRoom = new ChatRoom({
+        regionOrUrl: chatEndpoint,
+        tokenProvider: async () => {
+          const res = await fetch(`/stream/classroom/${data.sessionId}/chat-token`);
+          if (!res.ok) throw new Error(`chat token request failed: ${res.status}`);
+          return res.json();
+        }
+      });
+
+      // Track connection state for the chat UI
+      chatRoom.addListener('connecting', () => (chatStatus = 'connecting'));
+      chatRoom.addListener('connect', () => (chatStatus = 'connected'));
+      chatRoom.addListener('disconnect', () => (chatStatus = 'disconnected'));
+
+      // Show incoming messages; label the student's own messages as "You"
+      chatRoom.addListener('message', (msg: any) => {
+        const isMine = msg.sender?.userId === sessionData?.user?.id;
+        const name = isMine ? 'You' : msg.sender?.attributes?.displayName || 'Participant';
+        addChatMessage(name, msg.content, msg.id, new Date(msg.sendTime));
+      });
+
+      // Remove messages a moderator deletes
+      chatRoom.addListener('messageDelete', (event: any) => {
+        chatMessages = chatMessages.filter((m) => m.id !== event.messageId);
+      });
+
+      chatRoom.connect();
+    } catch {
+      chatStatus = 'disconnected';
+    }
   }
   
   // ClassroomPage: Connect to slide synchronization WebSocket
@@ -272,24 +312,23 @@
     };
   });
   
-  // ClassroomPage: Send chat message (placeholder - WebSocket not yet implemented)
+  // ClassroomPage: Send chat message to the IVS Chat room (the room echoes it back via the message listener)
   async function sendChatMessage() {
-    if (!chatMessage.trim()) return;
-    
-    // TODO: Implement actual chat WebSocket when backend is ready
-    // For now, just show the message locally as a demo
-    addChatMessage('You', chatMessage.trim());
+    const text = chatMessage.trim();
+    if (!text || !chatRoom || chatStatus !== 'connected') return;
+
     chatMessage = '';
+    try {
+      const { SendMessageRequest } = await import('amazon-ivs-chat-messaging');
+      await chatRoom.sendMessage(new SendMessageRequest(text));
+    } catch {
+      addChatMessage('System', 'Message failed to send.');
+    }
   }
   
   // ClassroomPage: Add message to chat display
-  function addChatMessage(user: string, message: string) {
-    chatMessages = [...chatMessages, {
-      id: Math.random().toString(36),
-      user,
-      message,
-      timestamp: new Date()
-    }];
+  function addChatMessage(user: string, message: string, id = crypto.randomUUID(), timestamp = new Date()) {
+    chatMessages = [...chatMessages, { id, user, message, timestamp }];
     
     // ClassroomPage: Auto-scroll chat to bottom
     setTimeout(() => {
@@ -376,6 +415,7 @@
   onDestroy(() => {
     if (slideSocket) slideSocket.close();
     if (hlsPlayer) hlsPlayer.destroy();
+    if (chatRoom) chatRoom.disconnect();
   });
 </script>
 
@@ -493,14 +533,21 @@
               </div>
             {/each}
             
-            {#if chatMessages.length === 0}
+            <!-- ClassroomPage (connectToChat): chat connection state -->
+            {#if chatStatus === 'unavailable'}
+              <div class="mt-3 text-center text-sm text-slate-500">Chat is not available for this session.</div>
+            {:else if chatStatus === 'connecting'}
+              <div class="mt-3 text-center text-sm text-slate-500">Connecting to class chat...</div>
+            {:else if chatStatus === 'disconnected'}
+              <div class="mt-3 text-center text-sm text-brand-red">Chat disconnected.</div>
+            {:else if chatMessages.length === 0}
               <div class="mt-3 text-center text-sm text-slate-500">
                 No messages yet. Start the conversation!
               </div>
             {/if}
           </div>
           
-          <!-- ClassroomPage: Chat input area -->
+          <!-- ClassroomPage (sendChatMessage): Chat input area -->
           <div class="chat-input">
             <div class="flex gap-2">
               <input 
@@ -510,12 +557,13 @@
                 bind:value={chatMessage}
                 onkeypress={handleChatKeypress}
                 maxlength="500"
+                disabled={chatStatus !== 'connected'}
               />
               <button 
                 class="btn-primary min-h-11 px-4" 
                 type="button"
                 onclick={sendChatMessage}
-                disabled={!chatMessage.trim()}
+                disabled={!chatMessage.trim() || chatStatus !== 'connected'}
                 aria-label="Send message"
               >
                 <i class="fas fa-paper-plane"></i>

@@ -20,8 +20,8 @@ export const load: PageServerLoad = async ({ params, url, cookies, request, fetc
 
     const isDev = url.searchParams.get('dev') === 'true';
 
-    // ClassroomServer: Check for authentication token (match student dashboard pattern)
-    let authToken = cookies.get(AUTH_COOKIE_NAME);
+    // ClassroomServer: Check for authentication token (student login cookie, then magic-link streaming token)
+    let authToken = cookies.get(AUTH_COOKIE_NAME) || cookies.get('auth_token');
     
     // ClassroomServer: Fallback to raw cookie header if cookies API doesn't work
     if (!authToken) {

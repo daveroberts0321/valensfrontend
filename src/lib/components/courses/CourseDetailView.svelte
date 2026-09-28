@@ -39,7 +39,7 @@
             <div class="flex flex-wrap gap-2">
                 <span class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-stone-700">{course.state_license}</span>
                 <span class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-stone-700">
-                    {course.class_type === 'in-person' ? 'In Person' : 'Streaming'}
+                    {course.class_type === 'in-person' ? 'In Person' : course.class_type === 'recorded' ? 'On Demand' : 'Streaming'}
                 </span>
             </div>
 
@@ -64,7 +64,7 @@
                 </div>
                 <div class="rounded-2xl border border-stone-900/10 bg-white/70 p-4">
                     <p class="font-display text-xl font-bold uppercase tracking-[0.05em] text-stone-900">Format</p>
-                    <p class="mt-1 text-sm text-stone-600">{course.class_type === 'in-person' ? 'Classroom training' : 'Remote live instruction'}</p>
+                    <p class="mt-1 text-sm text-stone-600">{course.class_type === 'in-person' ? 'Classroom training' : course.class_type === 'recorded' ? 'Recorded instruction, watch anytime' : 'Remote live instruction'}</p>
                 </div>
             </div>
 

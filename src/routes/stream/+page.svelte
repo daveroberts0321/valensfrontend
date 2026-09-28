@@ -2,6 +2,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { dev } from '$app/environment';
 
 	let sessionCode = '';
 	let error = '';
@@ -144,12 +145,15 @@
 					</button>
 				</form>
 
-				<div class="mt-5 border-t border-slate-200 pt-5">
-					<button type="button" class="btn-secondary w-full text-sm" onclick={goToDevMode} disabled={loading || !sessionCode.trim()}>
-						<i class="fas fa-screwdriver-wrench"></i>
-						Development Mode
-					</button>
-				</div>
+				<!-- StreamPage (goToDevMode): only shown in local development; backend needs ENABLE_DEV_STREAMING=true -->
+				{#if dev}
+					<div class="mt-5 border-t border-slate-200 pt-5">
+						<button type="button" class="btn-secondary w-full text-sm" onclick={goToDevMode} disabled={loading || !sessionCode.trim()}>
+							<i class="fas fa-screwdriver-wrench"></i>
+							Development Mode
+						</button>
+					</div>
+				{/if}
 			</div>
 		</div>
 

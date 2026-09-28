@@ -46,7 +46,7 @@
         <div class="space-y-3">
             <div class="flex flex-wrap gap-2">
                 <span class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-stone-700">
-                    {course.class_type === 'in-person' ? 'In Person' : 'Streaming'}
+                    {course.class_type === 'in-person' ? 'In Person' : course.class_type === 'recorded' ? 'On Demand' : 'Streaming'}
                 </span>
                 <span class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-stone-700">
                     {course.state_license}
