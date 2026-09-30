@@ -73,7 +73,7 @@
 <PageHero
 	eyebrow="Services"
 	title="Security services built to deploy"
-	copy="Choose the service track you need. SAPS scopes the plan and staffing around the assignment."
+	copy="Security Operations, Protection, Training, Threat Assessment, K9 Sweeps, VIP Operations"
 	backgroundImage="https://saps.simplesaasllc.com/IMG_9695.JPG"
 	stats={[
 		{ value: '6', label: 'Primary service tracks' },
@@ -87,7 +87,7 @@
 		{#each services as service}
 			<a
 				href={`#${service.id}`}
-				class="rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold tracking-[0.12em] text-slate-800 uppercase hover:border-slate-300 hover:bg-slate-100"
+				class="rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold tracking-[0.12em] text-black uppercase hover:border-slate-300 hover:bg-slate-100"
 			>
 				{service.title}
 			</a>
@@ -117,7 +117,7 @@
 				<ul class="mt-6 grid gap-3">
 					{#each service.features as feature}
 						<li
-							class="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm leading-7 text-slate-800"
+							class="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm leading-7 text-black"
 						>
 							<i class="fas fa-check-circle text-brand-red-bright mt-1"></i>
 							<span>{feature}</span>
@@ -179,7 +179,7 @@
 			<div class="mt-6 grid gap-3 sm:grid-cols-2">
 				{#each extras as extra}
 					<div
-						class="rounded-2xl border border-stone-900/10 bg-white/70 px-4 py-4 text-sm font-semibold tracking-[0.12em] text-stone-800 uppercase"
+						class="rounded-2xl border border-stone-900/10 bg-white/70 px-4 py-4 text-sm font-semibold tracking-[0.12em] text-black uppercase"
 					>
 						{extra}
 					</div>

@@ -86,7 +86,7 @@
 		<div>
 			<p class="eyebrow">Class Access</p>
 			<h1 class="section-heading mt-2">Join Training Stream</h1>
-			<p class="mt-3 max-w-2xl text-sm leading-6 text-slate-600 md:text-base">
+			<p class="mt-3 max-w-2xl text-sm leading-6 text-black md:text-base">
 				Enter the session code from your instructor to access the live video classroom and synchronized slides.
 			</p>
 		</div>
@@ -160,11 +160,11 @@
 		<aside class="section-card-light p-5 md:p-6">
 			<p class="eyebrow">Need Help?</p>
 			<h2 class="mt-2 text-3xl leading-none font-extrabold">Classroom Support</h2>
-			<p class="mt-3 text-sm leading-6 text-slate-600">
+			<p class="mt-3 text-sm leading-6 text-black">
 				If your code does not work, confirm the class is live and that you are using the student account tied to your enrollment.
 			</p>
 			<div class="mt-5 grid gap-3">
-				<a href="tel:+16155606631" class="btn-secondary w-full text-sm"><i class="fas fa-phone"></i>Call Support</a>
+				<a href="tel:+16153008415" class="btn-secondary w-full text-sm"><i class="fas fa-phone"></i>Call Support</a>
 				<a href="mailto:Contact@TNSAPS.com" class="btn-secondary w-full text-sm"><i class="fas fa-envelope"></i>Email Support</a>
 			</div>
 		</aside>

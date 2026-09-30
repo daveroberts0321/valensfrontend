@@ -26,7 +26,7 @@
 					<i class="fas fa-circle-xmark"></i>
 				</div>
 				<h2 class="mt-5 text-4xl leading-none font-extrabold">Link Invalid</h2>
-				<p class="mt-3 text-sm leading-6 text-slate-600">{error}</p>
+				<p class="mt-3 text-sm leading-6 text-black">{error}</p>
 				<a href="/stream" class="btn-primary mt-6 w-full sm:w-auto">
 					<i class="fas fa-arrow-left"></i>
 					Back to Class Access
@@ -34,7 +34,7 @@
 			{:else}
 				<div class="mx-auto h-14 w-14 animate-spin rounded-full border-4 border-slate-200 border-t-brand-red"></div>
 				<h2 class="mt-5 text-4xl leading-none font-extrabold">Validating Access</h2>
-				<p class="mt-3 text-sm leading-6 text-slate-600">Please wait while we verify your classroom access.</p>
+				<p class="mt-3 text-sm leading-6 text-black">Please wait while we verify your classroom access.</p>
 			{/if}
 		</div>
 	</div>

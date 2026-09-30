@@ -28,7 +28,8 @@ export interface Course {
     long_description: string;
     thumbnail_url: string;
     class_schedules: ClassSchedule[];
-    instructor: Instructor;
+    instructor: Instructor; // lead instructor (legacy)
+    instructors: Instructor[]; // assigned course instructors; UI shows instructors[0]
     state_license: string;
     price: number;
     location: string;

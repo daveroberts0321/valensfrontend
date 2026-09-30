@@ -97,7 +97,7 @@
                             {/if}
 
                             <p class="mt-0.5 text-xs text-stone-500">
-                                <i class="fas fa-user mr-1"></i>{item.course.instructor.name}
+                                <i class="fas fa-user mr-1"></i>{item.course.instructors?.[0]?.name ?? 'TBA'}
                             </p>
 
                             <!-- Qty + price row -->

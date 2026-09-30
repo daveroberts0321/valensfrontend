@@ -591,7 +591,7 @@
                         <p>
                             <strong>Website:</strong> <a href="https://tnsaps.com">TNSAPS.com</a><br />
                             <strong>Email:</strong> <a href="mailto:Andrew@TNSAPS.com">Andrew@TNSAPS.com</a><br />
-                            <strong>Phone:</strong> <a href="tel:+16153008415">+1 (615) 300-8415</a><br />
+                            <strong>Phone:</strong> <a href="tel:+16153008415">(615) 300-8415</a><br />
                             <strong>Location:</strong> Nashville, Tennessee
                         </p>
                         <p class="mb-0">

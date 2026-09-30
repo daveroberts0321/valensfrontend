@@ -80,7 +80,7 @@
 		<div class="site-wrap flex min-h-9 flex-wrap items-center justify-between gap-3">
 			<p class="font-semibold text-white">24/7 operations support available</p>
 			<div class="flex flex-wrap items-center gap-4">
-				<a href="tel:+16155606631" class="hover:text-white">+1 (615) 560-6631</a>
+				<a href="tel:+16153008415" class="hover:text-white">(615) 300-8415</a>
 				<a href="mailto:Contact@TNSAPS.com" class="hover:text-white">Contact@TNSAPS.com</a>
 				<a href="/contact" class="text-brand-red-bright hover:text-white">Request Quote</a>
 			</div>
@@ -135,9 +135,9 @@
 		<div
 			class="site-wrap {landNavOverlay && glassOnVideo ? 'border-b border-white/10' : ''}"
 		>
-			<div class="flex min-h-20 items-center gap-4 py-3">
+			<div class="flex min-h-20 items-center gap-4 py-2">
 				<a href="/" class="flex items-center gap-3" aria-label="SAPS home">
-					<img src={headerLogoSrc} alt="TN SAPS" class="w-16 shrink-0 md:w-20" />
+					<img src={headerLogoSrc} alt="TN SAPS" class="w-52 shrink-0 md:w-72" />
 				</a>
 
 				<div class="hidden items-center gap-3 lg:ml-auto lg:flex">
@@ -181,10 +181,10 @@
 		<div class="border-t border-slate-200 bg-white lg:hidden">
 			<div class="site-wrap grid gap-4 py-4">
 				<div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
-					<p class="text-xs font-semibold tracking-[0.14em] text-slate-500 uppercase">
+					<p class="text-xs font-semibold tracking-[0.14em] text-black uppercase">
 						Licensed coverage
 					</p>
-					<p class="mt-2 text-sm text-slate-700">
+					<p class="mt-2 text-sm text-black">
 						TN, AL, and FL with 24/7 response capability and mobile deployment support.
 					</p>
 				</div>

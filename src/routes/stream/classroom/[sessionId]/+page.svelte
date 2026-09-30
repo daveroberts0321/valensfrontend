@@ -432,7 +432,7 @@
         <i class="fas fa-triangle-exclamation"></i>
       </div>
       <h1 class="mt-5 text-4xl leading-none font-extrabold">Unable To Load Classroom</h1>
-      <p class="mt-3 text-sm leading-6 text-slate-600">{error}</p>
+      <p class="mt-3 text-sm leading-6 text-black">{error}</p>
       <a href="/stream" class="btn-primary mt-6 w-full sm:w-auto">Return To Stream</a>
     </div>
   </section>
@@ -442,7 +442,7 @@
     <div class="mx-auto max-w-xl section-card p-6 text-center md:p-10">
       <div class="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-slate-200 border-t-brand-red" role="status"></div>
       <h1 class="mt-5 text-4xl leading-none font-extrabold">Loading Classroom</h1>
-      <p class="mt-3 text-sm leading-6 text-slate-600">Please wait while we prepare your session.</p>
+      <p class="mt-3 text-sm leading-6 text-black">Please wait while we prepare your session.</p>
     </div>
   </section>
 {:else}
@@ -505,7 +505,7 @@
               {currentSlide + 1} / {totalSlides}
             </div>
           {:else}
-            <div class="text-center text-slate-500">
+            <div class="text-center text-black">
               <i class="fas fa-file-powerpoint text-3xl"></i>
               <div class="mt-2 text-sm font-semibold">Waiting for slides...</div>
             </div>
@@ -527,7 +527,7 @@
             {#each chatMessages as message (message.id)}
               <div class="chat-message">
                 <strong>{message.user}:</strong> {message.message}
-                <small class="mt-1 block text-xs text-slate-500">
+                <small class="mt-1 block text-xs text-black">
                   {message.timestamp.toLocaleTimeString()}
                 </small>
               </div>
@@ -535,13 +535,13 @@
             
             <!-- ClassroomPage (connectToChat): chat connection state -->
             {#if chatStatus === 'unavailable'}
-              <div class="mt-3 text-center text-sm text-slate-500">Chat is not available for this session.</div>
+              <div class="mt-3 text-center text-sm text-black">Chat is not available for this session.</div>
             {:else if chatStatus === 'connecting'}
-              <div class="mt-3 text-center text-sm text-slate-500">Connecting to class chat...</div>
+              <div class="mt-3 text-center text-sm text-black">Connecting to class chat...</div>
             {:else if chatStatus === 'disconnected'}
               <div class="mt-3 text-center text-sm text-brand-red">Chat disconnected.</div>
             {:else if chatMessages.length === 0}
-              <div class="mt-3 text-center text-sm text-slate-500">
+              <div class="mt-3 text-center text-sm text-black">
                 No messages yet. Start the conversation!
               </div>
             {/if}
@@ -586,7 +586,7 @@
               
               {#each currentQuiz.questions as question, index}
                 <div class="mb-3">
-                  <p class="text-sm font-semibold text-slate-800">{index + 1}. {question.text}</p>
+                  <p class="text-sm font-semibold text-black">{index + 1}. {question.text}</p>
                   
                   {#if question.type === 'multiple-choice'}
                     {#each question.options as option, optIndex}
@@ -599,7 +599,7 @@
                           value={option}
                           onchange={() => submitQuizAnswer(question.id, option)}
                         />
-                        <label class="text-sm text-slate-700" for="option_{question.id}_{optIndex}">
+                        <label class="text-sm text-black" for="option_{question.id}_{optIndex}">
                           {option}
                         </label>
                       </div>
@@ -625,7 +625,7 @@
             </div>
           {:else}
             <!-- ClassroomPage: No active quiz -->
-            <div class="text-center text-slate-500">
+            <div class="text-center text-black">
               <i class="fas fa-clipboard-check text-3xl"></i>
               <div class="mt-2 text-sm font-semibold">No quiz available</div>
               <small class="mt-1 block">Quizzes will appear here during the session</small>

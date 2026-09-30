@@ -19,7 +19,7 @@
 	const contactMethods = [
 		{
 			label: 'Phone',
-			value: '+1 (615) 300-8415',
+			value: '(615) 300-8415',
 			href: 'tel:+16153008415',
 			meta: '24/7 Emergency Line'
 		},
@@ -131,13 +131,13 @@
 								class={`mt-2 block text-base font-semibold ${
 									method.highlight
 										? 'text-white hover:text-white/85'
-										: 'hover:text-brand-red text-slate-800'
+										: 'hover:text-brand-red text-black'
 								}`}
 							>
 								{method.value}
 							</a>
 						{:else}
-							<p class="mt-2 text-base font-semibold text-slate-800">{method.value}</p>
+							<p class="mt-2 text-base font-semibold text-black">{method.value}</p>
 						{/if}
 						<p
 							class={`mt-1 text-xs font-semibold tracking-[0.14em] uppercase ${
@@ -158,7 +158,7 @@
 			>
 				Tell us about the assignment
 			</h2>
-			<p class="mt-4 max-w-2xl text-base leading-8 text-stone-700">
+			<p class="mt-4 max-w-2xl text-base leading-8 text-black">
 				Include timeline, location, service type, and key concerns.
 			</p>
 
@@ -179,7 +179,7 @@
 
 			<form class="mt-6 grid gap-4 md:grid-cols-2" onsubmit={handleSubmit}>
 				<div class="grid gap-2">
-					<label for="name" class="text-xs font-semibold tracking-[0.14em] text-stone-700 uppercase"
+					<label for="name" class="text-xs font-semibold tracking-[0.14em] text-black uppercase"
 						>Full Name <span class="text-brand-red">*</span></label
 					>
 					<input
@@ -194,7 +194,7 @@
 				<div class="grid gap-2">
 					<label
 						for="email"
-						class="text-xs font-semibold tracking-[0.14em] text-stone-700 uppercase"
+						class="text-xs font-semibold tracking-[0.14em] text-black uppercase"
 						>Email Address <span class="text-brand-red">*</span></label
 					>
 					<input
@@ -209,7 +209,7 @@
 				<div class="grid gap-2">
 					<label
 						for="phone"
-						class="text-xs font-semibold tracking-[0.14em] text-stone-700 uppercase"
+						class="text-xs font-semibold tracking-[0.14em] text-black uppercase"
 						>Phone Number</label
 					>
 					<input
@@ -223,7 +223,7 @@
 				<div class="grid gap-2">
 					<label
 						for="company"
-						class="text-xs font-semibold tracking-[0.14em] text-stone-700 uppercase"
+						class="text-xs font-semibold tracking-[0.14em] text-black uppercase"
 						>Company or Organization</label
 					>
 					<input
@@ -237,7 +237,7 @@
 				<div class="grid gap-2 md:col-span-2">
 					<label
 						for="serviceType"
-						class="text-xs font-semibold tracking-[0.14em] text-stone-700 uppercase"
+						class="text-xs font-semibold tracking-[0.14em] text-black uppercase"
 						>Service Interest</label
 					>
 					<select
@@ -260,7 +260,7 @@
 				<div class="grid gap-2 md:col-span-2">
 					<label
 						for="message"
-						class="text-xs font-semibold tracking-[0.14em] text-stone-700 uppercase"
+						class="text-xs font-semibold tracking-[0.14em] text-black uppercase"
 						>Message <span class="text-brand-red">*</span></label
 					>
 					<textarea
@@ -273,7 +273,7 @@
 
 				<div class="md:col-span-2">
 					<button type="submit" class="btn-primary">Send Message</button>
-					<p class="mt-3 text-xs tracking-[0.14em] text-stone-500 uppercase">
+					<p class="mt-3 text-xs tracking-[0.14em] text-black uppercase">
 						Your information is handled confidentially.
 					</p>
 				</div>

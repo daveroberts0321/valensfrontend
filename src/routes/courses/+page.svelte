@@ -85,7 +85,7 @@
 				<p class="font-display text-4xl font-bold tracking-[0.04em] text-stone-900 uppercase">
 					No courses available
 				</p>
-				<p class="mt-3 text-sm leading-7 text-stone-600">
+				<p class="mt-3 text-sm leading-7 text-black">
 					Check back later for new class offerings.
 				</p>
 			</div>

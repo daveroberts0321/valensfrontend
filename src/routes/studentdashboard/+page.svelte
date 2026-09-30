@@ -166,7 +166,7 @@
 					<p class="font-display text-xl leading-none font-extrabold tracking-[0.04em] text-slate-950 uppercase">
 						{latestNotification.message || 'Class Session Is Live'}
 					</p>
-					<p class="mt-1 text-sm text-slate-600">{latestNotification.class_title}</p>
+					<p class="mt-1 text-sm text-black">{latestNotification.class_title}</p>
 				</div>
 			</div>
 			<div class="flex gap-2">
@@ -187,7 +187,7 @@
 		<div>
 			<p class="eyebrow">Student Operations</p>
 			<h1 class="section-heading mt-2">Student Portal</h1>
-			<p class="mt-3 max-w-2xl text-sm leading-6 text-slate-600 md:text-base">
+			<p class="mt-3 max-w-2xl text-sm leading-6 text-black md:text-base">
 				Track class access, join active streaming sessions, and review enrollment status from one dashboard.
 			</p>
 		</div>
@@ -251,7 +251,7 @@
 				</div>
 			</div>
 			<div class="grid gap-5 p-5 md:grid-cols-3">
-				<div class="text-sm leading-6 text-slate-600">
+				<div class="text-sm leading-6 text-black">
 					<p class="field-label">Connection</p>
 					<p class="mt-2">Connected: {$sessionNotificationStore.connected ? 'true' : 'false'}</p>
 					<p>Connecting: {$sessionNotificationStore.connecting ? 'true' : 'false'}</p>
@@ -259,14 +259,14 @@
 					<p class="break-all">WS URL: {$sessionNotificationStore.wsUrl || 'N/A'}</p>
 					<p class="text-brand-red">{$sessionNotificationStore.error || 'No errors'}</p>
 				</div>
-				<div class="text-sm leading-6 text-slate-600">
+				<div class="text-sm leading-6 text-black">
 					<p class="field-label">Data</p>
 					<p class="mt-2">Live Sessions: {$sessionNotificationStore.liveSessions.length}</p>
 					<p>Notifications: {$sessionNotificationStore.notifications.length}</p>
 					<p>Server Sessions: {data.activeSessions?.length || 0}</p>
 					<p>Merged Sessions: {mergedSessions.length}</p>
 				</div>
-				<div class="text-sm leading-6 text-slate-600">
+				<div class="text-sm leading-6 text-black">
 					<p class="field-label">Live From WS</p>
 					{#if $sessionNotificationStore.liveSessions.length > 0}
 						{#each $sessionNotificationStore.liveSessions as session}
@@ -311,16 +311,16 @@
 									<div class="flex items-start justify-between gap-3">
 										<h3 class="text-2xl leading-none font-extrabold">{session.class_title || session.title || 'Untitled Session'}</h3>
 										{#if session.status}
-											<span class="shrink-0 rounded-md border border-slate-200 bg-brand-sand px-2 py-1 text-xs font-bold tracking-[0.1em] uppercase text-slate-700">
+											<span class="shrink-0 rounded-md border border-slate-200 bg-brand-sand px-2 py-1 text-xs font-bold tracking-[0.1em] uppercase text-black">
 												{session.status === 'live' ? 'Live Now' : session.status === 'scheduled' ? 'Upcoming' : session.status}
 											</span>
 										{/if}
 									</div>
 									{#if session.title && session.title !== session.class_title}
-										<p class="mt-2 text-sm text-slate-600">{session.title}</p>
+										<p class="mt-2 text-sm text-black">{session.title}</p>
 									{/if}
 									{#if session.start_time}
-										<p class="mt-4 text-sm font-semibold text-slate-600">
+										<p class="mt-4 text-sm font-semibold text-black">
 											<i class="fas fa-calendar-days mr-2 text-brand-red"></i>{formatDate(session.start_time)}
 										</p>
 									{/if}
@@ -343,9 +343,9 @@
 					</div>
 				{:else}
 					<div class="rounded-lg border border-dashed border-slate-300 bg-brand-sand p-10 text-center">
-						<i class="fas fa-video text-4xl text-slate-400"></i>
+						<i class="fas fa-video text-4xl text-black"></i>
 						<h3 class="mt-4 text-3xl leading-none font-extrabold">No Active Sessions</h3>
-						<p class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">
+						<p class="mx-auto mt-2 max-w-md text-sm leading-6 text-black">
 							{$sessionNotificationStore.connected
 								? "You will be notified when an enrolled class goes live."
 								: 'Check back soon for upcoming classes.'}
@@ -375,7 +375,7 @@
 											<p class="mt-2 text-xs font-bold tracking-[0.1em] text-brand-red uppercase">{enrollment.enrollment_status}</p>
 										{/if}
 										{#if enrollment.start_date}
-											<p class="mt-1 text-xs text-slate-500">{formatDate(enrollment.start_date)}</p>
+											<p class="mt-1 text-xs text-black">{formatDate(enrollment.start_date)}</p>
 										{/if}
 										{#if enrollment.id && enrollment.payment_status === 'completed'}
 											<a href={receiptDownloadUrl(enrollment)} class="mt-3 inline-flex min-h-9 items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-3 font-display text-xs font-bold tracking-[0.08em] text-slate-950 uppercase hover:border-slate-400 hover:bg-slate-50">
@@ -392,8 +392,8 @@
 						{/if}
 					{:else}
 						<div class="rounded-lg border border-dashed border-slate-300 bg-brand-sand p-5 text-center">
-							<i class="fas fa-book-open text-3xl text-slate-400"></i>
-							<p class="mt-3 text-sm leading-6 text-slate-600">You have not enrolled in any courses yet.</p>
+							<i class="fas fa-book-open text-3xl text-black"></i>
+							<p class="mt-3 text-sm leading-6 text-black">You have not enrolled in any courses yet.</p>
 							<a href="/courses" class="btn-primary mt-4 w-full text-sm">Browse Courses</a>
 						</div>
 					{/if}
@@ -412,7 +412,7 @@
 								<div class="py-3 first:pt-0 last:pb-0">
 									<h3 class="text-xl leading-none font-extrabold">{cert.name || cert.title || 'Certification'}</h3>
 									{#if cert.issued_date}
-										<p class="mt-2 text-sm text-slate-600">Issued: {formatDate(cert.issued_date)}</p>
+										<p class="mt-2 text-sm text-black">Issued: {formatDate(cert.issued_date)}</p>
 									{/if}
 									<a href={certificateDownloadUrl(cert)} class="mt-3 inline-flex min-h-9 items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-3 font-display text-xs font-bold tracking-[0.08em] text-slate-950 uppercase hover:border-slate-400 hover:bg-slate-50">
 										<i class="fas fa-download text-brand-red"></i>
@@ -422,7 +422,7 @@
 							{/each}
 						</div>
 					{:else}
-						<p class="text-sm leading-6 text-slate-600">
+						<p class="text-sm leading-6 text-black">
 							<i class="fas fa-circle-info mr-2 text-brand-red"></i>
 							Complete courses to earn certifications.
 						</p>
@@ -446,8 +446,8 @@
 											<span class="shrink-0 rounded-sm bg-brand-red px-2 py-1 text-[10px] font-bold tracking-[0.1em] text-white uppercase">New</span>
 										{/if}
 									</div>
-									<p class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">{message.body}</p>
-									<p class="mt-3 text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase">
+									<p class="mt-2 whitespace-pre-line text-sm leading-6 text-black">{message.body}</p>
+									<p class="mt-3 text-xs font-semibold tracking-[0.08em] text-black uppercase">
 										{formatDate(message.created_at)}
 									</p>
 								</article>
@@ -455,8 +455,8 @@
 						</div>
 					{:else}
 						<div class="rounded-lg border border-dashed border-slate-300 bg-brand-sand p-5 text-center">
-							<i class="fas fa-envelope-open-text text-3xl text-slate-400"></i>
-							<p class="mt-3 text-sm leading-6 text-slate-600">Messages from SAPS staff will appear here.</p>
+							<i class="fas fa-envelope-open-text text-3xl text-black"></i>
+							<p class="mt-3 text-sm leading-6 text-black">Messages from SAPS staff will appear here.</p>
 						</div>
 					{/if}
 				</div>

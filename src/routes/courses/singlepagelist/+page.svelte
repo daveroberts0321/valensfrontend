@@ -44,7 +44,7 @@
 			<p class="font-display text-4xl leading-none font-bold text-stone-900 uppercase">
 				No Courses Available
 			</p>
-			<p class="mt-3 text-sm leading-7 text-stone-600">No single page course links can be shown yet.</p>
+			<p class="mt-3 text-sm leading-7 text-black">No single page course links can be shown yet.</p>
 		</div>
 	{:else}
 		<div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -81,12 +81,12 @@
 						<div class="space-y-3">
 							<div class="flex flex-wrap gap-2">
 								<span
-									class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold tracking-[0.12em] text-stone-700 uppercase"
+									class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold tracking-[0.12em] text-black uppercase"
 								>
 									{course.class_type === 'in-person' ? 'In Person' : course.class_type === 'recorded' ? 'On Demand' : 'Streaming'}
 								</span>
 								<span
-									class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold tracking-[0.12em] text-stone-700 uppercase"
+									class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold tracking-[0.12em] text-black uppercase"
 								>
 									{course.state_license}
 								</span>
@@ -99,7 +99,7 @@
 									{course.title}
 								</h2>
 							</a>
-							<p class="text-sm leading-6 text-stone-600">{course.short_description}</p>
+							<p class="text-sm leading-6 text-black">{course.short_description}</p>
 						</div>
 
 						<div class="grid gap-3 md:grid-cols-2">
@@ -107,13 +107,13 @@
 								<p class="font-display text-xl font-bold tracking-[0.05em] text-stone-900 uppercase">
 									Instructor
 								</p>
-								<p class="mt-1 text-sm text-stone-600">{course.instructor?.name || 'TBA'}</p>
+								<p class="mt-1 text-sm text-black">{course.instructors?.[0]?.name ?? 'TBA'}</p>
 							</div>
 							<div class="rounded-2xl border border-stone-900/10 bg-stone-900/5 p-4">
 								<p class="font-display text-xl font-bold tracking-[0.05em] text-stone-900 uppercase">
 									Location
 								</p>
-								<p class="mt-1 text-sm text-stone-600">{course.location || 'TBA'}</p>
+								<p class="mt-1 text-sm text-black">{course.location || 'TBA'}</p>
 							</div>
 						</div>
 
@@ -122,15 +122,15 @@
 								Sessions
 							</p>
 							{#if schedules.length === 0}
-								<p class="mt-2 text-sm text-stone-600">No Classes Scheduled</p>
+								<p class="mt-2 text-sm text-black">No Classes Scheduled</p>
 							{:else}
 								<ul class="mt-3 space-y-3">
 									{#each schedules as schedule (schedule.id)}
 										<li class="border-t border-stone-900/10 pt-3 first:border-t-0 first:pt-0">
-											<p class="text-sm font-semibold text-stone-800">
+											<p class="text-sm font-semibold text-black">
 												{formatDateRange(schedule.start_date, schedule.end_date)}
 											</p>
-											<p class="mt-1 text-xs text-stone-500">
+											<p class="mt-1 text-xs text-black">
 												{formatTimeRange(schedule.start_date, schedule.end_date)}
 											</p>
 											<p class="mt-1 text-xs font-semibold tracking-[0.08em] text-brand-red uppercase">
@@ -147,7 +147,7 @@
 						<div class="mt-auto space-y-3">
 							<a
 								href={singlePageHref(course)}
-								class="block rounded-md border border-brand-border bg-slate-50 px-4 py-3 font-mono text-xs break-all text-slate-700 hover:border-brand-red hover:bg-red-50"
+								class="block rounded-md border border-brand-border bg-slate-50 px-4 py-3 font-mono text-xs break-all text-black hover:border-brand-red hover:bg-red-50"
 							>
 								{singlePageHref(course)}
 							</a>

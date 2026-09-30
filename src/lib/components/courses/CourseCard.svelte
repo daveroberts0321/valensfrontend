@@ -45,40 +45,40 @@
     <div class="flex flex-1 flex-col gap-5 p-6">
         <div class="space-y-3">
             <div class="flex flex-wrap gap-2">
-                <span class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-stone-700">
+                <span class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-black">
                     {course.class_type === 'in-person' ? 'In Person' : course.class_type === 'recorded' ? 'On Demand' : 'Streaming'}
                 </span>
-                <span class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-stone-700">
+                <span class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-black">
                     {course.state_license}
                 </span>
             </div>
 
             <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-[0.04em] text-stone-900">{course.title}</h2>
-            <p class="line-clamp-2 text-sm leading-6 text-stone-600">{course.short_description}</p>
+            <p class="line-clamp-2 text-sm leading-6 text-black">{course.short_description}</p>
         </div>
 
         <div class="grid gap-3 md:grid-cols-2">
             <div class="rounded-2xl border border-stone-900/10 bg-stone-900/5 p-4">
                 <p class="font-display text-xl font-bold uppercase tracking-[0.05em] text-stone-900">Instructor</p>
-                <p class="mt-1 text-sm text-stone-600">{course.instructor.name}</p>
+                <p class="mt-1 text-sm text-black">{course.instructors?.[0]?.name ?? 'TBA'}</p>
             </div>
             <div class="rounded-2xl border border-stone-900/10 bg-stone-900/5 p-4">
                 <p class="font-display text-xl font-bold uppercase tracking-[0.05em] text-stone-900">Location</p>
-                <p class="mt-1 text-sm text-stone-600">{course.location}</p>
+                <p class="mt-1 text-sm text-black">{course.location}</p>
             </div>
         </div>
 
         {#if (course.class_schedules ?? []).length === 0}
             <div class="rounded-2xl border border-stone-900/10 bg-white/70 p-4">
                 <p class="font-display text-xl font-bold uppercase tracking-[0.05em] text-stone-900">Availability</p>
-                <p class="mt-1 text-sm text-stone-600">No Classes Scheduled</p>
+                <p class="mt-1 text-sm text-black">No Classes Scheduled</p>
             </div>
         {:else if courseApi.hasLimitedEnrollment(course)}
             {@const nextSchedule = courseApi.getNextSchedule(course)}
             {#if nextSchedule}
                 <div class="rounded-2xl border border-stone-900/10 bg-white/70 p-4">
                     <p class="font-display text-xl font-bold uppercase tracking-[0.05em] text-stone-900">Next Session</p>
-                    <p class="mt-1 text-sm text-stone-600">{courseApi.formatDate(nextSchedule.start_date)} at {courseApi.formatTime(nextSchedule.start_date)}</p>
+                    <p class="mt-1 text-sm text-black">{courseApi.formatDate(nextSchedule.start_date)} at {courseApi.formatTime(nextSchedule.start_date)}</p>
                     <p class="mt-1 text-sm font-semibold uppercase tracking-[0.08em] text-brand-red">
                         {nextSchedule.unlimited_seats ? 'Unlimited seats' : `${nextSchedule.available_seats} seats available`}
                     </p>
@@ -87,7 +87,7 @@
         {:else}
             <div class="rounded-2xl border border-stone-900/10 bg-white/70 p-4">
                 <p class="font-display text-xl font-bold uppercase tracking-[0.05em] text-stone-900">Availability</p>
-                <p class="mt-1 text-sm text-stone-600">Start training immediately.</p>
+                <p class="mt-1 text-sm text-black">Start training immediately.</p>
             </div>
         {/if}
 

@@ -25,7 +25,7 @@
 		<div>
 			<p class="eyebrow">Student Access</p>
 			<h1 class="section-heading mt-2">Student Dashboard</h1>
-			<p class="mt-3 max-w-2xl text-sm leading-6 text-slate-600 md:text-base">
+			<p class="mt-3 max-w-2xl text-sm leading-6 text-black md:text-base">
 				View class sessions, certification status, and operational updates from SAPS staff.
 			</p>
 		</div>
@@ -57,8 +57,8 @@
 			</div>
 			<div class="p-5">
 				<div class="rounded-lg border border-dashed border-slate-300 bg-brand-sand p-6">
-					<i class="fas fa-video text-3xl text-slate-400"></i>
-					<p class="mt-3 text-sm leading-6 text-slate-600">Your active class sessions will appear here.</p>
+					<i class="fas fa-video text-3xl text-black"></i>
+					<p class="mt-3 text-sm leading-6 text-black">Your active class sessions will appear here.</p>
 					<a href="/stream" class="btn-primary mt-5 w-full text-sm">Join With Code</a>
 				</div>
 			</div>
@@ -71,8 +71,8 @@
 			</div>
 			<div class="p-5">
 				<div class="rounded-lg border border-dashed border-slate-300 bg-brand-sand p-6">
-					<i class="fas fa-award text-3xl text-slate-400"></i>
-					<p class="mt-3 text-sm leading-6 text-slate-600">Complete courses to earn certifications.</p>
+					<i class="fas fa-award text-3xl text-black"></i>
+					<p class="mt-3 text-sm leading-6 text-black">Complete courses to earn certifications.</p>
 					<a href="/courses" class="btn-secondary mt-5 w-full text-sm">Browse Courses</a>
 				</div>
 			</div>
@@ -84,7 +84,7 @@
 				<h2 class="mt-2 text-3xl leading-none font-extrabold">Messages From Staff</h2>
 			</div>
 			<div class="p-5">
-				<p class="text-sm leading-6 text-slate-600">
+				<p class="text-sm leading-6 text-black">
 					<i class="fas fa-circle-info mr-2 text-brand-red"></i>
 					Messages from SAPS staff will appear here.
 				</p>

@@ -65,7 +65,7 @@
 		<div>
 			<p class="eyebrow">Student Access</p>
 			<h1 class="section-heading mt-2">Class Login</h1>
-			<p class="mt-3 max-w-2xl text-sm leading-6 text-slate-600 md:text-base">
+			<p class="mt-3 max-w-2xl text-sm leading-6 text-black md:text-base">
 				Log in with the student account connected to your enrollment to unlock the live stream and slides.
 			</p>
 		</div>
@@ -140,7 +140,7 @@
 		<aside class="section-card-light p-5 md:p-6">
 			<p class="eyebrow">Access Support</p>
 			<h2 class="mt-2 text-3xl leading-none font-extrabold">Enrollment Check</h2>
-			<p class="mt-3 text-sm leading-6 text-slate-600">
+			<p class="mt-3 text-sm leading-6 text-black">
 				The classroom opens only for the student account connected to the course purchase or enrollment record.
 			</p>
 			<div class="mt-5 grid gap-3">

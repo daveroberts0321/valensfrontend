@@ -55,10 +55,10 @@
 					<div class="section-card relative overflow-hidden p-5">
 						<!-- Subtle left accent -->
 						<div class="bg-brand-red absolute inset-y-0 left-0 w-0.5"></div>
-						<p class="font-display pl-3 text-3xl font-bold tracking-[0.05em] text-white uppercase">
+						<p class="font-display pl-3 text-3xl font-bold tracking-[0.05em] text-black uppercase">
 							{stat.value}
 						</p>
-						<p class="mt-2 pl-3 text-sm tracking-[0.12em] text-stone-400 uppercase">{stat.label}</p>
+						<p class="mt-2 pl-3 text-sm tracking-[0.12em] text-black uppercase">{stat.label}</p>
 					</div>
 				{/each}
 			</div>

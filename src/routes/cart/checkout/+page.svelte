@@ -285,7 +285,7 @@
 			<div>
 				<p class="eyebrow">Course Enrollment</p>
 				<h1 class="section-heading mt-2">Secure Checkout</h1>
-				<p class="mt-3 max-w-2xl text-sm leading-6 text-slate-600 md:text-base">
+				<p class="mt-3 max-w-2xl text-sm leading-6 text-black md:text-base">
 					Confirm student details, authorize payment, and complete enrollment in one pass.
 				</p>
 			</div>
@@ -325,11 +325,11 @@
 <div class="site-wrap py-8 md:py-10">
 	{#if $cartItems.length === 0}
 		<div class="section-card-light p-12 text-center">
-			<i class="fas fa-shopping-cart text-5xl text-stone-300"></i>
+			<i class="fas fa-shopping-cart text-5xl text-black"></i>
 			<p class="font-display mt-5 text-4xl leading-none font-bold text-stone-900 uppercase">
 				Cart is empty
 			</p>
-			<p class="mt-3 text-sm leading-7 text-stone-600">Add some courses to get started.</p>
+			<p class="mt-3 text-sm leading-7 text-black">Add some courses to get started.</p>
 			<a href="/courses" class="btn-primary mt-7">Browse Courses</a>
 		</div>
 	{:else}
@@ -433,7 +433,7 @@
 
 							<!-- Address divider -->
 							<div class="my-6 border-t border-stone-200"></div>
-							<p class="field-label text-slate-500">Address Information</p>
+							<p class="field-label text-black">Address Information</p>
 
 							<div class="mt-4 grid gap-4">
 								<div class="grid gap-2">
@@ -491,7 +491,7 @@
 
 							<!-- Driver's License divider -->
 							<div class="my-6 border-t border-stone-200"></div>
-							<p class="field-label text-slate-500">Driver's License Information</p>
+							<p class="field-label text-black">Driver's License Information</p>
 
 							<div class="mt-4 grid gap-4 sm:grid-cols-3">
 								<div class="grid gap-2 sm:col-span-1">
@@ -580,15 +580,15 @@
 
 							{#if ticketId === ''}
 								<div class="mt-6">
-									<p class="text-sm font-semibold text-stone-700">Payment Details</p>
-									<p class="mt-1 flex items-center gap-1.5 text-xs text-stone-500">
+									<p class="text-sm font-semibold text-black">Payment Details</p>
+									<p class="mt-1 flex items-center gap-1.5 text-xs text-black">
 										<i class="fas fa-lock"></i>
 										Your payment information is secure and encrypted
 									</p>
 
 									{#if paymentFormLoading}
 										<div
-											class="mt-4 flex items-center gap-3 rounded-md border border-stone-200 bg-slate-50 px-4 py-4 text-sm text-stone-600"
+											class="mt-4 flex items-center gap-3 rounded-md border border-stone-200 bg-slate-50 px-4 py-4 text-sm text-black"
 										>
 											<div
 												class="border-t-brand-red h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-stone-200"
@@ -634,7 +634,7 @@
 								</div>
 							{/if}
 
-							<p class="mt-4 flex items-center gap-1.5 text-xs text-stone-500">
+							<p class="mt-4 flex items-center gap-1.5 text-xs text-black">
 								<i class="fas fa-shield-alt"></i>
 								We do not store your payment information
 							</p>
@@ -670,7 +670,7 @@
 								required
 								class="text-brand-red focus:ring-brand-red/20 mt-0.5 h-4 w-4 shrink-0 rounded border-stone-300"
 							/>
-							<span class="text-sm leading-6 text-stone-700">
+							<span class="text-sm leading-6 text-black">
 								I agree to the
 								<a
 									href="/terms-of-service"
@@ -749,7 +749,7 @@
 											<p class="mt-1 text-xs text-sky-400">Online Course</p>
 										{/if}
 										<p class="mt-0.5 text-xs text-stone-500">
-											<i class="fas fa-user mr-1"></i>{item.course.instructor.name}
+											<i class="fas fa-user mr-1"></i>{item.course.instructors?.[0]?.name ?? 'TBA'}
 										</p>
 										<p class="mt-0.5 text-xs text-stone-500">Qty: {item.quantity}</p>
 									</div>

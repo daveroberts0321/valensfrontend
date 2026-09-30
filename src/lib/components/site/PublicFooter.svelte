@@ -12,8 +12,8 @@
 			<div class="grid gap-1 text-sm tracking-[0.12em] text-stone-300 uppercase">
 				<p>Tennessee License: 13702</p>
 				<p>Alabama License: 00531</p>
-				<p>Florida License: Class DS License DS3600003</p>
-				<p>Florida License: B3600280</p>
+				<p>Florida Class B License: B3600280</p>
+				<p>Florida Class DS License: DS3600003</p>
 			</div>
 			<a href="/contact" class="btn-primary">Request Consultation</a>
 		</div>
@@ -21,7 +21,7 @@
 
 	<div class="site-wrap grid gap-8 py-12 md:grid-cols-2 xl:grid-cols-[1.2fr_0.8fr_0.9fr_1fr]">
 		<div>
-			<img src="/inverted.png" alt="SAPS logo" class="w-20" />
+			<img src="/inverted.png" alt="SAPS logo" class="w-64" />
 			<p class="font-display mt-4 text-3xl font-bold uppercase">About S.A.P.S.</p>
 			<p class="mt-4 max-w-md text-sm leading-7 text-stone-400">
 				Primary provider of one-source security management and advanced response.
@@ -50,7 +50,7 @@
 
 		<div class="grid gap-3">
 			<p class="font-display text-2xl font-bold uppercase">Support</p>
-			<a href="tel:+16155606631" class="text-stone-400 hover:text-white">+1 (615) 560-6631</a>
+			<a href="tel:+16153008415" class="text-stone-400 hover:text-white">(615) 300-8415</a>
 			<a href="mailto:Contact@TNSAPS.com" class="text-stone-400 hover:text-white"
 				>Contact@TNSAPS.com</a
 			>

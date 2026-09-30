@@ -49,22 +49,22 @@
 		{
 			state: 'Tennessee',
 			type: 'Armed Contract Security Company',
-			license: 'License #13702'
+			license: 'Tennessee License: 13702'
 		},
 		{
 			state: 'Alabama',
 			type: 'Contract Security Company',
-			license: 'License #00531'
-		},
-		{
-			state: 'Florida',
-			type: 'Class DS Security Agency',
-			license: 'Class DS License DS3600003'
+			license: 'Alabama License: 00531'
 		},
 		{
 			state: 'Florida',
 			type: 'Class B Security Agency',
-			license: 'License B3600280'
+			license: 'Florida Class B License: B3600280'
+		},
+		{
+			state: 'Florida',
+			type: 'Class DS Security Agency',
+			license: 'Florida Class DS License: DS3600003'
 		},
 		{
 			state: 'Insurance',
@@ -103,7 +103,7 @@
 			>
 				Protection, planning, and response
 			</h2>
-			<div class="mt-6 space-y-4 text-base leading-8 text-stone-700">
+			<div class="mt-6 space-y-4 text-base leading-8 text-black">
 				<p>
 					SAPS is the primary provider of one-source security management and advanced response. We
 					support organizations, estates, events, and principals that need more than basic guard
@@ -151,7 +151,7 @@
 						>
 							{credential.state}
 						</p>
-						<p class="mt-2 text-sm leading-6 text-slate-700">{credential.type}</p>
+						<p class="mt-2 text-sm leading-6 text-black">{credential.type}</p>
 						<p class="text-brand-red mt-1 text-xs font-semibold tracking-[0.14em] uppercase">
 							{credential.license}
 						</p>
@@ -198,7 +198,7 @@
 			<ul class="mt-6 grid gap-3">
 				{#each training as item}
 					<li
-						class="flex items-start gap-3 rounded-lg border border-slate-200 bg-white p-4 text-sm leading-7 text-slate-800"
+						class="flex items-start gap-3 rounded-lg border border-slate-200 bg-white p-4 text-sm leading-7 text-black"
 					>
 						<i class="fas fa-check-circle text-brand-red-bright mt-1"></i>
 						<span>{item}</span>

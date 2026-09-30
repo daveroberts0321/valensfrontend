@@ -34,10 +34,11 @@
 	];
 
 	const metrics = [
-		{ value: '13702', label: 'TN Security license' },
-		{ value: '00531', label: 'Al Security license' },
-		{ value: 'DS3600003 / B3600280', label: 'Florida Class DS / B Licenses' },
-		{ value: 'Security Training', label: 'State Licensed Training' }
+		{ label: 'Tennessee License:', value: '13702' },
+		{ label: 'Alabama License:', value: '00531' },
+		{ label: 'Florida Class B License:', value: 'B3600280' },
+		{ label: 'Florida Class DS License:', value: 'DS3600003' },
+		{ label: 'State Licensed Training', value: 'Security Training' }
 	];
 
 	const HERO_VIDEO_SRC = 'https://saps.simplesaasllc.com/SAPS%20Reel.mp4';
@@ -355,14 +356,14 @@
 				{#each metrics as metric (metric.label)}
 					<div class="min-w-0 flex-1 px-4 py-4 text-left sm:px-5 md:px-7 md:py-5">
 						<p
-							class="font-display text-2xl leading-none font-extrabold tracking-wide text-white uppercase md:text-3xl"
-						>
-							{metric.value}
-						</p>
-						<p
-							class="mt-2 text-[0.7rem] font-semibold tracking-[0.12em] text-stone-400 uppercase md:text-xs"
+							class="text-[0.7rem] font-semibold tracking-[0.12em] text-stone-400 uppercase md:text-xs"
 						>
 							{metric.label}
+						</p>
+						<p
+							class="font-display mt-2 text-2xl leading-none font-extrabold tracking-wide text-white uppercase md:text-3xl"
+						>
+							{metric.value}
 						</p>
 					</div>
 				{/each}
@@ -385,7 +386,7 @@
 				>Learn More</a
 			>
 		</div>
-		<p class="mb-8 max-w-2xl text-base leading-8 text-slate-600">
+		<p class="mb-8 max-w-2xl text-base leading-8 text-black">
 			Elite professionals handling high-risk situations, providing protection for sensitive
 			environments and executive security details.
 		</p>
@@ -488,7 +489,7 @@
 		<div class="section-card-light p-6 md:p-8">
 			<p class="eyebrow">Professional Security Training</p>
 			<h2 class="section-heading mt-3">Field-focused security training</h2>
-			<div class="mt-4 space-y-2 text-sm leading-7 text-stone-600">
+			<div class="mt-4 space-y-2 text-sm leading-7 text-black">
 				<p>Nashville, Tennessee campus &mdash; with worldwide mobile training options.</p>
 				<p>
 					Expertise in protection, K9 services, special operations, EOD, law enforcement, and
@@ -498,7 +499,7 @@
 
 			<div class="mt-6 overflow-hidden rounded-xl border border-stone-300 bg-white">
 				<div class="border-b border-stone-200 bg-white/50 px-5 py-3">
-					<p class="font-display text-xs font-bold tracking-[0.16em] text-stone-500 uppercase">
+					<p class="font-display text-xs font-bold tracking-[0.16em] text-black uppercase">
 						Upcoming courses
 					</p>
 				</div>
@@ -509,7 +510,7 @@
 								class="flex items-center gap-3 rounded-lg border border-stone-100 bg-white px-4 py-3"
 							>
 								<i class="fas fa-circle-notch text-brand-red shrink-0 animate-spin"></i>
-								<p class="text-sm font-medium text-stone-700">Loading course catalog</p>
+								<p class="text-sm font-medium text-black">Loading course catalog</p>
 							</div>
 						{/each}
 					{:else if trainingCoursesError}
@@ -524,7 +525,7 @@
 							class="flex items-center gap-3 rounded-lg border border-stone-100 bg-white px-4 py-3"
 						>
 							<i class="fas fa-calendar text-brand-red shrink-0"></i>
-							<p class="text-sm font-medium text-stone-800">No courses are currently listed.</p>
+							<p class="text-sm font-medium text-black">No courses are currently listed.</p>
 						</div>
 					{:else}
 						{#each getHomepageCourses(3) as course (course.id)}
@@ -540,7 +541,7 @@
 										{course.title}
 									</span>
 									<span
-										class="mt-1 block text-xs font-medium tracking-[0.08em] text-stone-500 uppercase"
+										class="mt-1 block text-xs font-medium tracking-[0.08em] text-black uppercase"
 									>
 										{getCourseMeta(course)}
 									</span>
@@ -668,10 +669,10 @@
 			<div class="flex flex-wrap gap-3">
 				<a href="/contact" class="btn-primary">Contact Us Today</a>
 				<a
-					href="tel:+16155606631"
+					href="tel:+16153008415"
 					class="btn-secondary border-white/15 bg-white/5 text-white hover:bg-white/10 hover:text-white"
 				>
-					Call +1 (615) 560-6631
+					Call (615) 300-8415
 				</a>
 			</div>
 		</div>

@@ -308,16 +308,16 @@
 			</p>
 			<div class="mt-4 flex items-end justify-between gap-4">
 				<div>
-					<p class="text-xs font-bold tracking-[0.14em] text-stone-500 uppercase">Course Price</p>
+					<p class="text-xs font-bold tracking-[0.14em] text-black uppercase">Course Price</p>
 					<p class="font-display text-brand-red mt-1 text-5xl leading-none font-extrabold">
 						{formatPrice(course.price)}
 					</p>
 				</div>
 				<a href="#checkout" class="btn-primary shrink-0">Enroll Now</a>
 			</div>
-			<div class="mt-5 grid gap-3 border-t border-stone-200 pt-5 text-sm text-stone-600">
+			<div class="mt-5 grid gap-3 border-t border-stone-200 pt-5 text-sm text-black">
 				<p><i class="fas fa-location-dot text-brand-red mr-2"></i>{course.location}</p>
-				<p><i class="fas fa-user-shield text-brand-red mr-2"></i>{course.instructor.name}</p>
+				<p><i class="fas fa-user-shield text-brand-red mr-2"></i>{course.instructors?.[0]?.name ?? 'TBA'}</p>
 				<p>
 					<i class="fas fa-calendar-days text-brand-red mr-2"></i>
 					{#if selectedSchedule}
@@ -385,10 +385,10 @@
 							<p class="font-display text-2xl leading-none font-bold tracking-[0.04em] text-stone-950 uppercase">
 								{formatDateRange(schedule.start_date, schedule.end_date)}
 							</p>
-							<p class="mt-2 text-sm text-stone-600">
+							<p class="mt-2 text-sm text-black">
 								{formatTimeRange(schedule.start_date, schedule.end_date)}
 							</p>
-							<p class="mt-2 text-xs font-bold tracking-[0.12em] text-stone-500 uppercase">
+							<p class="mt-2 text-xs font-bold tracking-[0.12em] text-black uppercase">
 								{schedule.unlimited_seats ? 'Unlimited enrollment' : `${schedule.available_seats} seats available`}
 							</p>
 						</button>
@@ -404,7 +404,7 @@
 					</button>
 				{/if}
 			{:else}
-				<div class="mt-4 rounded-md border border-brand-border bg-slate-50 p-4 text-sm leading-6 text-stone-600">
+				<div class="mt-4 rounded-md border border-brand-border bg-slate-50 p-4 text-sm leading-6 text-black">
 					No Classes Scheduled
 				</div>
 			{/if}
@@ -470,7 +470,7 @@
 						</div>
 
 						<div class="my-6 border-t border-stone-200"></div>
-						<p class="field-label text-slate-500">Address Information</p>
+						<p class="field-label text-black">Address Information</p>
 
 						<div class="mt-4 grid gap-4">
 							<div class="grid gap-2">
@@ -499,7 +499,7 @@
 						</div>
 
 						<div class="my-6 border-t border-stone-200"></div>
-						<p class="field-label text-slate-500">Driver's License Information</p>
+						<p class="field-label text-black">Driver's License Information</p>
 
 						<div class="mt-4 grid gap-4 sm:grid-cols-3">
 							<div class="grid gap-2">
@@ -567,14 +567,14 @@
 						<input type="hidden" name="token" bind:value={client_token} />
 
 						{#if ticketId === ''}
-							<p class="text-sm font-semibold text-stone-700">Payment Details</p>
-							<p class="mt-1 flex items-center gap-1.5 text-xs text-stone-500">
+							<p class="text-sm font-semibold text-black">Payment Details</p>
+							<p class="mt-1 flex items-center gap-1.5 text-xs text-black">
 								<i class="fas fa-lock"></i>
 								Your payment information is secure and encrypted.
 							</p>
 
 							{#if paymentFormLoading}
-								<div class="mt-4 flex items-center gap-3 rounded-md border border-stone-200 bg-slate-50 px-4 py-4 text-sm text-stone-600">
+								<div class="mt-4 flex items-center gap-3 rounded-md border border-stone-200 bg-slate-50 px-4 py-4 text-sm text-black">
 									<div class="border-t-brand-red h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-stone-200"></div>
 									Loading secure payment form...
 								</div>
@@ -631,7 +631,7 @@
 							required
 							class="text-brand-red focus:ring-brand-red/20 mt-0.5 h-4 w-4 shrink-0 rounded border-stone-300"
 						/>
-						<span class="text-sm leading-6 text-stone-700">
+						<span class="text-sm leading-6 text-black">
 							I agree to the
 							<a href="/terms-of-service" target="_blank" rel="noopener noreferrer" class="text-brand-red hover:text-brand-red-bright underline">
 								Terms of Service
@@ -677,7 +677,7 @@
 							</div>
 							<div class="min-w-0">
 								<p class="text-base leading-5 font-bold text-white">{course.title}</p>
-								<p class="mt-2 text-xs text-stone-400">{course.instructor.name}</p>
+								<p class="mt-2 text-xs text-stone-400">{course.instructors?.[0]?.name ?? 'TBA'}</p>
 								{#if selectedSchedule}
 									<p class="mt-2 text-xs leading-5 text-stone-300">
 										{formatDateRange(selectedSchedule.start_date, selectedSchedule.end_date)}<br />

@@ -156,7 +156,7 @@
 		<section class="section-card">
 			<div class="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
 				<h2 class="text-2xl leading-none font-extrabold"><i class="fas fa-file-powerpoint mr-2 text-brand-red"></i>Training Slides</h2>
-				<span class="rounded-sm bg-brand-sand px-2 py-1 text-xs font-bold tracking-[0.1em] text-slate-700 uppercase">Synced</span>
+				<span class="rounded-sm bg-brand-sand px-2 py-1 text-xs font-bold tracking-[0.1em] text-black uppercase">Synced</span>
 			</div>
 			<div class="relative flex min-h-64 items-center justify-center bg-brand-sand">
 				<img src={slideImageUrl} alt="Training Slide {currentSlide + 1}" class="max-h-full max-w-full object-contain" />
@@ -177,14 +177,14 @@
 		<section class="section-card">
 			<div class="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
 				<h2 class="text-2xl leading-none font-extrabold"><i class="fas fa-comments mr-2 text-brand-red"></i>Class Chat</h2>
-				<span class="rounded-sm bg-brand-sand px-2 py-1 text-xs font-bold tracking-[0.1em] text-slate-700 uppercase">{chatMessages.length} Messages</span>
+				<span class="rounded-sm bg-brand-sand px-2 py-1 text-xs font-bold tracking-[0.1em] text-black uppercase">{chatMessages.length} Messages</span>
 			</div>
 			<div class="flex h-80 flex-col">
 				<div class="flex-1 overflow-y-auto bg-brand-sand p-4" bind:this={chatMessagesEl}>
 					{#each chatMessages as message (message.id)}
 						<div class="mb-3 rounded-md border border-slate-200 bg-white p-3 text-sm">
 							<strong>{message.user}:</strong> {message.message}
-							<small class="mt-1 block text-xs text-slate-500">{message.timestamp.toLocaleTimeString()}</small>
+							<small class="mt-1 block text-xs text-black">{message.timestamp.toLocaleTimeString()}</small>
 						</div>
 					{/each}
 				</div>
@@ -209,11 +209,11 @@
 					<h3 class="text-2xl leading-none font-extrabold">{currentQuiz.title}</h3>
 					{#each currentQuiz.questions as question, index}
 						<div class="mt-4">
-							<p class="text-sm font-semibold text-slate-800">{index + 1}. {question.text}</p>
+							<p class="text-sm font-semibold text-black">{index + 1}. {question.text}</p>
 							{#each question.options as option, optIndex}
 								<div class="mt-2 flex items-center gap-2">
 									<input class="h-4 w-4 border-slate-300 text-brand-red focus:ring-brand-red/20" type="radio" name="question_{question.id}" id="option_{question.id}_{optIndex}" value={option} onchange={() => submitQuizAnswer(question.id, option)} />
-									<label class="text-sm text-slate-700" for="option_{question.id}_{optIndex}">{option}</label>
+									<label class="text-sm text-black" for="option_{question.id}_{optIndex}">{option}</label>
 								</div>
 							{/each}
 						</div>
@@ -238,7 +238,7 @@
 
 	<div class="section-card-light mt-4 p-5">
 		<p class="eyebrow">Demo Features</p>
-		<div class="mt-3 grid gap-2 text-sm leading-6 text-slate-600 sm:grid-cols-2 lg:grid-cols-5">
+		<div class="mt-3 grid gap-2 text-sm leading-6 text-black sm:grid-cols-2 lg:grid-cols-5">
 			<p>Simulated video feed</p>
 			<p>Slide navigation</p>
 			<p>Local chat demo</p>

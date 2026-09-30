@@ -37,8 +37,8 @@
 
         <div class="section-card-light p-7 md:p-8">
             <div class="flex flex-wrap gap-2">
-                <span class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-stone-700">{course.state_license}</span>
-                <span class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-stone-700">
+                <span class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-black">{course.state_license}</span>
+                <span class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-black">
                     {course.class_type === 'in-person' ? 'In Person' : course.class_type === 'recorded' ? 'On Demand' : 'Streaming'}
                 </span>
             </div>
@@ -46,25 +46,25 @@
             <h1 class="mt-4 font-display text-5xl font-bold uppercase leading-none tracking-[0.04em] text-stone-900 md:text-6xl">
                 {course.title}
             </h1>
-            <p class="mt-4 text-lg leading-8 text-stone-600">{course.short_description}</p>
+            <p class="mt-4 text-lg leading-8 text-black">{course.short_description}</p>
 
             <div class="mt-6 flex items-end gap-3">
                 <span class="font-display text-6xl font-bold uppercase leading-none tracking-[0.04em] text-brand-red">${course.price.toFixed(2)}</span>
-                <span class="pb-1 text-sm uppercase tracking-[0.14em] text-stone-500">Per course</span>
+                <span class="pb-1 text-sm uppercase tracking-[0.14em] text-black">Per course</span>
             </div>
 
             <div class="mt-6 grid gap-3 md:grid-cols-3">
                 <div class="rounded-2xl border border-stone-900/10 bg-white/70 p-4">
                     <p class="font-display text-xl font-bold uppercase tracking-[0.05em] text-stone-900">Instructor</p>
-                    <p class="mt-1 text-sm text-stone-600">{course.instructor.name}</p>
+                    <p class="mt-1 text-sm text-black">{course.instructors?.[0]?.name ?? 'TBA'}</p>
                 </div>
                 <div class="rounded-2xl border border-stone-900/10 bg-white/70 p-4">
                     <p class="font-display text-xl font-bold uppercase tracking-[0.05em] text-stone-900">Location</p>
-                    <p class="mt-1 text-sm text-stone-600">{course.location}</p>
+                    <p class="mt-1 text-sm text-black">{course.location}</p>
                 </div>
                 <div class="rounded-2xl border border-stone-900/10 bg-white/70 p-4">
                     <p class="font-display text-xl font-bold uppercase tracking-[0.05em] text-stone-900">Format</p>
-                    <p class="mt-1 text-sm text-stone-600">{course.class_type === 'in-person' ? 'Classroom training' : course.class_type === 'recorded' ? 'Recorded instruction, watch anytime' : 'Remote live instruction'}</p>
+                    <p class="mt-1 text-sm text-black">{course.class_type === 'in-person' ? 'Classroom training' : course.class_type === 'recorded' ? 'Recorded instruction, watch anytime' : 'Remote live instruction'}</p>
                 </div>
             </div>
 
@@ -115,7 +115,7 @@
                 <button type="button" class="btn-primary mt-6 w-full" onclick={onAddToCart} disabled={!selectedSchedule}>
                     Add to Cart - ${course.price.toFixed(2)}
                 </button>
-                <p class="mt-3 text-center text-xs uppercase tracking-[0.14em] text-stone-500">Secure checkout and instant registration confirmation</p>
+                <p class="mt-3 text-center text-xs uppercase tracking-[0.14em] text-black">Secure checkout and instant registration confirmation</p>
             </div>
         </div>
     </div>
@@ -138,7 +138,7 @@
                                 {formatDateRange(schedule.start_date, schedule.end_date)}
                             </p>
                             <p class="mt-1 text-sm text-stone-300">{formatTimeRange(schedule.start_date, schedule.end_date)}</p>
-                            <p class="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-stone-500">
+                            <p class="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-black">
                                 {schedule.unlimited_seats ? 'Unlimited enrollment' : `${schedule.available_seats} seats available`}
                             </p>
                         </div>
@@ -155,7 +155,7 @@
                         <i class="fas fa-user-shield text-2xl text-white"></i>
                     </div>
                     <div>
-                        <p class="font-display text-3xl font-bold uppercase tracking-[0.04em] text-white">{course.instructor.name}</p>
+                        <p class="font-display text-3xl font-bold uppercase tracking-[0.04em] text-white">{course.instructors?.[0]?.name ?? 'TBA'}</p>
                         <p class="mt-2 text-sm leading-7 text-stone-300">
                             Operational instruction for licensing, readiness, and response.
                         </p>

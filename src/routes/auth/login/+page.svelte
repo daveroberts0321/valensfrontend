@@ -171,7 +171,7 @@
 				<div
 					class="mt-6 flex flex-col gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between"
 				>
-					<p class="text-sm font-medium text-slate-600">New student?</p>
+					<p class="text-sm font-medium text-black">New student?</p>
 					<a href="/auth/registration" class="btn-secondary min-h-10 px-4 text-sm">Create Account</a
 					>
 				</div>
@@ -191,11 +191,11 @@
 			</div>
 			<div class="mt-8 grid gap-3 text-sm">
 				<a
-					href="tel:+16155606631"
+					href="tel:+16153008415"
 					class="flex items-center gap-3 rounded-md border border-white/10 bg-white/5 px-4 py-3 font-semibold text-white hover:bg-white/10"
 				>
 					<i class="fas fa-phone text-brand-red-bright"></i>
-					+1 (615) 560-6631
+					(615) 300-8415
 				</a>
 				<a
 					href="mailto:Contact@TNSAPS.com"
