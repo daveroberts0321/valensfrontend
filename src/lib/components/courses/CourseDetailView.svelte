@@ -39,7 +39,7 @@
             <div class="flex flex-wrap gap-2">
                 <span class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-black">{course.state_license}</span>
                 <span class="rounded-full border border-stone-900/10 bg-stone-900/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-black">
-                    {course.class_type === 'in-person' ? 'In Person' : course.class_type === 'recorded' ? 'On Demand' : 'Streaming'}
+                    {course.class_type === 'in-person' ? 'In Person' : course.class_type === 'recorded' ? 'On Demand' : course.class_type === 'online' ? 'Online Only' : 'Streaming'}
                 </span>
             </div>
 
@@ -64,13 +64,19 @@
                 </div>
                 <div class="rounded-2xl border border-stone-900/10 bg-white/70 p-4">
                     <p class="font-display text-xl font-bold uppercase tracking-[0.05em] text-stone-900">Format</p>
-                    <p class="mt-1 text-sm text-black">{course.class_type === 'in-person' ? 'Classroom training' : course.class_type === 'recorded' ? 'Recorded instruction, watch anytime' : 'Remote live instruction'}</p>
+                    <p class="mt-1 text-sm text-black">{course.class_type === 'in-person' ? 'Classroom training' : course.class_type === 'recorded' ? 'Recorded instruction, watch anytime' : course.class_type === 'online' ? 'Self-paced online course' : 'Remote live instruction'}</p>
                 </div>
             </div>
 
             <div class="mt-8 rounded-[1.25rem] border border-stone-900/10 bg-stone-950 p-6 text-white">
-                <p class="eyebrow">Select Session</p>
-                {#if schedules.length > 0}
+                <p class="eyebrow">{course.class_type === 'online' ? 'Course Access' : 'Select Session'}</p>
+                {#if course.class_type === 'online'}
+                    <div class="mt-4 rounded-[1rem] border border-white/10 bg-white/[0.03] p-4">
+                        <p class="font-display text-2xl font-bold uppercase tracking-[0.04em]">Self-paced online</p>
+                        <p class="mt-1 text-sm text-stone-300">Start after enrollment and continue from your student dashboard.</p>
+                        <p class="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-stone-400">Slides, readings, video, and assessments</p>
+                    </div>
+                {:else if schedules.length > 0}
                     <div class="mt-4 grid gap-3">
                         {#each schedules.slice(0, showAllSchedules ? schedules.length : 3) as schedule}
                             <button
@@ -108,11 +114,11 @@
                         </p>
                         <p class="mt-1 text-sm text-stone-300">{formatTimeRange(selectedSchedule.start_date, selectedSchedule.end_date)}</p>
                     {:else}
-                        <p class="text-sm text-stone-300">Select a session to continue to checkout.</p>
+                        <p class="text-sm text-stone-300">{course.class_type === 'online' ? 'Enrollment unlocks the online course in your student dashboard.' : 'Select a session to continue to checkout.'}</p>
                     {/if}
                 </div>
 
-                <button type="button" class="btn-primary mt-6 w-full" onclick={onAddToCart} disabled={!selectedSchedule}>
+                <button type="button" class="btn-primary mt-6 w-full" onclick={onAddToCart} disabled={course.class_type !== 'online' && !selectedSchedule}>
                     Add to Cart - ${course.price.toFixed(2)}
                 </button>
                 <p class="mt-3 text-center text-xs uppercase tracking-[0.14em] text-black">Secure checkout and instant registration confirmation</p>
@@ -143,7 +149,7 @@
                             </p>
                         </div>
                     {:else}
-                        <p class="text-sm text-stone-300">No Classes Scheduled</p>
+                        <p class="text-sm text-stone-300">{course.class_type === 'online' ? 'Self-paced course available after enrollment.' : 'No Classes Scheduled'}</p>
                     {/each}
                 </div>
             </div>

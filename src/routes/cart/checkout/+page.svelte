@@ -264,11 +264,11 @@
 	function getCartJson(): string {
 		return JSON.stringify(
 			$cartItems.map((item) => ({
-				id: item.id || item.course.id,
-				scheduleId: item.selectedSchedule?.id || null,
+				id: item.course.id,
+				scheduleId: item.selectedSchedule?.id || '',
 				title: item.course.title,
 				price: item.price,
-				startDate: item.selectedSchedule?.start_date || null
+				startDate: item.selectedSchedule?.start_date || ''
 			}))
 		);
 	}

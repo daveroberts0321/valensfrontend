@@ -9,7 +9,7 @@
 
 	const course: Course = data.course;
 	const schedules = course.class_schedules ?? [];
-	const scheduleRequired = schedules.length > 0;
+	const scheduleRequired = course.class_type !== 'online';
 	const metaDescription = (
 		course.short_description ||
 		`${course.title} security training from SAPS. Register online with secure checkout.`
@@ -256,10 +256,10 @@
 		return JSON.stringify([
 			{
 				id: course.id,
-				scheduleId: selectedSchedule?.id || null,
+				scheduleId: selectedSchedule?.id || '',
 				title: course.title,
 				price: course.price,
-				startDate: selectedSchedule?.start_date || null
+				startDate: selectedSchedule?.start_date || ''
 			}
 		]);
 	}
@@ -291,7 +291,7 @@
 					{course.state_license}
 				</span>
 				<span class="rounded-sm border border-white/15 bg-white/10 px-3 py-1 text-xs font-bold tracking-[0.12em] uppercase">
-					{course.class_type === 'in-person' ? 'In Person' : course.class_type === 'recorded' ? 'On Demand' : 'Streaming'}
+					{course.class_type === 'in-person' ? 'In Person' : course.class_type === 'recorded' ? 'On Demand' : course.class_type === 'online' ? 'Online Only' : 'Streaming'}
 				</span>
 			</div>
 			<h1 class="mt-4 max-w-4xl text-5xl leading-none font-extrabold text-white md:text-7xl">
@@ -369,8 +369,15 @@
 		</div>
 
 		<div class="section-card bg-white p-6 md:p-8">
-			<p class="eyebrow">Select Class</p>
-			{#if schedules.length > 0}
+			<p class="eyebrow">{course.class_type === 'online' ? 'Course Access' : 'Select Class'}</p>
+			{#if course.class_type === 'online'}
+				<div class="mt-4 rounded-md border border-brand-border bg-slate-50 p-4 text-sm leading-6 text-black">
+					<p class="font-display text-2xl leading-none font-bold tracking-[0.04em] text-stone-950 uppercase">
+						Self-paced online course
+					</p>
+					<p class="mt-2">Begin after enrollment and continue from your student dashboard.</p>
+				</div>
+			{:else if schedules.length > 0}
 				<div class="mt-4 grid gap-3">
 					{#each schedules.slice(0, showAllSchedules ? schedules.length : 4) as schedule}
 						<button

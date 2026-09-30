@@ -14,10 +14,6 @@
 	let solidAfterScroll = $state(false);
 
 	const glassOnVideo = $derived(landNavOverlay && !solidAfterScroll);
-	/** Light variant for the glass nav on `/`; default logo when scrolled or on other routes (dark on white) */
-	const headerLogoSrc = $derived(
-		page.url.pathname === '/' && !solidAfterScroll ? '/inverted.png' : '/logo.png'
-	);
 
 	$effect(() => {
 		if (!landNavOverlay) {
@@ -135,9 +131,10 @@
 		<div
 			class="site-wrap {landNavOverlay && glassOnVideo ? 'border-b border-white/10' : ''}"
 		>
-			<div class="flex min-h-20 items-center gap-4 py-2">
-				<a href="/" class="flex items-center gap-3" aria-label="SAPS home">
-					<img src={headerLogoSrc} alt="TN SAPS" class="w-52 shrink-0 md:w-72" />
+			<div class="flex min-h-20 items-center gap-4 py-1">
+				<!-- publicNavLogo: static /logo.png -->
+				<a href="/" class="flex items-center" aria-label="SAPS home">
+					<img src="/logo.png" alt="TN SAPS" class="w-64 shrink-0 md:w-96" />
 				</a>
 
 				<div class="hidden items-center gap-3 lg:ml-auto lg:flex">

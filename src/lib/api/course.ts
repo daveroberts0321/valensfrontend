@@ -33,7 +33,7 @@ export interface Course {
     state_license: string;
     price: number;
     location: string;
-    class_type: 'streaming' | 'in-person' | 'recorded';
+    class_type: 'streaming' | 'in-person' | 'recorded' | 'online';
     created_at: string;
     updated_at: string;
 }

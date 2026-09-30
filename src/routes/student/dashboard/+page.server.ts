@@ -3,6 +3,7 @@ import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { PUBLIC_BACKEND_API } from '$env/static/public';
 import { AUTH_COOKIE_NAME } from '$lib/constants';
+import type { OnlineCourseSummary } from '$lib/api/online-course';
 
 // StudentDashboardServer: Backend API configuration
 const BACKEND_URL = PUBLIC_BACKEND_API || 'http://127.0.0.1:3000';
@@ -35,8 +36,25 @@ export const load: PageServerLoad = async ({ cookies }) => {
             throw redirect(302, '/');
         }
 
+        let onlineCourses: OnlineCourseSummary[] = [];
+        try {
+            const onlineResponse = await fetch(`${BACKEND_URL}/backendapi/student/online-courses`, {
+                headers: {
+                    'Cookie': `${AUTH_COOKIE_NAME}=${authToken}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            if (onlineResponse.ok) {
+                const onlineData = await onlineResponse.json();
+                onlineCourses = onlineData.courses ?? [];
+            }
+        } catch {
+            onlineCourses = [];
+        }
+
         return {
             user: authData.user,
+            onlineCourses,
             title: 'Student Dashboard - SAPS'
         };
     } catch (error) {
