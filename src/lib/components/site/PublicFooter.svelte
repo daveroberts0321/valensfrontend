@@ -1,3 +1,29 @@
+<script lang="ts">
+	import { signupForMarketingEmail } from '$lib/api/marketing-email';
+
+	let email = '';
+	let name = '';
+	let status: 'idle' | 'submitting' | 'success' | 'error' = 'idle';
+	let message = '';
+
+	async function handleSignup(event: SubmitEvent) {
+		event.preventDefault();
+		status = 'submitting';
+		message = '';
+
+		try {
+			const result = await signupForMarketingEmail(email, name);
+			status = 'success';
+			message = result.message;
+			email = '';
+			name = '';
+		} catch (error) {
+			status = 'error';
+			message = error instanceof Error ? error.message : 'Unable to sign up for email updates.';
+		}
+	}
+</script>
+
 <footer class="bg-brand-black mt-16 text-white">
 	<div class="border-b border-white/10">
 		<div class="site-wrap grid gap-4 py-8 lg:grid-cols-[1.4fr_1fr_auto] lg:items-center">
@@ -56,6 +82,55 @@
 			>
 			<p class="text-stone-400">Nashville, Tennessee</p>
 			<p class="text-sm text-stone-500">Support hours: 7am - 7pm Mon-Fri, 8am - 5pm Sat</p>
+		</div>
+	</div>
+
+	<div class="border-t border-white/10">
+		<div class="site-wrap grid gap-5 py-8 lg:grid-cols-[0.9fr_1.3fr] lg:items-center">
+			<div>
+				<p class="font-display text-2xl leading-none font-bold uppercase md:text-3xl">
+					Training Updates
+				</p>
+				<p class="mt-2 max-w-xl text-sm leading-6 text-stone-400">
+					Get course openings, field notes, and SAPS training announcements by email.
+				</p>
+			</div>
+
+			<form class="grid gap-3 md:grid-cols-[1fr_1.2fr_auto]" onsubmit={handleSignup}>
+				<input
+					bind:value={name}
+					class="focus:border-brand-red focus:ring-brand-red/30 min-h-11 rounded-md border border-white/15 bg-white/5 px-4 text-sm font-medium text-white transition outline-none placeholder:text-stone-500 focus:ring-2"
+					name="name"
+					placeholder="Name"
+					autocomplete="name"
+				/>
+				<input
+					bind:value={email}
+					class="focus:border-brand-red focus:ring-brand-red/30 min-h-11 rounded-md border border-white/15 bg-white/5 px-4 text-sm font-medium text-white transition outline-none placeholder:text-stone-500 focus:ring-2"
+					name="email"
+					type="email"
+					placeholder="Email address"
+					autocomplete="email"
+					required
+				/>
+				<button
+					class="btn-primary min-h-11 whitespace-nowrap"
+					type="submit"
+					disabled={status === 'submitting'}
+				>
+					{status === 'submitting' ? 'Signing Up' : 'Sign Up'}
+				</button>
+			</form>
+
+			{#if message}
+				<p
+					class="text-sm font-medium {status === 'success'
+						? 'text-green-400'
+						: 'text-red-300'} lg:col-start-2"
+				>
+					{message}
+				</p>
+			{/if}
 		</div>
 	</div>
 

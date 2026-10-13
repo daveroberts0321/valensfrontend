@@ -1,19 +1,11 @@
 <!-- Course Cart Drawer -->
 <script lang="ts">
-    import { cartItems, cartCount, cartTotal, removeItem, updateQuantity, closeCart } from '$lib/stores/cartStore';
+    import { cartItems, cartCount, cartTotal, removeItem, closeCart } from '$lib/stores/cartStore';
     import { courseApi } from '$lib/api/course';
     import { goto } from '$app/navigation';
     import type { CartItem } from '$lib/types/cart';
 
     let { showCheckoutButton = true, showRemoveButtons = true } = $props();
-
-    function handleQuantityChange(item: CartItem, newQuantity: number) {
-        if (newQuantity < 1) {
-            removeItem(item.id);
-        } else {
-            updateQuantity(item.id, newQuantity);
-        }
-    }
 
     function handleRemoveItem(item: CartItem) {
         removeItem(item.id);
@@ -100,30 +92,10 @@
                                 <i class="fas fa-user mr-1"></i>{item.course.instructors?.[0]?.name ?? 'TBA'}
                             </p>
 
-                            <!-- Qty + price row -->
-                            <div class="mt-2 flex items-center justify-between">
-                                <div class="flex items-center gap-2">
-                                    <button
-                                        onclick={() => handleQuantityChange(item, item.quantity - 1)}
-                                        disabled={item.quantity <= 1}
-                                        class="flex h-6 w-6 items-center justify-center rounded border border-white/15 text-stone-400 transition hover:border-white/30 hover:text-white disabled:opacity-40"
-                                        aria-label="Decrease quantity"
-                                    >
-                                        <i class="fas fa-minus text-[10px]"></i>
-                                    </button>
-                                    <span class="w-5 text-center text-sm font-semibold text-white">
-                                        {item.quantity}
-                                    </span>
-                                    <button
-                                        onclick={() => handleQuantityChange(item, item.quantity + 1)}
-                                        class="flex h-6 w-6 items-center justify-center rounded border border-white/15 text-stone-400 transition hover:border-white/30 hover:text-white"
-                                        aria-label="Increase quantity"
-                                    >
-                                        <i class="fas fa-plus text-[10px]"></i>
-                                    </button>
-                                </div>
+                            <!-- cartItems: one seat per course line -->
+                            <div class="mt-2 flex items-center justify-end">
                                 <span class="font-display font-bold text-white">
-                                    {formatPrice(item.totalPrice)}
+                                    {formatPrice(item.price)}
                                 </span>
                             </div>
 

@@ -102,19 +102,11 @@
 							<p class="text-sm leading-6 text-black">{course.short_description}</p>
 						</div>
 
-						<div class="grid gap-3 md:grid-cols-2">
-							<div class="rounded-2xl border border-stone-900/10 bg-stone-900/5 p-4">
-								<p class="font-display text-xl font-bold tracking-[0.05em] text-stone-900 uppercase">
-									Instructor
-								</p>
-								<p class="mt-1 text-sm text-black">{course.instructors?.[0]?.name ?? 'TBA'}</p>
-							</div>
-							<div class="rounded-2xl border border-stone-900/10 bg-stone-900/5 p-4">
-								<p class="font-display text-xl font-bold tracking-[0.05em] text-stone-900 uppercase">
-									Location
-								</p>
-								<p class="mt-1 text-sm text-black">{course.location || 'TBA'}</p>
-							</div>
+						<div class="rounded-2xl border border-stone-900/10 bg-stone-900/5 p-4">
+							<p class="font-display text-xl font-bold tracking-[0.05em] text-stone-900 uppercase">
+								Location
+							</p>
+							<p class="mt-1 text-sm text-black">{course.location || 'TBA'}</p>
 						</div>
 
 						<div class="rounded-2xl border border-stone-900/10 bg-white/70 p-4">

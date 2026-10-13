@@ -10,24 +10,6 @@ interface CoursesResponse {
 	count: number;
 }
 
-async function getFortisClientToken(fetch: typeof globalThis.fetch, amount?: number) {
-	const amountQuery = typeof amount === 'number' ? `?amount=${amount}` : '';
-	const response = await fetch(`${API_BASE_URL}/api/v1/fortis/client-token${amountQuery}`, {
-		method: 'GET',
-		headers: {
-			'Content-Type': 'application/json'
-		}
-	});
-
-	if (!response.ok) {
-		console.error('Failed to get Fortis client token:', response.statusText);
-		return null;
-	}
-
-	const data = await response.json();
-	return data.clientToken ?? null;
-}
-
 export const load: PageServerLoad = async ({ fetch, params, url }) => {
 	const courseId = params.course_id;
 
@@ -45,15 +27,12 @@ export const load: PageServerLoad = async ({ fetch, params, url }) => {
 		error(404, 'Course not found');
 	}
 
-	const clientToken = await getFortisClientToken(fetch, course.price);
-
+	// The Fortis client token is created in the browser once the taxed total is known
 	return {
 		course,
 		canonicalUrl: url.href,
 		props: {
-			clientToken,
-			fortisEnv: PUBLIC_FORTIS_ENV || 'sandbox',
-			error: clientToken ? null : 'Failed to initialize payment system'
+			fortisEnv: PUBLIC_FORTIS_ENV || 'sandbox'
 		}
 	};
 };

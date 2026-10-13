@@ -26,7 +26,6 @@ export interface CartState {
 export interface CartActions {
     addItem: (course: Course, selectedSchedule?: ClassSchedule) => void;
     removeItem: (itemId: string) => void;
-    updateQuantity: (itemId: string, quantity: number) => void;
     clearCart: () => void;
     toggleCart: () => void;
     closeCart: () => void;

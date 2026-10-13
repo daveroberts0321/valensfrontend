@@ -2,57 +2,14 @@ import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { PUBLIC_BACKEND_API, PUBLIC_FORTIS_ENV } from '$env/static/public';
 
-// Load function to initialize Fortis client token
-// Note: Cart total is not available at page load, so we use placeholder
-// Frontend will create a new ticket intention with correct amount when cart is ready
-export const load: PageServerLoad = async ({ fetch, url }) => {
-    // No authentication required for checkout - guest checkout is allowed
-    // Students will be matched by email address when they register/login later
-
-    try {
-        // Get amount from query parameter if provided (for dynamic ticket creation)
-        const amount = url.searchParams.get('amount');
-        const apiUrl = amount 
-            ? `${PUBLIC_BACKEND_API}/api/v1/fortis/client-token?amount=${amount}`
-            : `${PUBLIC_BACKEND_API}/api/v1/fortis/client-token`;
-        
-        // Call backend API to get Fortis client token
-        const response = await fetch(apiUrl, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json'
-            }
-        });
-
-        if (!response.ok) {
-            console.error('Failed to get Fortis client token:', response.statusText);
-            return {
-                props: {
-                    clientToken: null,
-                    fortisEnv: PUBLIC_FORTIS_ENV || 'sandbox',
-                    error: 'Failed to initialize payment system'
-                }
-            };
+// Load function for guest checkout
+// The Fortis client token is created in the browser once the cart total plus sales tax is known
+export const load: PageServerLoad = async () => {
+    return {
+        props: {
+            fortisEnv: PUBLIC_FORTIS_ENV || 'sandbox'
         }
-
-        const data = await response.json();
-        
-        return {
-            props: {
-                clientToken: data.clientToken,
-                fortisEnv: PUBLIC_FORTIS_ENV || 'sandbox'
-            }
-        };
-    } catch (error) {
-        console.error('Error loading checkout page:', error);
-        return {
-            props: {
-                clientToken: null,
-                fortisEnv: PUBLIC_FORTIS_ENV || 'sandbox',
-                error: 'Failed to initialize payment system'
-            }
-        };
-    }
+    };
 };
 
 // Form actions

@@ -5,8 +5,8 @@
  * Query strings are preserved by the hook. URL fragments (#anchors) are kept by
  * the browser across 301s and are never seen by the server.
  *
- * Article URLs currently point at `/` until the blog is ported — update those
- * entries to the final article routes when content ships.
+ * Individual article URLs still point at `/` — once those posts are recreated in
+ * the backend blog tool, point them at `/blogs/<slug>`.
  */
 export const legacyRedirects: Record<string, string> = {
 	// Homepage aliases
@@ -22,11 +22,12 @@ export const legacyRedirects: Record<string, string> = {
 	'/security-training.html': '/courses',
 	'/red-cross-training.html': '/courses',
 
-	// Grav article indexes (temporary until blog routes exist)
-	'/articles': '/',
-	'/articles/': '/',
-	'/articles/home': '/',
-	'/articles/home/': '/',
+	// Grav article indexes → blog list
+	'/blog': '/blogs',
+	'/articles': '/blogs',
+	'/articles/': '/blogs',
+	'/articles/home': '/blogs',
+	'/articles/home/': '/blogs',
 
 	// Individual Grav articles (temporary → home; replace with /articles/[slug] later)
 	'/articles/home/welcome-to-saps-articles': '/',

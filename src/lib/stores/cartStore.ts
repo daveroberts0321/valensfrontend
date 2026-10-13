@@ -8,13 +8,12 @@ export const cartItems = writable<CartItem[]>([]);
 export const isOpen = writable<boolean>(false);
 
 // Derived stores for calculated values
+// Checkout enrolls one student, so every cart line is exactly one seat (the backend charges price once per line)
 export const cartTotal = derived(cartItems, ($cartItems) => 
-    $cartItems.reduce((total, item) => total + item.totalPrice, 0)
+    $cartItems.reduce((total, item) => total + item.price, 0)
 );
 
-export const cartCount = derived(cartItems, ($cartItems) => 
-    $cartItems.reduce((count, item) => count + item.quantity, 0)
-);
+export const cartCount = derived(cartItems, ($cartItems) => $cartItems.length);
 
 // Cart actions
 export const addItem = (course: Course, selectedSchedule?: ClassSchedule, onNavigate?: () => void): void => {
@@ -25,18 +24,9 @@ export const addItem = (course: Course, selectedSchedule?: ClassSchedule, onNavi
             (!selectedSchedule || item.selectedSchedule?.id === selectedSchedule.id)
         );
 
+        // Already in cart: one student can only take one seat per course/session
         if (existingItem) {
-            // Update quantity if already exists
-            return currentItems.map(item => {
-                if (item.id === existingItem.id) {
-                    return {
-                        ...item,
-                        quantity: item.quantity + 1,
-                        totalPrice: item.price * (item.quantity + 1)
-                    };
-                }
-                return item;
-            });
+            return currentItems;
         }
 
         // Create new cart item
@@ -62,26 +52,6 @@ export const addItem = (course: Course, selectedSchedule?: ClassSchedule, onNavi
 export const removeItem = (itemId: string): void => {
     cartItems.update(currentItems => 
         currentItems.filter(item => item.id !== itemId)
-    );
-};
-
-export const updateQuantity = (itemId: string, quantity: number): void => {
-    if (quantity <= 0) {
-        removeItem(itemId);
-        return;
-    }
-
-    cartItems.update(currentItems => 
-        currentItems.map(item => {
-            if (item.id === itemId) {
-                return {
-                    ...item,
-                    quantity,
-                    totalPrice: item.price * quantity
-                };
-            }
-            return item;
-        })
     );
 };
 

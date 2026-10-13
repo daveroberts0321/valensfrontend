@@ -10,6 +10,32 @@
 	let courses = $state<Course[]>([]);
 	let loading = $state(true);
 	let error = $state('');
+	let selectedStateCertification = $state('all');
+
+	const stateCertificationOptions = $derived(
+		[
+			...new Set(
+				courses
+					.map((course) => course.state_license?.trim())
+					.filter((stateLicense): stateLicense is string => Boolean(stateLicense))
+			)
+		].sort((a, b) => a.localeCompare(b))
+	);
+
+	const filteredCourses = $derived(
+		selectedStateCertification === 'all'
+			? courses
+			: courses.filter((course) => course.state_license?.trim() === selectedStateCertification)
+	);
+
+	$effect(() => {
+		if (
+			selectedStateCertification !== 'all' &&
+			!stateCertificationOptions.includes(selectedStateCertification)
+		) {
+			selectedStateCertification = 'all';
+		}
+	});
 
 	async function loadCourses() {
 		try {
@@ -64,7 +90,32 @@
 	]}
 />
 
+<!-- Custom training contact: static mailto link to lee@tnsaps.com and brent@tnsaps.com -->
 <section class="pt-16">
+	<div class="site-wrap">
+		<div
+			class="border-brand-border flex flex-col gap-5 border bg-white p-6 shadow-[0_10px_28px_rgba(15,23,42,0.06)] md:flex-row md:items-center md:justify-between"
+		>
+			<div>
+				<p class="eyebrow">Custom Training</p>
+				<h2 class="font-display mt-1 text-3xl leading-none font-bold text-stone-950 uppercase">
+					Contact us for custom training
+				</h2>
+				<p class="mt-2 text-sm font-medium text-slate-600">
+					Need training built around your team, site, or schedule? Reach out directly.
+				</p>
+			</div>
+			<a
+				href="mailto:lee@tnsaps.com,brent@tnsaps.com?subject=Custom%20Training%20Inquiry"
+				class="btn-primary shrink-0"
+			>
+				<i class="fas fa-envelope"></i> Email
+			</a>
+		</div>
+	</div>
+</section>
+
+<section class="pt-8">
 	<div class="site-wrap">
 		{#if loading}
 			<div class="section-card p-12 text-center">
@@ -85,16 +136,49 @@
 				<p class="font-display text-4xl font-bold tracking-[0.04em] text-stone-900 uppercase">
 					No courses available
 				</p>
-				<p class="mt-3 text-sm leading-7 text-black">
-					Check back later for new class offerings.
-				</p>
+				<p class="mt-3 text-sm leading-7 text-black">Check back later for new class offerings.</p>
 			</div>
 		{:else}
-			<div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-				{#each courses as course (course.id)}
-					<CourseCard {course} onView={handleCourseClick} onAddToCart={handleAddToCart} />
-				{/each}
+			<div
+				class="border-brand-border mb-5 flex flex-col gap-4 border bg-white p-4 shadow-[0_10px_28px_rgba(15,23,42,0.06)] md:flex-row md:items-end md:justify-between"
+			>
+				<div>
+					<p class="eyebrow">Shop By Certification</p>
+					<h2 class="font-display mt-1 text-3xl leading-none font-bold text-stone-950 uppercase">
+						Training catalog
+					</h2>
+					<p class="mt-2 text-sm font-medium text-slate-600">
+						Showing {filteredCourses.length} of {courses.length} current courses.
+					</p>
+				</div>
+
+				<label class="w-full md:w-72">
+					<span class="field-label">State Certification</span>
+					<select class="field-input mt-2" bind:value={selectedStateCertification}>
+						<option value="all">All certified states</option>
+						{#each stateCertificationOptions as stateCertification}
+							<option value={stateCertification}>{stateCertification}</option>
+						{/each}
+					</select>
+				</label>
 			</div>
+
+			{#if filteredCourses.length === 0}
+				<div class="section-card-light p-10 text-center">
+					<p class="font-display text-4xl leading-none font-bold text-stone-900 uppercase">
+						No matching courses
+					</p>
+					<p class="mt-3 text-sm leading-7 text-black">
+						Choose another certification state to see available training.
+					</p>
+				</div>
+			{:else}
+				<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+					{#each filteredCourses as course (course.id)}
+						<CourseCard {course} onView={handleCourseClick} onAddToCart={handleAddToCart} />
+					{/each}
+				</div>
+			{/if}
 		{/if}
 	</div>
 </section>

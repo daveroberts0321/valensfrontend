@@ -3,6 +3,7 @@
 	import { PUBLIC_BACKEND_API } from '$env/static/public';
 	import type { ClassSchedule, Course } from '$lib/api/course';
 	import { formatDateRange, formatTimeRange } from '$lib/utils/course-format';
+	import { calculateSalesTax } from '$lib/utils/sales-tax';
 	import { onMount } from 'svelte';
 
 	let { data, form } = $props();
@@ -22,15 +23,17 @@
 	let ticketId = $state('');
 	let transactionData = $state('');
 	let customerId = $state('');
-	let classTotal = $state(course.price);
-	let salesTax = $state(0.0);
+	const classTotal = course.price;
+	let sdkReady = $state(false);
+	let paymentAmount = 0;
+	let paymentInitSeq = 0;
 	let isProcessing = $state(false);
 	let isSubmitting = $state(false);
 	let error = $state('');
 	let success = $state('');
 	let tosAgreed = $state(false);
 
-	let client_token = $state(data.props?.clientToken);
+	let client_token = $state('');
 	const fortisEnv = data.props?.fortisEnv;
 	let paymentFormLoading = $state(true);
 	let paymentFormError = $state('');
@@ -103,6 +106,20 @@
 		{ value: 'WY', label: 'Wyoming' }
 	];
 
+	// Totals: sales tax applies when the billing state (and optionally ZIP) matches the course's tax settings
+	const salesTax = $derived(calculateSalesTax(course, studentInfo.state, studentInfo.zipCode));
+	const orderTotal = $derived(Math.round((classTotal + salesTax) * 100) / 100);
+	const billingReady = $derived(
+		!!studentInfo.state && /^\d{5}(-\d{4})?$/.test(studentInfo.zipCode.trim())
+	);
+
+	// (Re)load the payment form whenever the taxed total changes before payment is authorized
+	$effect(() => {
+		if (sdkReady && billingReady && !paymentAuthorized && orderTotal !== paymentAmount) {
+			initPayment(orderTotal);
+		}
+	});
+
 	$effect(() => {
 		if (form?.error) {
 			error = form.error;
@@ -127,74 +144,85 @@
 		}
 	}
 
-	onMount(async () => {
-		const tokenForAmount = await createTransactionIntentionWithAmount(course.price);
-		const tokenToUse = tokenForAmount || client_token;
+	// initPayment: create a Fortis ticket intention for the taxed order total and (re)mount the payment form
+	async function initPayment(amount: number) {
+		// Step 1: remember the amount and tag this attempt so stale responses are ignored
+		paymentAmount = amount;
+		const seq = ++paymentInitSeq;
+		paymentFormLoading = true;
+		paymentFormError = '';
 
-		if (tokenForAmount) {
-			client_token = tokenForAmount;
+		// Step 2: create a ticket intention for the exact amount, including sales tax
+		const tokenToUse = await createTransactionIntentionWithAmount(amount);
+		if (seq !== paymentInitSeq) return;
+		if (!tokenToUse || !(window as any).Commerce) {
+			paymentFormLoading = false;
+			paymentFormError = !tokenToUse
+				? 'Payment system initialization failed. Please refresh the page.'
+				: 'Payment system initialization failed because Commerce SDK did not load.';
+			error = paymentFormError;
+			return;
 		}
+		client_token = tokenToUse;
 
+		// Step 3: clear any previous form and mount Fortis Elements with the new token
+		document.getElementById('single-page-payment')!.innerHTML = '';
+		try {
+			const elements = new (window as any).Commerce.elements(tokenToUse);
+
+			elements.create({
+				container: '#single-page-payment',
+				appearance: {
+					colorButtonSelectedBackground: '#c70705',
+					colorButtonSelectedText: '#ffffff',
+					colorButtonActionBackground: '#c70705',
+					colorButtonActionText: '#ffffff',
+					colorButtonBackground: '#ffffff'
+				},
+				theme: 'default',
+				showReceipt: false,
+				environment: fortisEnv,
+				view: 'card-single-field',
+				language: 'en-us',
+				defaultCountry: 'US'
+			});
+
+			elements.on('ready', () => {
+				paymentFormLoading = false;
+			});
+			elements.on('validationError', () => {
+				error = 'Please check your payment information and try again.';
+				isProcessing = false;
+			});
+			elements.on('done', (event: any) => {
+				ticketId = event.data.id;
+				transactionData = JSON.stringify(event.data);
+				paymentAuthorized = true;
+				customerId = studentInfo.email;
+				success = 'Payment authorized successfully. Complete enrollment to reserve your seat.';
+			});
+			elements.on('error', () => {
+				error = 'Payment processing error. Please check your information and try again.';
+				isProcessing = false;
+			});
+			elements.on('tokenExpired', () => {
+				error = 'Your payment token has expired. Please refresh the page and try again.';
+				isProcessing = false;
+			});
+		} catch {
+			paymentFormLoading = false;
+			paymentFormError = 'Failed to initialize payment form. Please refresh the page.';
+			error = paymentFormError;
+		}
+	}
+
+	onMount(() => {
+		// Load the Fortis SDK; the payment form mounts once billing state and ZIP are entered
 		const script = document.createElement('script');
 		script.src = 'https://js.fortis.tech/commercejs-v1.0.0.min.js';
 		script.onload = () => {
-			if (tokenToUse && (window as any).Commerce) {
-				try {
-					const elements = new (window as any).Commerce.elements(tokenToUse);
-
-					elements.create({
-						container: '#single-page-payment',
-						appearance: {
-							colorButtonSelectedBackground: '#c70705',
-							colorButtonSelectedText: '#ffffff',
-							colorButtonActionBackground: '#c70705',
-							colorButtonActionText: '#ffffff',
-							colorButtonBackground: '#ffffff'
-						},
-						theme: 'default',
-						showReceipt: false,
-						environment: fortisEnv,
-						view: 'card-single-field',
-						language: 'en-us',
-						defaultCountry: 'US'
-					});
-
-					elements.on('ready', () => {
-						paymentFormLoading = false;
-					});
-					elements.on('validationError', () => {
-						error = 'Please check your payment information and try again.';
-						isProcessing = false;
-					});
-					elements.on('done', (event: any) => {
-						ticketId = event.data.id;
-						transactionData = JSON.stringify(event.data);
-						paymentAuthorized = true;
-						customerId = studentInfo.email;
-						success = 'Payment authorized successfully. Complete enrollment to reserve your seat.';
-					});
-					elements.on('error', () => {
-						error = 'Payment processing error. Please check your information and try again.';
-						isProcessing = false;
-					});
-					elements.on('tokenExpired', () => {
-						error = 'Your payment token has expired. Please refresh the page and try again.';
-						isProcessing = false;
-					});
-				} catch {
-					paymentFormLoading = false;
-					paymentFormError = 'Failed to initialize payment form. Please refresh the page.';
-					error = paymentFormError;
-				}
-			} else {
-				paymentFormLoading = false;
-				paymentFormError = !tokenToUse
-					? 'Payment system initialization failed. Please refresh the page.'
-					: 'Payment system initialization failed because Commerce SDK did not load.';
-				error = paymentFormError;
-			}
+			sdkReady = true;
 		};
-
 		script.onerror = () => {
 			paymentFormLoading = false;
 			paymentFormError = 'Failed to load payment system. Please check your connection and refresh.';
@@ -491,7 +519,8 @@
 								</div>
 								<div class="grid gap-2">
 									<label for="state" class="field-label">State <span class="text-brand-red">*</span></label>
-									<select id="state" bind:value={studentInfo.state} required class="field-input">
+									<!-- calculateSalesTax: billing state and ZIP drive sales tax, locked once payment is authorized -->
+									<select id="state" bind:value={studentInfo.state} required disabled={paymentAuthorized} class="field-input">
 										<option value="">Select...</option>
 										{#each usStates as s}
 											<option value={s.value}>{s.label}</option>
@@ -500,7 +529,7 @@
 								</div>
 								<div class="grid gap-2">
 									<label for="zipCode" class="field-label">ZIP <span class="text-brand-red">*</span></label>
-									<input id="zipCode" type="text" bind:value={studentInfo.zipCode} required class="field-input" />
+									<input id="zipCode" type="text" bind:value={studentInfo.zipCode} required disabled={paymentAuthorized} class="field-input" />
 								</div>
 							</div>
 						</div>
@@ -566,7 +595,7 @@
 						<input type="hidden" name="driversLicenseNumber" value={studentInfo.driversLicenseNumber} />
 						<input type="hidden" name="driversLicenseState" value={studentInfo.driversLicenseState} />
 						<input type="hidden" name="driversLicenseExp" value={studentInfo.driversLicenseExp} />
-						<input type="hidden" name="totalAmount" value={classTotal} />
+						<input type="hidden" name="totalAmount" value={orderTotal} />
 						<input type="hidden" name="cartItems" value={getCheckoutJson()} />
 						<input type="hidden" name="ticketId" value={ticketId} />
 						<input type="hidden" name="transactionData" value={transactionData} />
@@ -580,7 +609,13 @@
 								Your payment information is secure and encrypted.
 							</p>
 
-							{#if paymentFormLoading}
+							{#if !billingReady}
+								<!-- initPayment: waits for billing state and ZIP so the charge includes sales tax -->
+								<div class="mt-4 flex items-center gap-3 rounded-md border border-sky-300/60 bg-sky-50 px-4 py-4 text-sm text-sky-700">
+									<i class="fas fa-info-circle shrink-0"></i>
+									Enter your billing state and ZIP code above to calculate sales tax and load the payment form.
+								</div>
+							{:else if paymentFormLoading}
 								<div class="mt-4 flex items-center gap-3 rounded-md border border-stone-200 bg-slate-50 px-4 py-4 text-sm text-black">
 									<div class="border-t-brand-red h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-stone-200"></div>
 									Loading secure payment form...
@@ -597,7 +632,7 @@
 							<div
 								id="single-page-payment"
 								class="mt-4 min-h-[150px] rounded-md border border-stone-200 bg-white p-4 shadow-inner"
-								class:hidden={paymentFormLoading}
+								class:hidden={paymentFormLoading || !billingReady}
 							></div>
 
 							{#if fortisEnv === 'sandbox' || fortisEnv === 'development'}
@@ -709,7 +744,7 @@
 						<div class="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
 							<span class="font-display text-base font-bold text-white uppercase">Total</span>
 							<span class="font-display text-brand-red-bright text-2xl font-extrabold">
-								{formatPrice(classTotal + salesTax)}
+								{formatPrice(orderTotal)}
 							</span>
 						</div>
 						<div class="mt-5 rounded-md border border-white/10 bg-white/5 px-4 py-3 text-xs leading-5 text-stone-300">

@@ -5,6 +5,8 @@
 	import { cartItems, cartTotal, clearCart, removeItem } from '$lib/stores/cartStore';
 	import { enhance } from '$app/forms';
 	import { PUBLIC_BACKEND_API } from '$env/static/public';
+	import { courseApi, type Course } from '$lib/api/course';
+	import { calculateSalesTax } from '$lib/utils/sales-tax';
 
 	export let data;
 	export let form;
@@ -12,8 +14,10 @@
 	let classId = '';
 	let ticketId = '';
 	let customerId = '';
-	let classTotal = 0;
-	let salesTax = 0.0;
+	let freshCourses: Record<string, Course> = {};
+	let sdkReady = false;
+	let paymentAmount = 0;
+	let paymentInitSeq = 0;
 
 	let isProcessing = false;
 	let isSubmitting = false;
@@ -27,7 +31,7 @@
 		isProcessing = false;
 	}
 
-	let client_token = data.props?.clientToken;
+	let client_token = '';
 	const fortisEnv = data.props?.fortisEnv;
 	let transactionData = '';
 	let paymentFormLoading = true;
@@ -102,6 +106,25 @@
 		{ value: 'WY', label: 'Wyoming' }
 	];
 
+	// Totals: tax uses freshly fetched course rates, falling back to the cart snapshot
+	$: classTotal = $cartTotal;
+	$: salesTax = $cartItems.reduce(
+		(sum, item) =>
+			sum +
+			calculateSalesTax(
+				freshCourses[item.course.id] ?? item.course,
+				studentInfo.state,
+				studentInfo.zipCode
+			),
+		0
+	);
+	$: orderTotal = Math.round((classTotal + salesTax) * 100) / 100;
+	$: billingReady = !!studentInfo.state && /^\d{5}(-\d{4})?$/.test(studentInfo.zipCode.trim());
+	// (Re)load the payment form whenever the taxed total changes before payment is authorized
+	$: if (sdkReady && billingReady && !paymentAuthorized && orderTotal !== paymentAmount) {
+		initPayment(orderTotal);
+	}
+
 	async function createTransactionIntentionWithAmount(amount: number): Promise<string | null> {
 		try {
 			const apiUrl = `${PUBLIC_BACKEND_API || 'http://127.0.0.1:3000'}/api/v1/fortis/client-token?amount=${amount}`;
@@ -117,93 +140,103 @@
 		}
 	}
 
+	// initPayment: create a Fortis ticket intention for the taxed order total and (re)mount the payment form
+	async function initPayment(amount: number) {
+		// Step 1: remember the amount and tag this attempt so stale responses are ignored
+		paymentAmount = amount;
+		const seq = ++paymentInitSeq;
+		paymentFormLoading = true;
+		paymentFormError = '';
+
+		// Step 2: create a ticket intention for the exact amount, including sales tax
+		const tokenToUse = await createTransactionIntentionWithAmount(amount);
+		if (seq !== paymentInitSeq) return;
+		if (!tokenToUse || !(window as any).Commerce) {
+			paymentFormLoading = false;
+			paymentFormError = !tokenToUse
+				? 'Payment system initialization failed — missing token. Please refresh the page.'
+				: 'Payment system initialization failed — Commerce SDK not loaded. Please refresh the page.';
+			error = paymentFormError;
+			return;
+		}
+		client_token = tokenToUse;
+
+		// Step 3: clear any previous form and mount Fortis Elements with the new token
+		document.getElementById('payment')!.innerHTML = '';
+		try {
+			const elements = new (window as any).Commerce.elements(tokenToUse);
+			fortisElements = elements;
+
+			elements.create({
+				container: '#payment',
+				appearance: {
+					colorButtonSelectedBackground: '#c70705',
+					colorButtonSelectedText: '#ffffff',
+					colorButtonActionBackground: '#c70705',
+					colorButtonActionText: '#ffffff',
+					colorButtonBackground: '#ffffff'
+				},
+				theme: 'default',
+				showReceipt: false,
+				environment: fortisEnv,
+				view: 'card-single-field',
+				language: 'en-us',
+				defaultCountry: 'US'
+			});
+
+			elements.on('ready', () => {
+				paymentFormLoading = false;
+			});
+			elements.on('submitted', () => {});
+			elements.on('validationError', () => {
+				error = 'Please check your payment information and try again';
+				isProcessing = false;
+			});
+			elements.on('done', (event: any) => {
+				ticketId = event.data.id;
+				transactionData = JSON.stringify(event.data);
+				paymentAuthorized = true;
+				customerId = studentInfo.email;
+				success = 'Payment authorized successfully! You can now complete your enrollment.';
+			});
+			elements.on('error', () => {
+				error = 'Payment processing error. Please check your information and try again.';
+				isProcessing = false;
+			});
+			elements.on('tokenExpired', () => {
+				error = 'Your payment token has expired. Please refresh the page and try again.';
+				isProcessing = false;
+			});
+		} catch {
+			paymentFormLoading = false;
+			paymentFormError = 'Failed to initialize payment form. Please refresh the page.';
+			error = paymentFormError;
+		}
+	}
+
 	onMount(async () => {
 		if ($cartItems.length === 0) {
 			goto('/courses');
 			return;
 		}
+		classId = $cartItems[0].course.id;
 
-		if ($cartItems.length > 0) {
-			const firstItem = $cartItems[0];
-			classId = firstItem.course.id;
-			customerId = '';
-			classTotal = $cartTotal;
-			salesTax = 0.0;
-		}
-
-		const cartTotalAmount = $cartTotal;
-		let tokenToUse = client_token;
-
-		if (cartTotalAmount > 0) {
-			const newToken = await createTransactionIntentionWithAmount(cartTotalAmount);
-			if (newToken) {
-				tokenToUse = newToken;
-				client_token = newToken;
+		// Step 1: refresh each course so tax uses the current admin-set rates
+		for (const item of $cartItems) {
+			try {
+				freshCourses[item.course.id] = await courseApi.getCourseById(item.course.id);
+			} catch {
+				// keep the cart snapshot if the refresh fails
 			}
 		}
+		freshCourses = freshCourses;
 
+		// Step 2: load the Fortis SDK; the payment form mounts once billing state and ZIP are entered
 		const script = document.createElement('script');
 		script.src = 'https://js.fortis.tech/commercejs-v1.0.0.min.js';
 		script.onload = () => {
-			if (tokenToUse && (window as any).Commerce) {
-				try {
-					const elements = new (window as any).Commerce.elements(tokenToUse);
-					fortisElements = elements;
-
-					elements.create({
-						container: '#payment',
-						appearance: {
-							colorButtonSelectedBackground: '#c70705',
-							colorButtonSelectedText: '#ffffff',
-							colorButtonActionBackground: '#c70705',
-							colorButtonActionText: '#ffffff',
-							colorButtonBackground: '#ffffff'
-						},
-						theme: 'default',
-						showReceipt: false,
-						environment: fortisEnv,
-						view: 'card-single-field',
-						language: 'en-us',
-						defaultCountry: 'US'
-					});
-
-					elements.on('ready', () => {
-						paymentFormLoading = false;
-					});
-					elements.on('submitted', () => {});
-					elements.on('validationError', () => {
-						error = 'Please check your payment information and try again';
-						isProcessing = false;
-					});
-					elements.on('done', (event: any) => {
-						ticketId = event.data.id;
-						transactionData = JSON.stringify(event.data);
-						paymentAuthorized = true;
-						customerId = studentInfo.email;
-						success = 'Payment authorized successfully! You can now complete your enrollment.';
-					});
-					elements.on('error', () => {
-						error = 'Payment processing error. Please check your information and try again.';
-						isProcessing = false;
-					});
-					elements.on('tokenExpired', () => {
-						error = 'Your payment token has expired. Please refresh the page and try again.';
-						isProcessing = false;
-					});
-				} catch {
-					paymentFormLoading = false;
-					paymentFormError = 'Failed to initialize payment form. Please refresh the page.';
-					error = paymentFormError;
-				}
-			} else {
-				paymentFormLoading = false;
-				paymentFormError = !client_token
-					? 'Payment system initialization failed — missing token. Please refresh the page.'
-					: 'Payment system initialization failed — Commerce SDK not loaded. Please refresh the page.';
-				error = paymentFormError;
-			}
+			sdkReady = true;
 		};
-
 		script.onerror = () => {
 			paymentFormLoading = false;
 			paymentFormError = 'Failed to load payment system. Please check your connection and refresh.';
@@ -466,7 +499,14 @@
 										<label for="state" class="field-label">
 											State <span class="text-brand-red">*</span>
 										</label>
-										<select id="state" bind:value={studentInfo.state} required class="field-input">
+										<!-- calculateSalesTax: billing state drives sales tax, locked once payment is authorized -->
+										<select
+											id="state"
+											bind:value={studentInfo.state}
+											required
+											disabled={paymentAuthorized}
+											class="field-input"
+										>
 											<option value="">Select…</option>
 											{#each usStates as s}
 												<option value={s.value}>{s.label}</option>
@@ -483,6 +523,7 @@
 											bind:value={studentInfo.zipCode}
 											placeholder="12345"
 											required
+											disabled={paymentAuthorized}
 											class="field-input"
 										/>
 									</div>
@@ -572,7 +613,7 @@
 								value={studentInfo.driversLicenseState}
 							/>
 							<input type="hidden" name="driversLicenseExp" value={studentInfo.driversLicenseExp} />
-							<input type="hidden" name="totalAmount" value={classTotal} />
+							<input type="hidden" name="totalAmount" value={orderTotal} />
 							<input type="hidden" name="cartItems" value={getCartJson()} />
 							<input type="hidden" name="ticketId" value={ticketId} />
 							<input type="hidden" name="transactionData" value={transactionData} />
@@ -586,7 +627,16 @@
 										Your payment information is secure and encrypted
 									</p>
 
-									{#if paymentFormLoading}
+									{#if !billingReady}
+										<!-- initPayment: waits for billing state and ZIP so the charge includes sales tax -->
+										<div
+											class="mt-4 flex items-center gap-3 rounded-md border border-sky-300/60 bg-sky-50 px-4 py-4 text-sm text-sky-700"
+										>
+											<i class="fas fa-info-circle shrink-0"></i>
+											Enter your billing state and ZIP code above to calculate sales tax and load the
+											payment form.
+										</div>
+									{:else if paymentFormLoading}
 										<div
 											class="mt-4 flex items-center gap-3 rounded-md border border-stone-200 bg-slate-50 px-4 py-4 text-sm text-black"
 										>
@@ -610,7 +660,7 @@
 									<div
 										id="payment"
 										class="mt-4 min-h-[150px] rounded-md border border-stone-200 bg-white p-4 shadow-inner"
-										class:hidden={paymentFormLoading}
+										class:hidden={paymentFormLoading || !billingReady}
 									></div>
 								</div>
 
@@ -751,11 +801,10 @@
 										<p class="mt-0.5 text-xs text-stone-500">
 											<i class="fas fa-user mr-1"></i>{item.course.instructors?.[0]?.name ?? 'TBA'}
 										</p>
-										<p class="mt-0.5 text-xs text-stone-500">Qty: {item.quantity}</p>
 									</div>
 									<div class="flex shrink-0 flex-col items-end gap-1">
 										<span class="font-display font-bold text-white">
-											{formatPrice(item.totalPrice)}
+											{formatPrice(item.price)}
 										</span>
 										<button
 											type="button"
@@ -785,7 +834,7 @@
 							<div class="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
 								<span class="font-display text-base font-bold text-white uppercase">Total</span>
 								<span class="font-display text-brand-red-bright text-2xl font-extrabold">
-									{formatPrice(classTotal + salesTax)}
+									{formatPrice(orderTotal)}
 								</span>
 							</div>
 							<div

@@ -48,6 +48,7 @@
 		{ href: '/services', label: 'Services' },
 		{ href: '/courses', label: 'Training' },
 		{ href: '/about', label: 'About' },
+		{ href: '/blogs', label: 'Blog' },
 		{ href: '/contact', label: 'Contact' }
 	];
 
