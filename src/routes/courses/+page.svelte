@@ -6,6 +6,7 @@
 	import { courseApi, type Course } from '$lib/api/course';
 	import CourseCard from '$lib/components/courses/CourseCard.svelte';
 	import PageHero from '$lib/components/site/PageHero.svelte';
+	import { trackCourseInterest } from '$lib/utils/analytics';
 
 	let courses = $state<Course[]>([]);
 	let loading = $state(true);
@@ -61,6 +62,7 @@
 
 	function handleAddToCart(course: Course, event: Event) {
 		event.stopPropagation();
+		trackCourseInterest({ id: course.id, title: course.title, price: course.price });
 		const selectedSchedule = courseApi.hasLimitedEnrollment(course)
 			? courseApi.getNextSchedule(course)
 			: undefined;

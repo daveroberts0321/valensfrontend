@@ -6,6 +6,7 @@
 	import { enhance } from '$app/forms';
 	import { PUBLIC_BACKEND_API } from '$env/static/public';
 	import { courseApi, type Course } from '$lib/api/course';
+	import { validateCoupon } from '$lib/api/coupon';
 	import { calculateSalesTax } from '$lib/utils/sales-tax';
 
 	export let data;
@@ -106,6 +107,23 @@
 		{ value: 'WY', label: 'Wyoming' }
 	];
 
+	// Coupon: the backend quote is the source of truth for discounted pretax and tax
+	type CouponQuote = {
+		key: string;
+		code: string;
+		description: string;
+		discountTotal: number;
+		taxTotal: number;
+		total: number;
+		items: { classId: string; discountAmount: number }[];
+	};
+	let couponInput = '';
+	let appliedCouponCode = '';
+	let couponQuote: CouponQuote | null = null;
+	let couponLoading = false;
+	let couponError = '';
+	let couponSeq = 0;
+
 	// Totals: tax uses freshly fetched course rates, falling back to the cart snapshot
 	$: classTotal = $cartTotal;
 	$: salesTax = $cartItems.reduce(
@@ -118,11 +136,106 @@
 			),
 		0
 	);
-	$: orderTotal = Math.round((classTotal + salesTax) * 100) / 100;
 	$: billingReady = !!studentInfo.state && /^\d{5}(-\d{4})?$/.test(studentInfo.zipCode.trim());
+
+	// Re-quote the coupon whenever the cart or billing location changes
+	$: couponKey = [
+		studentInfo.state,
+		studentInfo.zipCode.trim(),
+		...$cartItems.map((item) => `${item.course.id}:${item.selectedSchedule?.id ?? ''}`)
+	].join('|');
+	$: if (appliedCouponCode && !paymentAuthorized && couponQuote?.key !== couponKey) {
+		requestCouponQuote(appliedCouponCode, couponKey);
+	}
+	$: activeQuote = appliedCouponCode && couponQuote?.key === couponKey ? couponQuote : null;
+	// Hold the payment form while an applied coupon is waiting on a fresh quote
+	$: couponPending = !!appliedCouponCode && !activeQuote;
+
+	$: discountTotal = activeQuote?.discountTotal ?? 0;
+	$: displayTax = activeQuote ? activeQuote.taxTotal : salesTax;
+	$: orderTotal = activeQuote ? activeQuote.total : Math.round((classTotal + salesTax) * 100) / 100;
 	// (Re)load the payment form whenever the taxed total changes before payment is authorized
-	$: if (sdkReady && billingReady && !paymentAuthorized && orderTotal !== paymentAmount) {
+	$: if (
+		sdkReady &&
+		billingReady &&
+		!couponPending &&
+		!paymentAuthorized &&
+		orderTotal !== paymentAmount
+	) {
 		initPayment(orderTotal);
+	}
+
+	// requestCouponQuote: ask the backend to price the cart with the coupon (pretax discount → tax)
+	async function requestCouponQuote(code: string, key: string) {
+		// Step 1: tag this request so out-of-order responses are ignored
+		const seq = ++couponSeq;
+		couponLoading = true;
+		couponError = '';
+
+		try {
+			// Step 2: send only ids — the backend loads trusted prices and tax rates
+			const result = await validateCoupon({
+				code,
+				state: studentInfo.state,
+				zipCode: studentInfo.zipCode.trim(),
+				cartItems: $cartItems.map((item) => ({
+					id: item.course.id,
+					scheduleId: item.selectedSchedule?.id || ''
+				}))
+			});
+			if (seq !== couponSeq) return;
+
+			// Step 3: cache the quote so Fortis charges the discounted taxed total
+			appliedCouponCode = result.coupon.code;
+			couponInput = result.coupon.code;
+			couponQuote = {
+				key,
+				code: result.coupon.code,
+				description: result.coupon.description ?? '',
+				discountTotal: result.discountTotal,
+				taxTotal: result.taxTotal,
+				total: result.total,
+				items: result.items ?? []
+			};
+		} catch (err) {
+			if (seq !== couponSeq) return;
+			// A rejected code is removed so checkout falls back to full price
+			couponError =
+				err instanceof Error ? err.message : 'Unable to apply coupon';
+			appliedCouponCode = '';
+			couponQuote = null;
+		} finally {
+			if (seq === couponSeq) couponLoading = false;
+		}
+	}
+
+	function applyCoupon() {
+		const code = couponInput.trim().toUpperCase();
+		if (!code || paymentAuthorized) return;
+		// Tax (and therefore the quote) depends on billing state + ZIP
+		if (!billingReady) {
+			couponError = 'Enter your billing state and ZIP before applying a coupon.';
+			return;
+		}
+		// The re-quote reactive block sends the request once the code is set
+		couponError = '';
+		couponQuote = null;
+		appliedCouponCode = code;
+	}
+
+	function removeCoupon() {
+		if (paymentAuthorized) return;
+		couponSeq++;
+		appliedCouponCode = '';
+		couponQuote = null;
+		couponInput = '';
+		couponError = '';
+		couponLoading = false;
+	}
+
+	// Quote items come back in cart order
+	function itemDiscount(index: number): number {
+		return activeQuote?.items[index]?.discountAmount ?? 0;
 	}
 
 	async function createTransactionIntentionWithAmount(amount: number): Promise<string | null> {
@@ -617,6 +730,7 @@
 							<input type="hidden" name="cartItems" value={getCartJson()} />
 							<input type="hidden" name="ticketId" value={ticketId} />
 							<input type="hidden" name="transactionData" value={transactionData} />
+							<input type="hidden" name="couponCode" value={activeQuote ? appliedCouponCode : ''} />
 							<input id="tokenvalue" type="hidden" name="token" bind:value={client_token} />
 
 							{#if ticketId === ''}
@@ -635,6 +749,15 @@
 											<i class="fas fa-info-circle shrink-0"></i>
 											Enter your billing state and ZIP code above to calculate sales tax and load the
 											payment form.
+										</div>
+									{:else if couponPending}
+										<div
+											class="mt-4 flex items-center gap-3 rounded-md border border-stone-200 bg-slate-50 px-4 py-4 text-sm text-black"
+										>
+											<div
+												class="border-t-brand-red h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-stone-200"
+											></div>
+											Applying coupon to your total…
 										</div>
 									{:else if paymentFormLoading}
 										<div
@@ -660,7 +783,7 @@
 									<div
 										id="payment"
 										class="mt-4 min-h-[150px] rounded-md border border-stone-200 bg-white p-4 shadow-inner"
-										class:hidden={paymentFormLoading || !billingReady}
+										class:hidden={paymentFormLoading || !billingReady || couponPending}
 									></div>
 								</div>
 
@@ -782,7 +905,7 @@
 
 						<!-- Items -->
 						<div class="bg-brand-black max-h-[400px] divide-y divide-white/10 overflow-y-auto px-6">
-							{#each $cartItems as item (item.id)}
+							{#each $cartItems as item, index (item.id)}
 								<div class="flex gap-3 py-4">
 									<div
 										class="text-brand-red-bright mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white/10"
@@ -803,9 +926,18 @@
 										</p>
 									</div>
 									<div class="flex shrink-0 flex-col items-end gap-1">
-										<span class="font-display font-bold text-white">
-											{formatPrice(item.price)}
-										</span>
+										{#if itemDiscount(index) > 0}
+											<span class="text-xs text-stone-500 line-through">
+												{formatPrice(item.price)}
+											</span>
+											<span class="font-display font-bold text-white">
+												{formatPrice(item.price - itemDiscount(index))}
+											</span>
+										{:else}
+											<span class="font-display font-bold text-white">
+												{formatPrice(item.price)}
+											</span>
+										{/if}
 										<button
 											type="button"
 											onclick={(e) => {
@@ -821,15 +953,93 @@
 							{/each}
 						</div>
 
+						<!-- Coupon (requestCouponQuote: backend applies the discount pretax) -->
+						<div class="bg-brand-black border-t border-white/10 px-6 py-5">
+							<label
+								for="couponCode"
+								class="font-display text-xs font-bold tracking-[0.14em] text-stone-400 uppercase"
+							>
+								<i class="fas fa-ticket mr-1"></i>Coupon Code
+							</label>
+							{#if activeQuote}
+								<div
+									class="mt-2 flex items-center justify-between gap-3 rounded-md border border-emerald-400/40 bg-emerald-400/10 px-3 py-2"
+								>
+									<div class="min-w-0">
+										<p class="font-display text-sm font-bold tracking-[0.08em] text-emerald-300">
+											{activeQuote.code}
+										</p>
+										{#if activeQuote.description}
+											<p class="truncate text-xs text-stone-300">{activeQuote.description}</p>
+										{/if}
+									</div>
+									{#if !paymentAuthorized}
+										<button
+											type="button"
+											onclick={removeCoupon}
+											class="font-display shrink-0 rounded-sm px-1 text-[11px] font-bold tracking-[0.1em] text-red-300 uppercase hover:bg-white/10 hover:text-white"
+										>
+											Remove
+										</button>
+									{/if}
+								</div>
+							{:else}
+								<div class="mt-2 flex gap-2">
+									<input
+										type="text"
+										id="couponCode"
+										bind:value={couponInput}
+										onkeydown={(e) => {
+											if (e.key === 'Enter') {
+												e.preventDefault();
+												applyCoupon();
+											}
+										}}
+										placeholder="Enter code"
+										autocomplete="off"
+										disabled={paymentAuthorized || couponLoading || !billingReady}
+										class="min-w-0 flex-1 rounded-md border border-white/20 bg-white/5 px-3 py-2 text-sm text-white uppercase placeholder:text-stone-500 placeholder:normal-case focus:border-white/50 focus:ring-0"
+									/>
+									<button
+										type="button"
+										onclick={applyCoupon}
+										disabled={paymentAuthorized || couponLoading || !couponInput.trim() || !billingReady}
+										class="font-display shrink-0 rounded-md bg-white px-4 py-2 text-xs font-bold tracking-[0.1em] text-black uppercase hover:bg-stone-200 disabled:opacity-50"
+									>
+										{couponLoading ? 'Applying…' : 'Apply'}
+									</button>
+								</div>
+							{/if}
+							{#if couponError}
+								<p class="mt-2 text-xs text-red-300">
+									<i class="fas fa-exclamation-circle mr-1"></i>{couponError}
+								</p>
+							{:else if paymentAuthorized && !activeQuote}
+								<p class="mt-2 text-xs text-stone-500">
+									Coupons must be applied before payment is authorized.
+								</p>
+							{:else if !billingReady && !activeQuote}
+								<p class="mt-2 text-xs text-stone-500">
+									Enter billing state and ZIP to apply a coupon.
+								</p>
+							{/if}
+						</div>
+
 						<!-- Totals -->
 						<div class="bg-brand-panel border-t border-white/10 px-6 py-5">
 							<div class="flex items-center justify-between text-sm">
 								<span class="text-stone-400">Subtotal</span>
 								<span class="font-semibold text-white">{formatPrice(classTotal)}</span>
 							</div>
+							{#if discountTotal > 0}
+								<div class="mt-2 flex items-center justify-between text-sm">
+									<span class="text-stone-400">Discount ({appliedCouponCode})</span>
+									<span class="font-semibold text-emerald-300">−{formatPrice(discountTotal)}</span>
+								</div>
+							{/if}
 							<div class="mt-2 flex items-center justify-between text-sm">
 								<span class="text-stone-400">Sales Tax</span>
-								<span class="font-semibold text-white">{formatPrice(salesTax)}</span>
+								<span class="font-semibold text-white">{formatPrice(displayTax)}</span>
 							</div>
 							<div class="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
 								<span class="font-display text-base font-bold text-white uppercase">Total</span>

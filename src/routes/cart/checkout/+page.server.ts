@@ -39,6 +39,8 @@ export const actions: Actions = {
         const transactionData = formData.get('transactionData') as string;
         const cartItems = formData.get('cartItems') as string;
         const totalAmount = formData.get('totalAmount') as string;
+        // Optional coupon; the backend re-validates it and re-prices the cart before enrolling
+        const couponCode = ((formData.get('couponCode') as string) || '').trim();
 
         // Validate required fields
         if (!studentInfo.firstName || !studentInfo.lastName || !studentInfo.email || 
@@ -80,7 +82,8 @@ export const actions: Actions = {
                     ticketId,
                     transactionData: JSON.parse(transactionData),
                     cartItems: parsedCartItems,
-                    totalAmount: parseFloat(totalAmount)
+                    totalAmount: parseFloat(totalAmount),
+                    couponCode
                 })
             });
 

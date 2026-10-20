@@ -5,6 +5,7 @@
     import { addItem } from '$lib/stores/cartStore';
     import { courseApi, type ClassSchedule, type Course } from '$lib/api/course';
     import CourseDetailView from '$lib/components/courses/CourseDetailView.svelte';
+    import { trackCourseInterest, trackCoursePageView } from '$lib/utils/analytics';
 
     let { data } = $props();
 
@@ -30,6 +31,9 @@
             if (course?.class_schedules?.length) {
                 selectedSchedule = course.class_schedules[0];
             }
+            if (course) {
+                trackCoursePageView({ id: course.id, title: course.title });
+            }
         } catch (err) {
             error = err instanceof Error ? err.message : 'Failed to load course details';
         } finally {
@@ -40,6 +44,7 @@
     function handleAddToCart() {
         if (!course) return;
 
+        trackCourseInterest({ id: course.id, title: course.title, price: course.price });
         addItem(course, selectedSchedule || undefined, () => {
             goto('/cart/checkout');
         });
