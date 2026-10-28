@@ -535,6 +535,7 @@ See `FORTIS_DEBUG_GUIDE.md` for troubleshooting steps.
 
 ## Documentation
 
+- **`DATA_TRACKING.md`** - Stape/GTM dataLayer events, field mapping, and funnel examples
 - **`FORTIS_INTEGRATION.md`** - Complete Fortis integration guide
 - **`FORTIS_DEBUG_GUIDE.md`** - Troubleshooting payment issues
 - **`FORTIS_SETUP_COMPLETE.md`** - Integration completion summary
