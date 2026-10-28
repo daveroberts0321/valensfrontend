@@ -4,11 +4,14 @@
     import { courseApi } from '$lib/api/course';
     import { goto } from '$app/navigation';
     import type { CartItem } from '$lib/types/cart';
+    import { trackRemoveFromCart } from '$lib/utils/analytics';
 
     let { showCheckoutButton = true, showRemoveButtons = true } = $props();
 
     function handleRemoveItem(item: CartItem) {
         removeItem(item.id);
+        // cart_state after removal is read inside the tracker
+        trackRemoveFromCart(item);
     }
 
     function handleCheckout() {

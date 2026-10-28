@@ -8,6 +8,15 @@
 	import { courseApi, type Course } from '$lib/api/course';
 	import { validateCoupon } from '$lib/api/coupon';
 	import { calculateSalesTax } from '$lib/utils/sales-tax';
+	import type { CartItem } from '$lib/types/cart';
+	import {
+		trackAddContactInfo,
+		trackAddPaymentInfo,
+		trackBeginCheckout,
+		trackPurchase,
+		trackRemoveFromCart,
+		type StapeUserData
+	} from '$lib/utils/analytics';
 
 	export let data;
 	export let form;
@@ -39,6 +48,9 @@
 	let paymentFormError = '';
 	let paymentAuthorized = false;
 	let fortisElements: any = null;
+	let checkoutTracked = false;
+	let contactInfoTracked = false;
+	let purchaseCartSnapshot: CartItem[] = [];
 
 	let studentInfo = {
 		firstName: '',
@@ -311,6 +323,12 @@
 				paymentAuthorized = true;
 				customerId = studentInfo.email;
 				success = 'Payment authorized successfully! You can now complete your enrollment.';
+				// add_payment_info_stape once Fortis authorizes the card
+				trackAddPaymentInfo({
+					user: stapeUserFromForm(),
+					checkoutToken: ticketId,
+					items: $cartItems
+				});
 			});
 			elements.on('error', () => {
 				error = 'Payment processing error. Please check your information and try again.';
@@ -327,12 +345,33 @@
 		}
 	}
 
+	/** stapeUserFromForm: map checkout student fields into Stape user_data */
+	function stapeUserFromForm(): StapeUserData {
+		return {
+			first_name: studentInfo.firstName,
+			last_name: studentInfo.lastName,
+			email: studentInfo.email,
+			phone: studentInfo.phone,
+			street: studentInfo.address,
+			city: studentInfo.city,
+			region: studentInfo.state,
+			zip: studentInfo.zipCode,
+			country: 'US'
+		};
+	}
+
 	onMount(async () => {
 		if ($cartItems.length === 0) {
 			goto('/courses');
 			return;
 		}
 		classId = $cartItems[0].course.id;
+
+		// begin_checkout_stape when the checkout page has cart contents
+		if (!checkoutTracked) {
+			trackBeginCheckout({ items: $cartItems });
+			checkoutTracked = true;
+		}
 
 		// Step 1: refresh each course so tax uses the current admin-set rates
 		for (const item of $cartItems) {
@@ -399,8 +438,23 @@
 		}
 
 		customerId = studentInfo.email;
+		// Snapshot cart before redirect clears it so purchase_stape keeps line items
+		purchaseCartSnapshot = [...$cartItems];
+		if (!contactInfoTracked) {
+			trackAddContactInfo({
+				user: stapeUserFromForm(),
+				checkoutToken: ticketId,
+				items: purchaseCartSnapshot
+			});
+			contactInfoTracked = true;
+		}
 		isSubmitting = true;
 		isProcessing = true;
+	}
+
+	function handleRemoveCheckoutItem(item: CartItem) {
+		removeItem(item.id);
+		trackRemoveFromCart(item, stapeUserFromForm());
 	}
 
 	function formatPrice(price: number): string {
@@ -488,7 +542,22 @@
 					return;
 				}
 				return async ({ result, update }) => {
-					if (result.type === 'success') {
+					// Server redirects to confirmation on success — fire purchase_stape first
+					if (result.type === 'redirect') {
+						const orderMatch = result.location.match(/orderNumber=([^&]+)/);
+						const transactionId = orderMatch?.[1] || ticketId;
+						trackPurchase({
+							transactionId,
+							value: Number(paymentAmount) || purchaseCartSnapshot.reduce(
+								(sum, item) => sum + (item.totalPrice ?? item.price),
+								0
+							),
+							items: purchaseCartSnapshot,
+							user: stapeUserFromForm(),
+							checkoutToken: ticketId
+						});
+						clearCart();
+					} else if (result.type === 'success') {
 						clearCart();
 					} else if (result.type === 'failure') {
 						const errorMsg =
@@ -942,7 +1011,7 @@
 											type="button"
 											onclick={(e) => {
 												e.preventDefault();
-												removeItem(item.id);
+												handleRemoveCheckoutItem(item);
 											}}
 											class="font-display rounded-sm px-1 text-[11px] font-bold tracking-[0.1em] text-red-300 uppercase hover:bg-white/10 hover:text-white"
 										>

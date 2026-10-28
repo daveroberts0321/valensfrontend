@@ -6,12 +6,17 @@
 	import { courseApi, type Course } from '$lib/api/course';
 	import CourseCard from '$lib/components/courses/CourseCard.svelte';
 	import PageHero from '$lib/components/site/PageHero.svelte';
-	import { trackCourseInterest } from '$lib/utils/analytics';
+	import {
+		trackAddToCart,
+		trackSelectItem,
+		trackViewCollection
+	} from '$lib/utils/analytics';
 
 	let courses = $state<Course[]>([]);
 	let loading = $state(true);
 	let error = $state('');
 	let selectedStateCertification = $state('all');
+	let collectionTracked = false;
 
 	const stateCertificationOptions = $derived(
 		[
@@ -42,6 +47,11 @@
 		try {
 			courses = await courseApi.getCourses();
 			error = '';
+			// view_collection_stape once the catalog is available
+			if (!collectionTracked && courses.length) {
+				trackViewCollection(courses);
+				collectionTracked = true;
+			}
 		} catch (err) {
 			error =
 				err instanceof Error ? err.message : 'Failed to load courses. Please try again later.';
@@ -57,18 +67,20 @@
 	});
 
 	function handleCourseClick(course: Course) {
+		const index = filteredCourses.findIndex((c) => c.id === course.id) + 1;
+		trackSelectItem(course, { index: index || 1 });
 		goto(`/courses/${course.id}`);
 	}
 
 	function handleAddToCart(course: Course, event: Event) {
 		event.stopPropagation();
-		trackCourseInterest({ id: course.id, title: course.title, price: course.price });
 		const selectedSchedule = courseApi.hasLimitedEnrollment(course)
 			? courseApi.getNextSchedule(course)
 			: undefined;
-		addItem(course, selectedSchedule ?? undefined, () => {
-			goto('/cart/checkout');
-		});
+		// Mutate cart first so cart_state matches Stape add_to_cart payload
+		addItem(course, selectedSchedule ?? undefined);
+		trackAddToCart(course, { variantId: selectedSchedule?.id || course.id });
+		goto('/cart/checkout');
 	}
 </script>
 
