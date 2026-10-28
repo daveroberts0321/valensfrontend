@@ -3,6 +3,17 @@ main = ".svelte-kit/cloudflare/_worker.js"
 compatibility_date = "2026-04-23"
 compatibility_flags = ["nodejs_compat", "nodejs_als"]
 
+# Production runtime vars for Cloudflare (platform.env / Pages Variables).
+# PUBLIC_* must match the backend Fortis environment or the payment form will not load.
+[vars]
+ENVIRONMENT = "production"
+PUBLIC_BACKEND_API = "https://sapssecurity.com"
+PUBLIC_BLOG_API_URL = "https://sapssecurity.com/api"
+PUBLIC_FORTIS_ENV = "production"
+PUBLIC_POSTHOG_HOST = "https://us.i.posthog.com"
+PUBLIC_POSTHOG_KEY = "phc_ynnKhBeJkpJhrA8SHDEE7inMu5y4CH0fFnIksGajQml"
+PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAACH5rrxYd3B-aITo"
+
 [assets]
 directory = ".svelte-kit/cloudflare"
 binding = "ASSETS"
