@@ -1,16 +1,22 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { PUBLIC_BACKEND_API, PUBLIC_FORTIS_ENV } from '$env/static/public';
+import { PUBLIC_BACKEND_API } from '$env/static/public';
+import { env as publicEnv } from '$env/dynamic/public';
 import type { Course } from '$lib/api/course';
 
 const API_BASE_URL = (PUBLIC_BACKEND_API || 'http://localhost:3000').replace(/\/$/, '');
+
+// Prefer Cloudflare runtime vars (Variables & Secrets); fall back to build-time .env
+function resolveFortisEnv(platform?: App.Platform) {
+	return platform?.env?.PUBLIC_FORTIS_ENV || publicEnv.PUBLIC_FORTIS_ENV || 'sandbox';
+}
 
 interface CoursesResponse {
 	classes: Course[];
 	count: number;
 }
 
-export const load: PageServerLoad = async ({ fetch, params, url }) => {
+export const load: PageServerLoad = async ({ fetch, params, url, platform }) => {
 	const courseId = params.course_id;
 
 	const courseResponse = await fetch(`${API_BASE_URL}/sapsapi/classes`);
@@ -32,7 +38,7 @@ export const load: PageServerLoad = async ({ fetch, params, url }) => {
 		course,
 		canonicalUrl: url.href,
 		props: {
-			fortisEnv: PUBLIC_FORTIS_ENV || 'sandbox'
+			fortisEnv: resolveFortisEnv(platform)
 		}
 	};
 };

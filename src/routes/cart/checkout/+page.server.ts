@@ -1,13 +1,19 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { PUBLIC_BACKEND_API, PUBLIC_FORTIS_ENV } from '$env/static/public';
+import { PUBLIC_BACKEND_API } from '$env/static/public';
+import { env as publicEnv } from '$env/dynamic/public';
+
+// Prefer Cloudflare runtime vars (Variables & Secrets); fall back to build-time .env
+function resolveFortisEnv(platform?: App.Platform) {
+	return platform?.env?.PUBLIC_FORTIS_ENV || publicEnv.PUBLIC_FORTIS_ENV || 'sandbox';
+}
 
 // Load function for guest checkout
 // The Fortis client token is created in the browser once the cart total plus sales tax is known
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ platform }) => {
     return {
         props: {
-            fortisEnv: PUBLIC_FORTIS_ENV || 'sandbox'
+            fortisEnv: resolveFortisEnv(platform)
         }
     };
 };
