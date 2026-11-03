@@ -31,3 +31,8 @@ bucket_name = "sapsfrontend"
 [[kv_namespaces]]
 binding = "KV"
 id = "788c8768468c4b2d969c770af026f4f5"
+
+[[observability.logs]]
+enabled = false
+invocation_logs = true
+
