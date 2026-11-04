@@ -6,8 +6,14 @@
 	let {
 		user,
 		onLogout,
-		landNavOverlay = false
-	}: { user: unknown; onLogout: () => void; landNavOverlay?: boolean } = $props();
+		landNavOverlay = false,
+		marketingDockOpen = false
+	}: {
+		user: unknown;
+		onLogout: () => void;
+		landNavOverlay?: boolean;
+		marketingDockOpen?: boolean;
+	} = $props();
 
 	let mobileOpen = $state(false);
 	/** On home, switch from glass-on-video to solid header once the user scrolls (readable on white) */
@@ -70,7 +76,7 @@
 <!-- publicNavRoot: on home, fixed over hero video; `contents` elsewhere keeps the original block layout -->
 <div
 	class={landNavOverlay
-		? 'pointer-events-auto fixed top-0 right-0 left-0 z-50 w-full'
+		? `pointer-events-auto fixed top-0 left-0 z-50 w-full ${marketingDockOpen ? 'lg:w-[calc(100%-26rem)]' : ''}`
 		: 'contents'}
 >
 	<div
@@ -133,9 +139,7 @@
 			</div>
 		</div>
 
-		<div
-			class="site-wrap {landNavOverlay && glassOnVideo ? 'border-b border-white/10' : ''}"
-		>
+		<div class="site-wrap {landNavOverlay && glassOnVideo ? 'border-b border-white/10' : ''}">
 			<div class="flex min-h-20 items-center gap-4 py-1">
 				<!-- publicNavLogo: headerLogoSrc -->
 				<a href="/" class="flex items-center" aria-label="SAPS home">
@@ -147,7 +151,7 @@
 					{#if !user}
 						<a
 							href="/auth/login"
-							class="min-h-10 inline-flex items-center justify-center rounded-md border px-4 text-sm font-bold tracking-[0.08em] uppercase {glassOnVideo
+							class="inline-flex min-h-10 items-center justify-center rounded-md border px-4 text-sm font-bold tracking-[0.08em] uppercase {glassOnVideo
 								? 'border-white/30 bg-transparent text-white hover:bg-white/10'
 								: 'btn-secondary'}"
 						>
@@ -156,7 +160,7 @@
 					{:else}
 						<a
 							href="/studentdashboard"
-							class="min-h-10 inline-flex items-center justify-center rounded-md border px-4 text-sm font-bold tracking-[0.08em] uppercase {glassOnVideo
+							class="inline-flex min-h-10 items-center justify-center rounded-md border px-4 text-sm font-bold tracking-[0.08em] uppercase {glassOnVideo
 								? 'border-white/30 bg-transparent text-white hover:bg-white/10'
 								: 'btn-secondary'}"
 						>
@@ -180,65 +184,65 @@
 		</div>
 
 		{#if mobileOpen}
-		<div class="border-t border-slate-200 bg-white lg:hidden">
-			<div class="site-wrap grid gap-4 py-4">
-				<div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
-					<p class="text-xs font-semibold tracking-[0.14em] text-black uppercase">
-						Licensed coverage
-					</p>
-					<p class="mt-2 text-sm text-black">
-						TN, AL, and FL with 24/7 response capability and mobile deployment support.
-					</p>
-				</div>
+			<div class="border-t border-slate-200 bg-white lg:hidden">
+				<div class="site-wrap grid gap-4 py-4">
+					<div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+						<p class="text-xs font-semibold tracking-[0.14em] text-black uppercase">
+							Licensed coverage
+						</p>
+						<p class="mt-2 text-sm text-black">
+							TN, AL, and FL with 24/7 response capability and mobile deployment support.
+						</p>
+					</div>
 
-				<nav class="grid gap-2">
-					<a
-						href="/"
-						class={`font-display rounded-md border px-4 py-3 text-xl font-bold tracking-[0.07em] uppercase ${
-							isActive('/')
-								? 'border-black bg-black text-white'
-								: 'border-slate-200 bg-white text-slate-900'
-						}`}
-						onclick={closeMobileNav}
-					>
-						Home
-					</a>
-					{#each primaryLinks as link}
+					<nav class="grid gap-2">
 						<a
-							href={link.href}
+							href="/"
 							class={`font-display rounded-md border px-4 py-3 text-xl font-bold tracking-[0.07em] uppercase ${
-								isActive(link.href)
+								isActive('/')
 									? 'border-black bg-black text-white'
 									: 'border-slate-200 bg-white text-slate-900'
 							}`}
 							onclick={closeMobileNav}
 						>
-							{link.label}
+							Home
 						</a>
-					{/each}
-					{#if user}
-						<a
-							href="/studentdashboard"
-							class="font-display rounded-md border border-slate-200 px-4 py-3 text-xl font-bold tracking-[0.07em] text-slate-900 uppercase"
-							onclick={closeMobileNav}
-						>
-							Student Dashboard
-						</a>
-					{/if}
-				</nav>
+						{#each primaryLinks as link}
+							<a
+								href={link.href}
+								class={`font-display rounded-md border px-4 py-3 text-xl font-bold tracking-[0.07em] uppercase ${
+									isActive(link.href)
+										? 'border-black bg-black text-white'
+										: 'border-slate-200 bg-white text-slate-900'
+								}`}
+								onclick={closeMobileNav}
+							>
+								{link.label}
+							</a>
+						{/each}
+						{#if user}
+							<a
+								href="/studentdashboard"
+								class="font-display rounded-md border border-slate-200 px-4 py-3 text-xl font-bold tracking-[0.07em] text-slate-900 uppercase"
+								onclick={closeMobileNav}
+							>
+								Student Dashboard
+							</a>
+						{/if}
+					</nav>
 
-				<div class="grid gap-3 sm:grid-cols-2">
-					<a href="/contact" class="btn-primary w-full" onclick={closeMobileNav}
-						>Talk to an Expert</a
-					>
-					{#if !user}
-						<a href="/auth/login" class="btn-secondary w-full" onclick={closeMobileNav}>Login</a>
-					{:else}
-						<button type="button" class="btn-secondary w-full" onclick={onLogout}>Logout</button>
-					{/if}
+					<div class="grid gap-3 sm:grid-cols-2">
+						<a href="/contact" class="btn-primary w-full" onclick={closeMobileNav}
+							>Talk to an Expert</a
+						>
+						{#if !user}
+							<a href="/auth/login" class="btn-secondary w-full" onclick={closeMobileNav}>Login</a>
+						{:else}
+							<button type="button" class="btn-secondary w-full" onclick={onLogout}>Logout</button>
+						{/if}
+					</div>
 				</div>
 			</div>
-		</div>
-	{/if}
+		{/if}
 	</header>
 </div>

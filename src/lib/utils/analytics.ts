@@ -44,6 +44,10 @@ export type StapeUserData = {
 function pushDataLayer(payload: DataLayerEvent) {
 	if (typeof window === 'undefined') return;
 	window.dataLayer = window.dataLayer || [];
+	// GTM merges ecommerce.items by position, so wipe the previous object before each ecommerce event
+	if ('ecommerce' in payload) {
+		window.dataLayer.push({ ecommerce: null });
+	}
 	window.dataLayer.push(payload);
 }
 

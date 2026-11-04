@@ -3,8 +3,10 @@
 	import { page } from '$app/state';
 	import { logout } from '$lib/api/auth';
 	import CartModal from '$lib/components/CartModal.svelte';
+	import MarketingEventViewer from '$lib/components/MarketingEventViewer.svelte';
 	import PublicFooter from '$lib/components/site/PublicFooter.svelte';
 	import PublicNav from '$lib/components/site/PublicNav.svelte';
+	import { marketingViewer } from '$lib/utils/marketing-viewer';
 	import type { PageData } from './$types';
 
 	let { children, data } = $props<{ children: any; data: PageData }>();
@@ -46,8 +48,18 @@
 	Skip to main content
 </a>
 
-<div class="min-h-screen bg-white">
-	<PublicNav user={data.user} onLogout={handleLogout} landNavOverlay={homeHeroNav} />
+<div
+	class="min-h-screen bg-white transition-[padding] duration-200 {$marketingViewer.enabled &&
+	$marketingViewer.open
+		? 'lg:pr-[26rem]'
+		: ''}"
+>
+	<PublicNav
+		user={data.user}
+		onLogout={handleLogout}
+		landNavOverlay={homeHeroNav}
+		marketingDockOpen={$marketingViewer.enabled && $marketingViewer.open}
+	/>
 
 	<main id="main-content">
 		{@render children()}
@@ -56,3 +68,5 @@
 	<CartModal />
 	<PublicFooter />
 </div>
+
+<MarketingEventViewer />
