@@ -31,8 +31,8 @@ export interface Course {
     instructor: Instructor; // lead instructor (legacy)
     instructors: Instructor[]; // assigned course instructors; UI shows instructors[0]
     state_license: string;
-    tax_nexus_state: string; // state where sales tax applies, blank if undetermined
-    state_tax_rate: number; // percentage, charged when customer state matches tax_nexus_state
+    tax_nexus_state: string; // state where sales tax applies; US or blank means nationwide
+    state_tax_rate: number; // percentage; 0 with nationwide collects no tax
     local_tax_rate: number; // percentage, added when customer ZIP also matches local_tax_zip exactly
     local_tax_zip: string;
     price: number;

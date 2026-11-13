@@ -35,10 +35,7 @@ export const actions: Actions = {
             address: formData.get('address') as string,
             city: formData.get('city') as string,
             state: formData.get('state') as string,
-            zipCode: formData.get('zipCode') as string,
-            driversLicenseNumber: formData.get('driversLicenseNumber') as string,
-            driversLicenseState: formData.get('driversLicenseState') as string,
-            driversLicenseExp: formData.get('driversLicenseExp') as string
+            zipCode: formData.get('zipCode') as string
         };
 
         const ticketId = formData.get('ticketId') as string;

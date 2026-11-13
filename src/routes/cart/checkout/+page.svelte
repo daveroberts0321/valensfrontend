@@ -60,10 +60,7 @@
 		address: '',
 		city: '',
 		state: '',
-		zipCode: '',
-		driversLicenseNumber: '',
-		driversLicenseState: '',
-		driversLicenseExp: ''
+		zipCode: ''
 	};
 
 	const usStates = [
@@ -417,10 +414,7 @@
 			!studentInfo.address ||
 			!studentInfo.city ||
 			!studentInfo.state ||
-			!studentInfo.zipCode ||
-			!studentInfo.driversLicenseNumber ||
-			!studentInfo.driversLicenseState ||
-			!studentInfo.driversLicenseExp
+			!studentInfo.zipCode
 		) {
 			error = 'Please fill in all required fields.';
 			return false;
@@ -711,54 +705,6 @@
 									</div>
 								</div>
 							</div>
-
-							<!-- Driver's License divider -->
-							<div class="my-6 border-t border-stone-200"></div>
-							<p class="field-label text-black">Driver's License Information</p>
-
-							<div class="mt-4 grid gap-4 sm:grid-cols-3">
-								<div class="grid gap-2 sm:col-span-1">
-									<label for="driversLicenseNumber" class="field-label">
-										License Number <span class="text-brand-red">*</span>
-									</label>
-									<input
-										type="text"
-										id="driversLicenseNumber"
-										bind:value={studentInfo.driversLicenseNumber}
-										placeholder="D123456789"
-										required
-										class="field-input"
-									/>
-								</div>
-								<div class="grid gap-2">
-									<label for="driversLicenseState" class="field-label">
-										Issuing State <span class="text-brand-red">*</span>
-									</label>
-									<select
-										id="driversLicenseState"
-										bind:value={studentInfo.driversLicenseState}
-										required
-										class="field-input"
-									>
-										<option value="">Select…</option>
-										{#each usStates as s}
-											<option value={s.value}>{s.label}</option>
-										{/each}
-									</select>
-								</div>
-								<div class="grid gap-2">
-									<label for="driversLicenseExp" class="field-label">
-										Expiration <span class="text-brand-red">*</span>
-									</label>
-									<input
-										type="date"
-										id="driversLicenseExp"
-										bind:value={studentInfo.driversLicenseExp}
-										required
-										class="field-input"
-									/>
-								</div>
-							</div>
 						</div>
 					</div>
 
@@ -784,17 +730,6 @@
 							<input type="hidden" name="city" value={studentInfo.city} />
 							<input type="hidden" name="state" value={studentInfo.state} />
 							<input type="hidden" name="zipCode" value={studentInfo.zipCode} />
-							<input
-								type="hidden"
-								name="driversLicenseNumber"
-								value={studentInfo.driversLicenseNumber}
-							/>
-							<input
-								type="hidden"
-								name="driversLicenseState"
-								value={studentInfo.driversLicenseState}
-							/>
-							<input type="hidden" name="driversLicenseExp" value={studentInfo.driversLicenseExp} />
 							<input type="hidden" name="totalAmount" value={orderTotal} />
 							<input type="hidden" name="cartItems" value={getCartJson()} />
 							<input type="hidden" name="ticketId" value={ticketId} />

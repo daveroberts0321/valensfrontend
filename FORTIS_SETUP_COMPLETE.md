@@ -119,7 +119,6 @@ The checkout is configured for sandbox testing. Follow these steps:
 
 2. **Fill in student information:**
    - All fields are required
-   - Use test data for driver's license info
 
 3. **Enter payment information:**
    - Use test card: `4111111111111111`
@@ -202,12 +201,7 @@ func CourseEnrollmentHandler(c *gin.Context) {
     "address": "123 Main St",
     "city": "Nashville",
     "state": "TN",
-    "zipCode": "37201",
-    "driversLicense": {
-      "number": "D12345678",
-      "state": "TN",
-      "expiration": "2027-10-27"
-    }
+    "zipCode": "37201"
   },
   "payment": {
     "ticketId": "11ee...",
@@ -285,7 +279,6 @@ const apiUrl = fortisEnv === "sandbox"
 
 4. **Course-Specific:**
    - Student information collection
-   - Driver's license validation
    - Course schedule selection
    - Instructor information
 

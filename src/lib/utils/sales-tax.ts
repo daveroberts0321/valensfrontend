@@ -16,9 +16,10 @@ function normalizeTaxZip(zip: string): string {
  * Must stay in sync with Class.SalesTaxFor in sapsbackend/models/classModels.go or payments will fail verification.
  */
 export function calculateSalesTax(course: Course, state: string, zip: string): number {
-	// Step 1: no tax unless the customer is in the course's nexus state
+	// Step 1: no tax unless the customer is in the course's nexus state. US (nationwide) matches every state; a blank nexus or a 0 rate charges nothing.
 	const nexus = (course.tax_nexus_state ?? '').trim();
-	if (!nexus || state.trim().toUpperCase() !== nexus.toUpperCase()) {
+	const nationwide = nexus.toUpperCase() === 'US';
+	if (!nexus || (!nationwide && state.trim().toUpperCase() !== nexus.toUpperCase())) {
 		return 0;
 	}
 	// Step 2: start with the state rate, add the local rate when the 5-digit ZIP matches
