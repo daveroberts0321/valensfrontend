@@ -15,6 +15,7 @@
 		trackBeginCheckout,
 		trackPurchase,
 		trackRemoveFromCart,
+		type CheckoutCommerce,
 		type StapeUserData
 	} from '$lib/utils/analytics';
 
@@ -121,6 +122,9 @@
 		key: string;
 		code: string;
 		description: string;
+		discountType: string;
+		discountValue: number;
+		subtotal: number;
 		discountTotal: number;
 		taxTotal: number;
 		total: number;
@@ -201,6 +205,9 @@
 				key,
 				code: result.coupon.code,
 				description: result.coupon.description ?? '',
+				discountType: result.coupon.discountType,
+				discountValue: result.coupon.discountValue,
+				subtotal: result.subtotal,
 				discountTotal: result.discountTotal,
 				taxTotal: result.taxTotal,
 				total: result.total,
@@ -245,6 +252,22 @@
 	// Quote items come back in cart order
 	function itemDiscount(index: number): number {
 		return activeQuote?.items[index]?.discountAmount ?? 0;
+	}
+
+	// checkoutCommerce: coupon, pretax discount, sales tax, and the amount Fortis will charge
+	function checkoutCommerce(total: number, items?: CartItem[]): CheckoutCommerce {
+		// Step 1: an applied quote is the priced order; otherwise tax is calculated on the list price
+		const quote = activeQuote;
+		const lines = items ?? $cartItems;
+		return {
+			coupon: quote?.code || '',
+			discountAmount: quote?.discountTotal ?? 0,
+			discountPercentage: quote?.discountType === 'percent' ? quote.discountValue : undefined,
+			tax: quote ? quote.taxTotal : salesTax,
+			subtotal: quote?.subtotal ?? classTotal,
+			total,
+			lineDiscounts: lines.map((_, index) => quote?.items[index]?.discountAmount ?? 0)
+		};
 	}
 
 	async function createTransactionIntentionWithAmount(amount: number): Promise<string | null> {
@@ -324,7 +347,8 @@
 				trackAddPaymentInfo({
 					user: stapeUserFromForm(),
 					checkoutToken: ticketId,
-					items: $cartItems
+					items: $cartItems,
+					commerce: checkoutCommerce(amount)
 				});
 			});
 			elements.on('error', () => {
@@ -438,7 +462,8 @@
 			trackAddContactInfo({
 				user: stapeUserFromForm(),
 				checkoutToken: ticketId,
-				items: purchaseCartSnapshot
+				items: purchaseCartSnapshot,
+				commerce: checkoutCommerce(Number(paymentAmount) || orderTotal, purchaseCartSnapshot)
 			});
 			contactInfoTracked = true;
 		}
@@ -540,15 +565,19 @@
 					if (result.type === 'redirect') {
 						const orderMatch = result.location.match(/orderNumber=([^&]+)/);
 						const transactionId = orderMatch?.[1] || ticketId;
-						trackPurchase({
-							transactionId,
-							value: Number(paymentAmount) || purchaseCartSnapshot.reduce(
+						const charged =
+							Number(paymentAmount) ||
+							purchaseCartSnapshot.reduce(
 								(sum, item) => sum + (item.totalPrice ?? item.price),
 								0
-							),
+							);
+						trackPurchase({
+							transactionId,
+							value: charged,
 							items: purchaseCartSnapshot,
 							user: stapeUserFromForm(),
-							checkoutToken: ticketId
+							checkoutToken: ticketId,
+							commerce: checkoutCommerce(charged, purchaseCartSnapshot)
 						});
 						clearCart();
 					} else if (result.type === 'success') {
