@@ -122,8 +122,6 @@
 		key: string;
 		code: string;
 		description: string;
-		discountType: string;
-		discountValue: number;
 		subtotal: number;
 		discountTotal: number;
 		taxTotal: number;
@@ -205,8 +203,6 @@
 				key,
 				code: result.coupon.code,
 				description: result.coupon.description ?? '',
-				discountType: result.coupon.discountType,
-				discountValue: result.coupon.discountValue,
 				subtotal: result.subtotal,
 				discountTotal: result.discountTotal,
 				taxTotal: result.taxTotal,
@@ -260,9 +256,8 @@
 		const quote = activeQuote;
 		const lines = items ?? $cartItems;
 		return {
-			coupon: quote?.code || '',
+			coupon: quote?.code ? String(quote.code) : '',
 			discountAmount: quote?.discountTotal ?? 0,
-			discountPercentage: quote?.discountType === 'percent' ? quote.discountValue : undefined,
 			tax: quote ? quote.taxTotal : salesTax,
 			subtotal: quote?.subtotal ?? classTotal,
 			total,

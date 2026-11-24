@@ -48,7 +48,6 @@ export type StapeUserData = {
 export type CheckoutCommerce = {
 	coupon?: string;
 	discountAmount?: number;
-	discountPercentage?: number;
 	tax?: number;
 	subtotal?: number;
 	total?: number;
@@ -77,31 +76,25 @@ function checkoutTotals(items: CartItem[], commerce?: CheckoutCommerce) {
 	const tax = roundMoney(commerce?.tax ?? 0);
 	// Step 3: charged total prefers the Fortis amount, otherwise subtotal - discount + tax
 	const total = roundMoney(commerce?.total ?? subtotal - discountAmount + tax);
-	const code = (commerce?.coupon || '').trim();
-	// Step 4: percent coupons pass their rate; flat coupons use discount / list subtotal
-	let discountPercentage = commerce?.discountPercentage ?? 0;
-	if (!discountPercentage && discountAmount > 0 && subtotal > 0) {
-		discountPercentage = roundMoney((discountAmount / subtotal) * 100);
-	}
+	// The code is the text the customer entered. A percent rate is not a coupon.
+	const code = String(commerce?.coupon ?? '').trim();
 	return {
 		subtotal,
 		discountAmount,
 		tax,
 		total,
 		pretax: roundMoney(subtotal - discountAmount),
-		code,
-		discountPercentage
+		code
 	};
 }
 
-/** discountFields: coupon code, plus the pretax discount amount as a number */
+/** discountFields: coupon code as text, plus the pretax discount amount as a number */
 function discountFields(totals: ReturnType<typeof checkoutTotals>): DataLayerEvent {
 	const fields: DataLayerEvent = {
 		discount: totals.discountAmount,
-		discount_amount: totals.discountAmount,
-		discount_percentage: totals.discountPercentage
+		discount_amount: totals.discountAmount
 	};
-	// The code is omitted when the order did not use a coupon
+	// Omit the key when no code was used so a rate cannot be reported as the coupon
 	if (totals.code) fields.coupon = totals.code;
 	return fields;
 }
@@ -240,24 +233,36 @@ function ecommerceItemFromCourse(
 }
 
 /** ecommerceItemFromCartItem: ecommerce item from an in-cart line */
-function ecommerceItemFromCartItem(item: CartItem, index?: number, discountAmount?: number) {
+function ecommerceItemFromCartItem(
+	item: CartItem,
+	index?: number,
+	discountAmount?: number,
+	couponCode?: string
+) {
+	const quantity = item.quantity || 1;
 	const entry = ecommerceItemFromCourse(item.course, {
 		index,
-		quantity: item.quantity || 1,
+		quantity,
 		variantId: item.selectedSchedule?.id || item.course.id,
 		variantName: item.selectedSchedule
 			? `Session ${item.selectedSchedule.start_date}`
 			: item.course.class_type || 'Default Title'
 	});
-	// Line discount is the pretax dollars this coupon took off the course
-	if (discountAmount != null) entry.discount = roundMoney(discountAmount);
+	// Checkout lines report the unit price after the coupon, and keep discount as the dollars removed
+	if (discountAmount != null) {
+		const list = Number(item.price ?? item.course.price ?? 0);
+		const lineDiscount = roundMoney(discountAmount);
+		entry.discount = lineDiscount;
+		entry.price = roundMoney(Math.max(0, list * quantity - lineDiscount) / quantity);
+		if (couponCode && lineDiscount > 0) entry.coupon = couponCode;
+	}
 	return entry;
 }
 
-/** checkoutLineItems: cart lines with each line's pretax discount */
-function checkoutLineItems(items: CartItem[], lineDiscounts?: number[]) {
+/** checkoutLineItems: cart lines priced after the coupon, with the code on each discounted line */
+function checkoutLineItems(items: CartItem[], lineDiscounts?: number[], couponCode?: string) {
 	return items.map((item, index) =>
-		ecommerceItemFromCartItem(item, index + 1, lineDiscounts?.[index] ?? 0)
+		ecommerceItemFromCartItem(item, index + 1, lineDiscounts?.[index] ?? 0, couponCode)
 	);
 }
 
@@ -422,7 +427,7 @@ export function trackBeginCheckout(opts?: {
 			sub_total: totals.pretax,
 			tax: totals.tax,
 			...discountFields(totals),
-			items: checkoutLineItems(items, opts?.commerce?.lineDiscounts)
+			items: checkoutLineItems(items, opts?.commerce?.lineDiscounts, totals.code)
 		},
 		user_data: buildUserData(opts?.user),
 		cart_state: buildCartState(items)
@@ -453,7 +458,7 @@ export function trackAddContactInfo(opts: {
 			sub_total: totals.pretax,
 			tax: totals.tax,
 			...discountFields(totals),
-			items: checkoutLineItems(items, opts.commerce?.lineDiscounts)
+			items: checkoutLineItems(items, opts.commerce?.lineDiscounts, totals.code)
 		},
 		user_data: buildUserData(opts.user),
 		cart_state: buildCartState(items)
@@ -486,7 +491,7 @@ export function trackAddPaymentInfo(opts?: {
 			sub_total: totals.pretax,
 			tax: totals.tax,
 			...discountFields(totals),
-			items: checkoutLineItems(items, opts?.commerce?.lineDiscounts)
+			items: checkoutLineItems(items, opts?.commerce?.lineDiscounts, totals.code)
 		},
 		user_data: buildUserData(opts?.user),
 		cart_state: buildCartState(items)
@@ -527,7 +532,7 @@ export function trackPurchase(opts: {
 			transaction_id: opts.transactionId,
 			value: String(totals.total),
 			...discountFields(totals),
-			items: checkoutLineItems(opts.items, opts.commerce?.lineDiscounts)
+			items: checkoutLineItems(opts.items, opts.commerce?.lineDiscounts, totals.code)
 		},
 		user_data: buildUserData(opts.user),
 		cart_state: buildCartState(opts.items)
