@@ -1,4 +1,4 @@
-# robots.txt for tnsaps.com (SvelteKit)
+# Valens Security public pages
 User-agent: *
 Allow: /
 
@@ -10,5 +10,3 @@ Disallow: /stream/
 Disallow: /cart/
 Disallow: /enrollment/
 Disallow: /courses/singlepagelist
-
-Sitemap: https://tnsaps.com/sitemap.xml

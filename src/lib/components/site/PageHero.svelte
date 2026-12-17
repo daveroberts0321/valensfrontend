@@ -30,13 +30,13 @@
 					aria-hidden="true"
 				></div>
 			{/if}
-			<!-- Red accent line at top -->
+			<!-- Gold accent line at top -->
 			<div
-				class="from-brand-red via-brand-red-bright to-brand-red absolute inset-x-0 top-0 h-1 bg-gradient-to-r"
+				class="from-brand-gold via-brand-gold-bright to-brand-gold absolute inset-x-0 top-0 h-1 bg-gradient-to-r"
 			></div>
-			<!-- Subtle red glow in top-right corner -->
+			<!-- Subtle gold glow in top-right corner -->
 			<div
-				class="bg-brand-red/8 pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full blur-3xl"
+				class="bg-brand-gold/8 pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full blur-3xl"
 				aria-hidden="true"
 			></div>
 
@@ -54,7 +54,7 @@
 				{#each stats as stat}
 					<div class="section-card relative overflow-hidden p-5">
 						<!-- Subtle left accent -->
-						<div class="bg-brand-red absolute inset-y-0 left-0 w-0.5"></div>
+						<div class="bg-brand-gold absolute inset-y-0 left-0 w-0.5"></div>
 						<p class="font-display pl-3 text-3xl font-bold tracking-[0.05em] text-black uppercase">
 							{stat.value}
 						</p>

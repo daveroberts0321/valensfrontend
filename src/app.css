@@ -6,15 +6,18 @@
 	--font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 	--font-sans: 'Barlow', 'Helvetica Neue', sans-serif;
 
-	--color-brand-red: #c70705;
-	--color-brand-red-bright: #eb1c18;
-	--color-brand-black: #111214;
+	--color-brand-gold: #b88636;
+	--color-brand-gold-bright: #e2b867;
+	--color-brand-red: #b88636;
+	--color-brand-red-bright: #e2b867;
+	--color-brand-silver: #bfc3c8;
+	--color-brand-black: #090a0c;
 	--color-brand-panel: #191b1f;
 	--color-brand-panel-2: #23262b;
 	--color-brand-paper: #ffffff;
-	--color-brand-sand: #f3f4f6;
-	--color-brand-border: #d7dbe0;
-	--color-brand-copy: #000000;
+	--color-brand-sand: #f1f2f3;
+	--color-brand-border: #d4d6d9;
+	--color-brand-copy: #44484e;
 }
 
 @layer base {
@@ -44,18 +47,24 @@
 	}
 
 	::selection {
-		background: rgba(199, 7, 5, 0.2);
-		color: #111214;
+		background: rgba(184, 134, 54, 0.25);
+		color: #090a0c;
 	}
 }
 
 @layer components {
+	.nav-link {
+		@apply font-display hover:border-brand-gold hover:text-brand-gold-bright border-b-2 border-transparent px-4 py-4 text-lg font-bold tracking-[0.08em] uppercase;
+	}
+	.mobile-link {
+		@apply font-display hover:text-brand-gold-bright border-b border-white/10 px-2 py-3 text-lg font-bold tracking-wider uppercase;
+	}
 	.site-wrap {
 		@apply mx-auto w-[min(100%-1rem,82rem)] md:w-[min(100%-1.5rem,82rem)];
 	}
 
 	.btn-primary {
-		@apply bg-brand-red font-display hover:bg-brand-red-bright inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 text-base font-bold tracking-[0.08em] text-white uppercase shadow-[0_10px_24px_rgba(199,7,5,0.2)] transition hover:-translate-y-0.5;
+		@apply bg-brand-gold font-display hover:bg-brand-gold-bright inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-5 text-base font-bold tracking-[0.08em] text-black uppercase shadow-[0_10px_24px_rgba(184,134,54,0.2)] transition hover:-translate-y-0.5;
 	}
 
 	.btn-secondary {
@@ -75,7 +84,7 @@
 	}
 
 	.eyebrow {
-		@apply font-display text-brand-red text-sm font-bold tracking-[0.16em] uppercase;
+		@apply font-display text-brand-gold text-sm font-bold tracking-[0.16em] uppercase;
 	}
 
 	.section-heading {
@@ -87,7 +96,7 @@
 	}
 
 	.field-input {
-		@apply border-brand-border focus:border-brand-red focus:ring-brand-red/20 w-full rounded-md bg-white px-4 py-3 text-sm font-medium text-slate-950 shadow-sm transition placeholder:text-slate-400 focus:ring-2;
+		@apply border-brand-border focus:border-brand-gold focus:ring-brand-gold/20 w-full rounded-md bg-white px-4 py-3 text-sm font-medium text-slate-950 shadow-sm transition placeholder:text-slate-400 focus:ring-2;
 	}
 
 	.field-panel {
